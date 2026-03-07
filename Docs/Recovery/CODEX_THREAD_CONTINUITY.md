@@ -63,7 +63,10 @@ Planning has now advanced through:
 - `Plan_Documents/08_STS_Director_macOS/STS_Voice_Over_Session_Package_and_Delivery_Policy_v1.md`
 - `Plan_Documents/08_STS_Director_macOS/STS_Delivery_Export_History_and_External_Handoff_Policy_v1.md`
 - `Plan_Documents/08_STS_Director_macOS/STS_Project_Archive_and_Restore_Policy_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Project_Missing_Media_and_Repair_Policy_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Project_Diagnostics_and_Health_Surface_Spec_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Project_Browser_and_Workspace_Status_Model_v1.md`
 
 Next planned document:
 
-- `Plan_Documents/08_STS_Director_macOS/STS_Project_Missing_Media_and_Repair_Policy_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Export_and_Archive_Center_Interaction_Spec_v1.md`
