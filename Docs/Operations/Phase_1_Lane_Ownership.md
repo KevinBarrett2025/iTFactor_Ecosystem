@@ -4,8 +4,8 @@ Date: 2026-03-07
 Status: Active
 Scope: Initial multi-thread bootstrap for `iT_Factor_MacOS_Ecosystem`
 
-This document defines the exact first-file ownership split for the first two
-Codex worktrees.
+This document defines the exact ownership split for the planner authority and
+the first builder worktrees.
 
 ## Purpose
 
@@ -17,6 +17,51 @@ The goal is simple:
 - reduce merge pressure on the first week of implementation
 
 ## Active Lanes
+
+### `lane/planning-authority`
+
+Branch / checkout:
+
+- `main`
+
+Worktree:
+
+- `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem`
+
+Must claim:
+
+- `lane/planning-authority`
+
+Owns these paths:
+
+- `Plan_Documents/**`
+- `Docs/Operations/**`
+- `Docs/Recovery/**`
+- `AGENTS.md`
+- `README.md`
+- `Tools/codex_coordination/**`
+- `Tools/storage_hygiene/**`
+
+May create:
+
+- additional planning docs
+- planning revisions and clarifications
+- integration protocol updates
+- storage and workflow policy docs
+
+Must not edit:
+
+- `Workspace/*.xcodeproj/**`
+- `Workspace/*.xcworkspace/**`
+- `Workspace/STSEcosystemPackages/**`
+- implementation source files owned by active builder lanes
+
+Expected handoff outputs:
+
+- canonical planning updates
+- clarified implementation decisions
+- documented answers for builder blockers
+- integration instructions for future builders
 
 ### `lane/phase1-bootstrap`
 
@@ -120,6 +165,24 @@ These files are integration-owned until a later explicit handoff:
 - `Tools/storage_hygiene/**`
 
 If either lane needs one of these paths changed, stop and coordinate first.
+
+## Planner/Builder Escalation Rule
+
+When a builder hits a gap or ambiguity:
+
+1. keep the current lane claim
+2. post a note event with a stable task key
+3. stop on the blocked decision
+4. planner updates the relevant docs
+5. planner posts a matching note event with the resolution path
+6. builder merges `main` or otherwise syncs the planning update before resuming
+
+Example:
+
+```sh
+./Tools/codex_coordination/coord.sh note codex-builder task plan-gap-signing "Need placeholder signing strategy for initial shell targets"
+./Tools/codex_coordination/coord.sh note codex-planner task plan-gap-signing "Resolved in Docs/Operations/... and ready for builder sync"
+```
 
 ## Reserved Future Lane
 

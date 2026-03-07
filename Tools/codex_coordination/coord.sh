@@ -66,6 +66,7 @@ Usage:
   coord.sh status
   coord.sh stale
   coord.sh events [limit]
+  coord.sh note THREAD_ID SCOPE_TYPE SCOPE_KEY MESSAGE
   coord.sh register THREAD_ID BRANCH WORKTREE_PATH [NOTE]
   coord.sh claim THREAD_ID SCOPE_TYPE SCOPE_KEY [NOTE]
   coord.sh heartbeat THREAD_ID [LEASE_SECONDS]
@@ -113,6 +114,37 @@ events() {
      FROM events
      ORDER BY id DESC
      LIMIT $limit;"
+}
+
+note_event() {
+  require_db
+  local thread_id="${1:?thread_id required}"
+  local scope_type="${2:?scope_type required}"
+  local scope_key="${3:?scope_key required}"
+  local message="${4:?message required}"
+  local thread_id_sql scope_type_sql scope_key_sql message_sql
+
+  ensure_agent_exists "$thread_id"
+
+  thread_id_sql="$(sql_escape "$thread_id")"
+  scope_type_sql="$(sql_escape "$scope_type")"
+  scope_key_sql="$(sql_escape "$scope_key")"
+  message_sql="$(sql_escape "$message")"
+
+  sqlite3 "$db_path" <<EOF
+BEGIN IMMEDIATE;
+INSERT INTO events (event_type, thread_id, scope_type, scope_key, message)
+VALUES (
+  'note',
+  '$thread_id_sql',
+  '$scope_type_sql',
+  '$scope_key_sql',
+  '$message_sql'
+);
+COMMIT;
+EOF
+
+  echo "Noted $scope_type/$scope_key for $thread_id"
 }
 
 register_thread() {
@@ -323,6 +355,10 @@ case "$command" in
   events)
     shift || true
     events "${1-20}"
+    ;;
+  note)
+    shift
+    note_event "$@"
     ;;
   register)
     shift

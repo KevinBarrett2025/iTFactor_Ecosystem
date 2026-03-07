@@ -18,6 +18,8 @@ Read these before editing:
   - `./Tools/codex_coordination/coord.sh claim ...`
 - Heartbeat during active work:
   - `./Tools/codex_coordination/coord.sh heartbeat ...`
+- Post a blocker or decision note when needed:
+  - `./Tools/codex_coordination/coord.sh note ...`
 - Release your claim on handoff or completion:
   - `./Tools/codex_coordination/coord.sh release ...`
 
@@ -33,6 +35,8 @@ Do not create worktrees inside the repository root.
 
 ## Initial Lane Split
 
+- `lane/planning-authority`
+  - owns `Plan_Documents/**`, `Docs/Operations/**`, `Docs/Recovery/**`, and shared coordination/process docs
 - `lane/phase1-bootstrap`
   - owns workspace shell, Xcode projects, target scaffolds, and CI shell
 - `lane/phase1-package-skeletons`

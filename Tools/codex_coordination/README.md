@@ -10,7 +10,7 @@ lane, area, or file without an explicit handoff.
 
 - `codex_coordination.sqlite`: the shared coordination database
 - `schema.sql`: schema for agents, claims, and event history
-- `coord.sh`: wrapper for register, claim, heartbeat, release, and status
+- `coord.sh`: wrapper for register, claim, heartbeat, note, release, and status
 
 ## Worktree Root
 
@@ -27,7 +27,8 @@ Each Codex thread should:
 1. Register itself with a thread ID, branch, and worktree path.
 2. Claim the lane, task, area, or file it intends to own.
 3. Heartbeat periodically while it is active.
-4. Release its claim when handing off or finishing.
+4. Use `note` events to raise questions, blockers, and resolutions.
+5. Release its claim when handing off or finishing.
 
 The database enforces one active claim per `scope_type + scope_key`.
 
@@ -65,6 +66,13 @@ Anyone can inspect current ownership:
 ./Tools/codex_coordination/coord.sh status
 ./Tools/codex_coordination/coord.sh stale
 ./Tools/codex_coordination/coord.sh events 30
+```
+
+Planner/builder notes:
+
+```sh
+./Tools/codex_coordination/coord.sh note codex-builder task plan-gap-signing "Need planning decision on initial signing placeholder strategy"
+./Tools/codex_coordination/coord.sh note codex-planner task plan-gap-signing "Resolved in Docs/Operations/... and ready for builder merge"
 ```
 
 Release on handoff:

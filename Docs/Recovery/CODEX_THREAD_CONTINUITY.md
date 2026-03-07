@@ -21,7 +21,8 @@
 ## Initial Branch and Lane Map
 
 - `main`
-  - committed baseline only
+  - planner authority checkout
+  - claim: `lane/planning-authority`
 - `gm/phase1-workspace-bootstrap`
   - workspace shell, Xcode projects, placeholder targets, CI shell
   - worktree: `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem.worktrees/phase1-workspace-bootstrap`
@@ -35,4 +36,5 @@
 
 Register each Codex thread in the coordination DB, claim one lane, use
 repo-local derived-data paths for new build commands, and begin implementation
-only inside the matching sibling worktree.
+only inside the matching checkout or sibling worktree. Use note events for
+planner/builder blockers and resolutions.
