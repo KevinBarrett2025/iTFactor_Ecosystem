@@ -10,13 +10,27 @@
 - Lane Map: `Docs/Operations/Phase_1_Lane_Ownership.md`
 - Storage Hygiene: `Docs/Operations/Safe_Storage_Hygiene.md`
 
+## Current Planner Thread Anchor
+
+- Branch: `main`
+- Thread-start HEAD: `c3c6df15091b27d30a066461d2349db52fc22802`
+- Worktree State at start: clean
+- Active thread: `codex-planner`
+- Active claim: `lane/planning-authority`
+- Current objective: publish Phase 1 builder-facing execution guidance,
+  formalize durable planner-builder sync rules, continue planning from the next
+  governance and media-handoff docs, and answer future builder blockers through
+  planning/docs only
+
 ## Canonical Docs
 
 1. `Plan_Documents/00_Master_Plan/STS_Ecosystem_Master_Foundation_and_Phasing_Plan_v1.md`
 2. `Plan_Documents/01_Workspace_Topology/STS_Workspace_Topology_and_Target_Matrix_v1.md`
-3. `Plan_Documents/11_Test_Strategy/STS_Master_Test_and_Validation_Strategy_v1.md`
-4. `Docs/Operations/Phase_1_Lane_Ownership.md`
-5. `Docs/Operations/Safe_Storage_Hygiene.md`
+3. `Plan_Documents/01_Workspace_Topology/STS_Bundle_IDs_Signing_and_App_Record_Matrix_v1.md`
+4. `Plan_Documents/11_Test_Strategy/STS_Master_Test_and_Validation_Strategy_v1.md`
+5. `Docs/Operations/Phase_1_Lane_Ownership.md`
+6. `Docs/Operations/Phase_1_Builder_Execution_Contract.md`
+7. `Docs/Operations/Safe_Storage_Hygiene.md`
 
 ## Initial Branch and Lane Map
 
@@ -34,7 +48,17 @@
 
 ## Next Required Action
 
-Register each Codex thread in the coordination DB, claim one lane, use
-repo-local derived-data paths for new build commands, and begin implementation
-only inside the matching checkout or sibling worktree. Use note events for
-planner/builder blockers and resolutions.
+Builders should sync `main`, read
+`Docs/Operations/Phase_1_Builder_Execution_Contract.md`, claim one lane, and
+then scaffold only the frozen Phase 1 workspace, targets, and package graph.
+`STSCloud` is part of the initial package set. Planner resolutions should flow
+through a blocker note, a planner docs commit on `main`, and a matching
+resolution note with the planner SHA before builders resume blocked work.
+Planning has now advanced through:
+
+- `Plan_Documents/10_Security_and_Trust/STS_Operator_Role_Lifecycle_and_Certification_Model_v1.md`
+- `Plan_Documents/03_Media_Library/STS_Review_Artifact_Retention_and_Project_Handoff_Policy_v1.md`
+
+Next planned document:
+
+- `Plan_Documents/05_Script_and_Teleprompter/STS_Script_Packaging_and_Distribution_Policy_v1.md`

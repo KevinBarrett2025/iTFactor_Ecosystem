@@ -75,6 +75,34 @@ Planner/builder notes:
 ./Tools/codex_coordination/coord.sh note codex-planner task plan-gap-signing "Resolved in Docs/Operations/... and ready for builder merge"
 ```
 
+## Authoritative Resolution Rule
+
+Use the SQLite log as the signaling layer and Git commits as the authoritative
+content layer.
+
+When a builder needs planner help:
+
+1. builder posts a blocker note with a stable task key
+2. builder stops at the blocked decision point
+3. planner updates the canonical docs on `main`
+4. planner commits the planning resolution on `main`
+5. planner posts a matching note with the same task key, resolved file path(s),
+   and the planner commit SHA
+6. builder syncs that planner commit into the working branch before resuming
+7. builder posts a short synced or resumed note using the same task key
+
+Important rule:
+
+- reading another checkout's uncommitted working tree is only a temporary
+  same-machine fallback and must not be treated as a durable resolution sync
+
+Recommended polling posture while active:
+
+- poll `./Tools/codex_coordination/coord.sh events 15` before new work starts
+- poll again before cross-lane wiring or after posting a blocker
+- planner should keep polling during active planning work so builder notes are
+  seen quickly
+
 Release on handoff:
 
 ```sh
@@ -86,6 +114,7 @@ Release on handoff:
 - Keep `thread_id` stable for the lifetime of one Codex thread.
 - Keep claims narrow enough to avoid blocking unrelated work.
 - Heartbeat every 10-20 minutes during active work.
+- Use stable task keys so blocker, resolution, and resume notes chain together.
 - Treat stale claims as suspicious, not automatically safe. Check status before
   overriding them.
 

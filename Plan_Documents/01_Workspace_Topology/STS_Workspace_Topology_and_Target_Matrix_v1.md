@@ -642,12 +642,21 @@ The first skeleton should not contain:
 
 ## 19. Open Decisions Still To Freeze
 
-These are still open and need explicit later planning docs:
+For repo-local Phase 1 scaffolding, these items are now frozen by the canonical
+planning set:
 
-1. final bundle IDs
-2. final product naming
-3. exact CloudKit container strategy
-4. universal purchase posture
+- workspace and target names
+- initial package product names, including `STSCloud`
+- placeholder bundle ID strings from
+  `STS_Bundle_IDs_Signing_and_App_Record_Matrix_v1.md`
+
+The remaining open items that still need later planning or a future dedicated
+lane are:
+
+1. final App Store display naming and commercial posture details
+2. external Apple Developer and App Store Connect record-creation timing
+3. final CloudKit container provisioning and capability enablement
+4. Sign in with Apple grouping and associated-domain rollout
 5. exact realtime backend/signaling vendor or custom service strategy
 6. exact VO audio-plugin and post pipeline strategy
 7. exact visionOS product role

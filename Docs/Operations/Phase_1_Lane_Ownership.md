@@ -16,6 +16,10 @@ The goal is simple:
 - keep `.xcodeproj` out of package-skeleton edits
 - reduce merge pressure on the first week of implementation
 
+Use `Docs/Operations/Phase_1_Builder_Execution_Contract.md` as the operational
+contract for scaffold names, package names, signing boundaries, and the first
+integration sequence.
+
 ## Active Lanes
 
 ### `lane/planning-authority`
@@ -83,6 +87,9 @@ Owns these paths:
 - `Workspace/STSCapture.xcodeproj/**`
 - `Workspace/STSDirector.xcodeproj/**`
 - `Workspace/STSUtilities.xcodeproj/**`
+- `Workspace/STSCapture/**`
+- `Workspace/STSDirector/**`
+- `Workspace/STSUtilities/**`
 - `CI/**`
 
 May create:
@@ -91,6 +98,8 @@ May create:
 - placeholder test targets
 - placeholder schemes
 - baseline CI shell files
+- project-local placeholder source roots
+- project-local `Info.plist` files and asset catalogs
 
 Must not edit:
 
@@ -173,16 +182,23 @@ When a builder hits a gap or ambiguity:
 1. keep the current lane claim
 2. post a note event with a stable task key
 3. stop on the blocked decision
-4. planner updates the relevant docs
-5. planner posts a matching note event with the resolution path
-6. builder merges `main` or otherwise syncs the planning update before resuming
+4. planner updates the relevant docs on `main`
+5. planner commits the planning resolution on `main`
+6. planner posts a matching note event with the same task key, the resolution
+   path, and the planner commit SHA
+7. builder syncs that planner commit into the lane branch before resuming
+8. builder posts a short synced or resumed note with the same task key
 
 Example:
 
 ```sh
 ./Tools/codex_coordination/coord.sh note codex-builder task plan-gap-signing "Need placeholder signing strategy for initial shell targets"
-./Tools/codex_coordination/coord.sh note codex-planner task plan-gap-signing "Resolved in Docs/Operations/... and ready for builder sync"
+./Tools/codex_coordination/coord.sh note codex-planner task plan-gap-signing "Resolved in Docs/Operations/... at <planner-sha>; ready for builder sync"
 ```
+
+Temporary same-machine reads of the planner checkout are allowed only as a
+short-lived fallback while a resolution commit is pending. They are not the
+durable handoff path.
 
 ## Reserved Future Lane
 
@@ -224,6 +240,7 @@ Package lane starts first on:
 - `Workspace/STSEcosystemPackages/Sources/STSDomain/.gitkeep`
 - `Workspace/STSEcosystemPackages/Sources/STSPersistence/.gitkeep`
 - `Workspace/STSEcosystemPackages/Sources/STSSecurity/.gitkeep`
+- `Workspace/STSEcosystemPackages/Sources/STSCloud/.gitkeep`
 - `Workspace/STSEcosystemPackages/Sources/STSScriptCore/.gitkeep`
 - `Workspace/STSEcosystemPackages/Sources/STSRealtime/.gitkeep`
 - `Workspace/STSEcosystemPackages/Sources/STSMediaGraph/.gitkeep`
