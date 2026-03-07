@@ -5,8 +5,10 @@ Read these before editing:
 1. `Plan_Documents/00_Master_Plan/STS_Ecosystem_Master_Foundation_and_Phasing_Plan_v1.md`
 2. `Plan_Documents/01_Workspace_Topology/STS_Workspace_Topology_and_Target_Matrix_v1.md`
 3. `Plan_Documents/11_Test_Strategy/STS_Master_Test_and_Validation_Strategy_v1.md`
-4. `Tools/codex_coordination/README.md`
-5. `Docs/Recovery/CODEX_THREAD_CONTINUITY.md`
+4. `Docs/Operations/Phase_1_Lane_Ownership.md`
+5. `Docs/Operations/Safe_Storage_Hygiene.md`
+6. `Tools/codex_coordination/README.md`
+7. `Docs/Recovery/CODEX_THREAD_CONTINUITY.md`
 
 ## Coordination Rules
 
@@ -35,6 +37,16 @@ Do not create worktrees inside the repository root.
   - owns workspace shell, Xcode projects, target scaffolds, and CI shell
 - `lane/phase1-package-skeletons`
   - owns `Package.swift`, package targets, dependency law scaffolding, and package tests
+
+Read the lane map before touching any file outside your claimed lane.
+
+## Storage Hygiene Rule
+
+- Prefer repo-local build products over global system caches:
+  - `xcodebuild ... -derivedDataPath "$PWD/.local/DerivedData"`
+  - `swift build/test --scratch-path "$PWD/.build"`
+- Use `./Tools/storage_hygiene/storage_hygiene.sh report` before large cleanup.
+- Use only the safe cleanup script for disposable artifacts.
 
 Do not let multiple threads concurrently own:
 

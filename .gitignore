@@ -4,7 +4,12 @@
 DerivedData/
 .build/
 .swiftpm/
+.local/
 xcuserdata/
+
+# Local CI outputs
+CI/Artifacts/
+CI/Logs/
 
 # Coordination runtime state
 Tools/codex_coordination/*.sqlite
