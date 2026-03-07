@@ -74,7 +74,8 @@ Planning has now advanced through:
 - `Plan_Documents/08_STS_Director_macOS/STS_Owner_Library_to_Project_Intake_Transitions_Spec_v1.md`
 - `Plan_Documents/08_STS_Director_macOS/STS_Project_Creation_Entry_and_Template_Selection_Spec_v1.md`
 - `Plan_Documents/08_STS_Director_macOS/STS_Project_Overview_and_First_Landing_Workspace_Spec_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Project_Asset_Browser_and_Source_Organization_Spec_v1.md`
 
 Next planned document:
 
-- `Plan_Documents/08_STS_Director_macOS/STS_Project_Asset_Browser_and_Source_Organization_Spec_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Project_Asset_Inspector_and_Batch_Action_Spec_v1.md`
