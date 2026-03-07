@@ -12,6 +12,14 @@ lane, area, or file without an explicit handoff.
 - `schema.sql`: schema for agents, claims, and event history
 - `coord.sh`: wrapper for register, claim, heartbeat, release, and status
 
+## Worktree Root
+
+Use sibling worktrees at:
+
+- `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem.worktrees/`
+
+Do not create worktrees inside the main repository checkout.
+
 ## Model
 
 Each Codex thread should:
@@ -38,7 +46,7 @@ Use coarse scopes first. Only claim files when a lane split is not enough.
 Thread A:
 
 ```sh
-./Tools/codex_coordination/coord.sh register codex-a gm/phase1-workspace-bootstrap /Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem/worktrees/phase1-bootstrap "Workspace shell owner"
+./Tools/codex_coordination/coord.sh register codex-a gm/phase1-workspace-bootstrap /Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem.worktrees/phase1-workspace-bootstrap "Workspace shell owner"
 ./Tools/codex_coordination/coord.sh claim codex-a lane phase1-bootstrap "Owns workspace shell, projects, CI skeleton"
 ./Tools/codex_coordination/coord.sh heartbeat codex-a
 ```
@@ -46,7 +54,7 @@ Thread A:
 Thread B:
 
 ```sh
-./Tools/codex_coordination/coord.sh register codex-b gm/phase1-package-skeletons /Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem/worktrees/package-skeletons "Package graph owner"
+./Tools/codex_coordination/coord.sh register codex-b gm/phase1-package-skeletons /Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem.worktrees/phase1-package-skeletons "Package graph owner"
 ./Tools/codex_coordination/coord.sh claim codex-b lane phase1-package-skeletons "Owns Package.swift and empty package targets"
 ./Tools/codex_coordination/coord.sh heartbeat codex-b
 ```

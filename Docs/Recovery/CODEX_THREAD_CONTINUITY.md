@@ -3,7 +3,7 @@
 ## Repo Bootstrap Snapshot (2026-03-07)
 
 - Repo Root: `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem`
-- Status: Phase 0 complete enough to start Phase 1 bootstrap in parallel lanes.
+- Status: Phase 0 baseline committed; Phase 1 sibling worktrees created and ready for parallel lane ownership.
 - Canonical Planning Root: `Plan_Documents/`
 - Coordination Store: `Tools/codex_coordination/codex_coordination.sqlite`
 - Worktree Root: `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem.worktrees`
@@ -20,10 +20,12 @@
   - committed baseline only
 - `gm/phase1-workspace-bootstrap`
   - workspace shell, Xcode projects, placeholder targets, CI shell
+  - worktree: `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem.worktrees/phase1-workspace-bootstrap`
 - `gm/phase1-package-skeletons`
   - package graph, package targets/tests, dependency layering scaffolding
+  - worktree: `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem.worktrees/phase1-package-skeletons`
 
 ## Next Required Action
 
-Start the first two Phase 1 worktrees, register each Codex thread in the
-coordination DB, and claim one lane before creating any implementation files.
+Register each Codex thread in the coordination DB, claim one lane, and then
+begin implementation only inside the matching sibling worktree.
