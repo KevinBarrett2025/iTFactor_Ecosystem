@@ -64,6 +64,10 @@ Use this file to resume planning quickly if the thread is interrupted.
 53. `Docs/Recovery/CODEX_THREAD_CONTINUITY.md`
 54. `10_Security_and_Trust/STS_Operator_Role_Lifecycle_and_Certification_Model_v1.md`
 55. `03_Media_Library/STS_Review_Artifact_Retention_and_Project_Handoff_Policy_v1.md`
+56. `05_Script_and_Teleprompter/STS_Script_Packaging_and_Distribution_Policy_v1.md`
+57. `08_STS_Director_macOS/STS_Voice_Over_Session_Package_and_Delivery_Policy_v1.md`
+58. `08_STS_Director_macOS/STS_Delivery_Export_History_and_External_Handoff_Policy_v1.md`
+59. `08_STS_Director_macOS/STS_Project_Archive_and_Restore_Policy_v1.md`
 
 ## Locked Planning Decisions So Far
 
@@ -115,6 +119,10 @@ Use this file to resume planning quickly if the thread is interrupted.
 46. Freeze Phase 1 scaffold names before builder edits, include `STSCloud` in the initial package graph, and treat bundle IDs plus cloud/app-group identifiers as repo-scaffolding values while external provisioning stays deferred to a later signing/config lane.
 47. Treat privileged operator access as a lifecycle, not a title: base role, endorsed capability, current certification, and live policy state must all agree before strong operator power is active, and stale lifecycle truth should fail closed.
 48. Treat shared review retention and project handoff as separate policy steps: review artifacts remain typed and scope-bound, project handoff starts as attachment, promotion to source stays explicit, and cleanup must respect project attachment and governance hold.
+49. Treat script distribution as immutable scoped packaging around one explicit script version: live packages follow binding epoch truth, supporting docs travel as companions rather than hidden edits, and project handoff remains a distinct package intent from live session distribution.
+50. Treat Voice Over session packaging, delivery packaging, and archive packaging as distinct typed snapshots: every serious package must preserve script, take, comp, and profile lineage; delivery history is immutable historical truth; and restore stays explicit rather than silently reopening archives as working state.
+51. Treat `STSDirector` delivery as one cross-mode ledger: review copies, formal deliveries, and archives are distinct families; resend creates new history rather than mutating prior records; and provenance survives file movement or cleanup.
+52. Treat `STSDirector` archive as a deliberate portable preservation package: manifests and checksums are mandatory, restore materializes a new linked local project rather than opening in place, and missing or omitted material must surface as degraded or failed restore truth.
 
 ## Most Important Recommendation
 
@@ -181,6 +189,10 @@ The Apple-style execution model for this ecosystem is:
 - A Phase 1 builder execution contract.
 - An operator role lifecycle and certification model.
 - A review artifact retention and project handoff policy.
+- A script packaging and distribution policy.
+- A Voice Over session package and delivery policy.
+- A delivery export history and external handoff policy.
+- A project archive and restore policy.
 
 ## Suggested Next Planning Documents
 
@@ -188,17 +200,17 @@ The first top-level planning chain is now complete enough to branch into deeper 
 
 Recommended next sub-specs:
 
-1. `05_Script_and_Teleprompter/STS_Script_Packaging_and_Distribution_Policy_v1.md`
+1. `08_STS_Director_macOS/STS_Project_Missing_Media_and_Repair_Policy_v1.md`
 
 ## Resume Prompt
 
 If a new thread needs to continue from here, use this:
 
-"Read the master plan and breadcrumbs in `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem/Plan_Documents/00_Master_Plan/`, then continue by drafting the next planning document in the listed order without making implementation changes. Poll the coordination DB during active planning work in case a builder posts a blocker."
+"Read the master plan and breadcrumbs in `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem/Plan_Documents/00_Master_Plan/`, then continue from the next unresolved planning gap without making implementation changes. Poll the coordination DB during active planning work in case a builder posts a blocker."
 
 Or, if resuming after the topology doc is already known:
 
-"Read the master plan, breadcrumbs, workspace topology doc, realtime session protocol spec, script domain spec, media graph contract, SmartFill extraction plan, macOS Director functional spec, security/trust plan, master validation strategy, STSCapture functional spec, bundle/signing/app-record matrix, signaling service architecture, SmartFill Utility functional spec, Voice Over mode functional spec, media library review and permissions spec, remote coach console interaction spec, fixture/golden media library plan, editor timeline/tooling spec, live markers/coach feedback schema, device/network validation matrix, project/asset management spec, capture overlay/remote approval spec, device validation runbook/evidence-pack spec, project template/derived-artifact spec, session invite/presence model spec, realtime session test harness plan, import/reference-media mode spec, reconnect/revocation recovery spec, live-session trust/abuse scenarios spec, owner-to-director media pull model spec, command ack/stale-command policy spec, admin/audit event taxonomy spec, capture library metadata index model spec, command capability/state matrix spec, audit retention/privacy policy spec, owner library browser/inbox spec, live control surface command map, support-access/incident-response model, inbox transfer state machine, script/doc presentation spec, privileged-tooling/break-glass policy, pull-eligibility/backpressure policy, live-script-follow/anchor behavior spec, security-operator-event-family map, Mac-materialization/storage-tiering policy, script-versioning/remote-request policy, project-ingest-defaults/promotion-rules spec, privileged-access-review/exception policy, script-suggestion/pre-session-edit workflow spec, operator-role-lifecycle/certification model, and review-artifact-retention/project-handoff policy in `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem/`, then read `Docs/Operations/Phase_1_Builder_Execution_Contract.md`, poll `./Tools/codex_coordination/coord.sh events 15`, and continue with `05_Script_and_Teleprompter/STS_Script_Packaging_and_Distribution_Policy_v1.md` unless a builder blocker arrives first."
+"Read the master plan, breadcrumbs, workspace topology doc, realtime session protocol spec, script domain spec, media graph contract, SmartFill extraction plan, macOS Director functional spec, security/trust plan, master validation strategy, STSCapture functional spec, bundle/signing/app-record matrix, signaling service architecture, SmartFill Utility functional spec, Voice Over mode functional spec, media library review and permissions spec, remote coach console interaction spec, fixture/golden media library plan, editor timeline/tooling spec, live markers/coach feedback schema, device/network validation matrix, project/asset management spec, capture overlay/remote approval spec, device validation runbook/evidence-pack spec, project template/derived-artifact spec, session invite/presence model spec, realtime session test harness plan, import/reference-media mode spec, reconnect/revocation recovery spec, live-session trust/abuse scenarios spec, owner-to-director media pull model spec, command ack/stale-command policy spec, admin/audit event taxonomy spec, capture library metadata index model spec, command capability/state matrix spec, audit retention/privacy policy spec, owner library browser/inbox spec, live control surface command map, support-access/incident-response model, inbox transfer state machine, script/doc presentation spec, privileged-tooling/break-glass policy, pull-eligibility/backpressure policy, live-script-follow/anchor behavior spec, security-operator-event-family map, Mac-materialization/storage-tiering policy, script-versioning/remote-request policy, project-ingest-defaults/promotion-rules spec, privileged-access-review/exception policy, script-suggestion/pre-session-edit workflow spec, operator-role-lifecycle/certification model, review-artifact-retention/project-handoff policy, script-packaging/distribution policy, Voice Over session-package/delivery policy, delivery-export-history/external-handoff policy, and project-archive/restore policy in `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem/`, then read `Docs/Operations/Phase_1_Builder_Execution_Contract.md`, poll `./Tools/codex_coordination/coord.sh events 15`, and continue from `08_STS_Director_macOS/STS_Project_Missing_Media_and_Repair_Policy_v1.md` unless a builder blocker arrives first."
 
 ## Notes
 

@@ -13,13 +13,14 @@
 ## Current Planner Thread Anchor
 
 - Branch: `main`
-- Thread-start HEAD: `c3c6df15091b27d30a066461d2349db52fc22802`
+- Current committed planner checkpoint: `7aa53aee0b60433ed5e2bd8cea154aaffa4c4402`
 - Worktree State at start: clean
 - Active thread: `codex-planner`
 - Active claim: `lane/planning-authority`
 - Current objective: publish Phase 1 builder-facing execution guidance,
-  formalize durable planner-builder sync rules, continue planning from the next
-  governance and media-handoff docs, and answer future builder blockers through
+  formalize durable planner-builder sync rules, continue planning through
+  script packaging, Voice Over package/delivery, Director delivery history, and
+  archive/restore policy gaps, and answer future builder blockers through
   planning/docs only
 
 ## Canonical Docs
@@ -58,7 +59,11 @@ Planning has now advanced through:
 
 - `Plan_Documents/10_Security_and_Trust/STS_Operator_Role_Lifecycle_and_Certification_Model_v1.md`
 - `Plan_Documents/03_Media_Library/STS_Review_Artifact_Retention_and_Project_Handoff_Policy_v1.md`
+- `Plan_Documents/05_Script_and_Teleprompter/STS_Script_Packaging_and_Distribution_Policy_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Voice_Over_Session_Package_and_Delivery_Policy_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Delivery_Export_History_and_External_Handoff_Policy_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Project_Archive_and_Restore_Policy_v1.md`
 
 Next planned document:
 
-- `Plan_Documents/05_Script_and_Teleprompter/STS_Script_Packaging_and_Distribution_Policy_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Project_Missing_Media_and_Repair_Policy_v1.md`
