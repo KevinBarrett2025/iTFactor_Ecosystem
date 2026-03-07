@@ -1,0 +1,6 @@
+#include "BundleIdentifiers.xcconfig"
+#include? "SigningLocalOverrides.xcconfig"
+
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM =
+PROVISIONING_PROFILE_SPECIFIER =

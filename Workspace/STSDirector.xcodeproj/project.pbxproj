@@ -43,6 +43,9 @@
 		D1000000000000000000000F /* STSDirector.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = STSDirector.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D10000000000000000000017 /* STSDirectorTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = STSDirectorTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D1000000000000000000001F /* STSDirectorUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = STSDirectorUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D1000000000000000000004B /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Projects/STSDirector/Debug.xcconfig; sourceTree = "<group>"; };
+		D1000000000000000000004C /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Projects/STSDirector/Release.xcconfig; sourceTree = "<group>"; };
+		D1000000000000000000004D /* STSDirector.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Targets/STSDirector.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -107,6 +110,7 @@
 				D10000000000000000000007 /* STSDirector/App */,
 				D10000000000000000000008 /* STSDirector/Tests */,
 				D10000000000000000000009 /* STSDirector/UITests */,
+				D1000000000000000000004E /* Configuration */,
 				D10000000000000000000002 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -119,6 +123,16 @@
 				D1000000000000000000001F /* STSDirectorUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		D1000000000000000000004E /* Configuration */ = {
+			isa = PBXGroup;
+			children = (
+				D1000000000000000000004B /* Debug.xcconfig */,
+				D1000000000000000000004C /* Release.xcconfig */,
+				D1000000000000000000004D /* STSDirector.xcconfig */,
+			);
+			name = Configuration;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -391,6 +405,7 @@
 /* Begin XCBuildConfiguration section */
 		D10000000000000000000005 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D1000000000000000000004B /* Debug.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -409,6 +424,7 @@
 		};
 		D10000000000000000000006 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D1000000000000000000004C /* Release.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -427,45 +443,15 @@
 		};
 		D10000000000000000000010 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D1000000000000000000004D /* STSDirector.xcconfig */;
 			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
-				CODE_SIGN_ENTITLEMENTS = STSDirector/App/STSDirector.entitlements;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.itfactor.stsdirector;
-				SUPPORTED_PLATFORMS = macosx;
-				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Debug;
 		};
 		D10000000000000000000011 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = D1000000000000000000004D /* STSDirector.xcconfig */;
 			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
-				CODE_SIGN_ENTITLEMENTS = STSDirector/App/STSDirector.entitlements;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-				);
-				MACOSX_DEPLOYMENT_TARGET = 15.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.itfactor.stsdirector;
-				SUPPORTED_PLATFORMS = macosx;
-				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Release;
 		};

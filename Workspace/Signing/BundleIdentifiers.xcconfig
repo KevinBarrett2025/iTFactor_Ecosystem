@@ -1,0 +1,5 @@
+STS_CAPTURE_BUNDLE_ID = com.itfactor.stscapture
+STS_WATCH_REMOTE_BUNDLE_ID = com.itfactor.stscapture.watch
+STS_DIRECTOR_BUNDLE_ID = com.itfactor.stsdirector
+STS_SMARTFILL_UTILITY_BUNDLE_ID = com.itfactor.smartfillutility
+STS_SMARTFILL_SHARE_EXTENSION_BUNDLE_ID = com.itfactor.smartfillutility.share

@@ -1,0 +1,3 @@
+#include "Base.xcconfig"
+
+STS_BUILD_ENVIRONMENT = Production
