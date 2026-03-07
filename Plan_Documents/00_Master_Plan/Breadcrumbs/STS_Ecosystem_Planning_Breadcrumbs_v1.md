@@ -78,6 +78,7 @@ Use this file to resume planning quickly if the thread is interrupted.
 67. `08_STS_Director_macOS/STS_Script_and_Document_Library_Interaction_Spec_v1.md`
 68. `08_STS_Director_macOS/STS_Shared_Review_Browser_and_Attachment_Spec_v1.md`
 69. `08_STS_Director_macOS/STS_Owner_Library_to_Project_Intake_Transitions_Spec_v1.md`
+70. `08_STS_Director_macOS/STS_Project_Creation_Entry_and_Template_Selection_Spec_v1.md`
 
 ## Locked Planning Decisions So Far
 
@@ -142,6 +143,7 @@ Use this file to resume planning quickly if the thread is interrupted.
 59. Treat `Scripts` and `Documents` as separate typed resource surfaces inside `Library` mode: scripts carry canonical versioned line truth, documents carry typed companion or reference truth, and project, review, or package attachment must preserve lineage instead of flattening resources into anonymous files.
 60. Treat `Shared Review` as a scoped collaboration browser inside `Library` mode: retained review artifacts, notes, and markers remain visibly scoped and typed, project handoff defaults to `projectReviewAttachment`, and promotion to project source stays explicit, lineage-preserving, and separate from ordinary review browsing.
 61. Treat owner intake as one explicit transition path from `Owner Library` discovery through inbox transfer into `Ready for Project` and then project adoption: transfer success and project assignment stay separate, create-new and add-to-existing-project are the primary adoption routes, and adopted items leave intake to become ordinary project truth.
+62. Treat project creation as one shared context-aware flow across Home, Project Browser, and intake: template family comes first, suggestions prefill but do not silently decide, blank creation remains secondary, and the first post-create landing must immediately reflect the project’s type and any seeded source context.
 
 ## Most Important Recommendation
 
@@ -222,6 +224,7 @@ The Apple-style execution model for this ecosystem is:
 - A script and document library interaction spec.
 - A Shared Review browser and attachment spec.
 - An Owner Library to project intake transitions spec.
+- A project creation entry and template selection spec.
 
 ## Suggested Next Planning Documents
 
@@ -229,7 +232,7 @@ The first top-level planning chain is now complete enough to branch into deeper 
 
 Recommended next sub-specs:
 
-1. `08_STS_Director_macOS/STS_Project_Creation_Entry_and_Template_Selection_Spec_v1.md`
+1. `08_STS_Director_macOS/STS_Project_Overview_and_First_Landing_Workspace_Spec_v1.md`
 
 ## Resume Prompt
 
@@ -239,7 +242,7 @@ If a new thread needs to continue from here, use this:
 
 Or, if resuming after the topology doc is already known:
 
-"Read the master plan, breadcrumbs, workspace topology doc, realtime session protocol spec, script domain spec, media graph contract, SmartFill extraction plan, macOS Director functional spec, security/trust plan, master validation strategy, STSCapture functional spec, bundle/signing/app-record matrix, signaling service architecture, SmartFill Utility functional spec, Voice Over mode functional spec, media library review and permissions spec, remote coach console interaction spec, fixture/golden media library plan, editor timeline/tooling spec, live markers/coach feedback schema, device/network validation matrix, project/asset management spec, capture overlay/remote approval spec, device validation runbook/evidence-pack spec, project template/derived-artifact spec, session invite/presence model spec, realtime session test harness plan, import/reference-media mode spec, reconnect/revocation recovery spec, live-session trust/abuse scenarios spec, owner-to-director media pull model spec, command ack/stale-command policy spec, admin/audit event taxonomy spec, capture library metadata index model spec, command capability/state matrix spec, audit retention/privacy policy spec, owner library browser/inbox spec, live control surface command map, support-access/incident-response model, inbox transfer state machine, script/doc presentation spec, privileged-tooling/break-glass policy, pull-eligibility/backpressure policy, live-script-follow/anchor behavior spec, security-operator-event-family map, Mac-materialization/storage-tiering policy, script-versioning/remote-request policy, project-ingest-defaults/promotion-rules spec, privileged-access-review/exception policy, script-suggestion/pre-session-edit workflow spec, operator-role-lifecycle/certification model, review-artifact-retention/project-handoff policy, script-packaging/distribution policy, Voice Over session-package/delivery policy, delivery-export-history/external-handoff policy, project-archive/restore policy, project-missing-media/repair policy, project-diagnostics/health-surface spec, project-browser/workspace-status model, export/archive-center interaction spec, project-detail-inspector grammar, Home-and-Project-Browser interaction spec, Library-mode information-architecture spec, Script-and-Document library interaction spec, Shared-Review browser-and-attachment spec, and Owner-Library-to-project intake transitions spec in `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem/`, then read `Docs/Operations/Phase_1_Builder_Execution_Contract.md`, poll `./Tools/codex_coordination/coord.sh events 15`, and continue from `08_STS_Director_macOS/STS_Project_Creation_Entry_and_Template_Selection_Spec_v1.md` unless a builder blocker arrives first."
+"Read the master plan, breadcrumbs, workspace topology doc, realtime session protocol spec, script domain spec, media graph contract, SmartFill extraction plan, macOS Director functional spec, security/trust plan, master validation strategy, STSCapture functional spec, bundle/signing/app-record matrix, signaling service architecture, SmartFill Utility functional spec, Voice Over mode functional spec, media library review and permissions spec, remote coach console interaction spec, fixture/golden media library plan, editor timeline/tooling spec, live markers/coach feedback schema, device/network validation matrix, project/asset management spec, capture overlay/remote approval spec, device validation runbook/evidence-pack spec, project template/derived-artifact spec, session invite/presence model spec, realtime session test harness plan, import/reference-media mode spec, reconnect/revocation recovery spec, live-session trust/abuse scenarios spec, owner-to-director media pull model spec, command ack/stale-command policy spec, admin/audit event taxonomy spec, capture library metadata index model spec, command capability/state matrix spec, audit retention/privacy policy spec, owner library browser/inbox spec, live control surface command map, support-access/incident-response model, inbox transfer state machine, script/doc presentation spec, privileged-tooling/break-glass policy, pull-eligibility/backpressure policy, live-script-follow/anchor behavior spec, security-operator-event-family map, Mac-materialization/storage-tiering policy, script-versioning/remote-request policy, project-ingest-defaults/promotion-rules spec, privileged-access-review/exception policy, script-suggestion/pre-session-edit workflow spec, operator-role-lifecycle/certification model, review-artifact-retention/project-handoff policy, script-packaging/distribution policy, Voice Over session-package/delivery policy, delivery-export-history/external-handoff policy, project-archive/restore policy, project-missing-media/repair policy, project-diagnostics/health-surface spec, project-browser/workspace-status model, export/archive-center interaction spec, project-detail-inspector grammar, Home-and-Project-Browser interaction spec, Library-mode information-architecture spec, Script-and-Document library interaction spec, Shared-Review browser-and-attachment spec, Owner-Library-to-project intake transitions spec, and Project-creation entry-and-template selection spec in `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem/`, then read `Docs/Operations/Phase_1_Builder_Execution_Contract.md`, poll `./Tools/codex_coordination/coord.sh events 15`, and continue from `08_STS_Director_macOS/STS_Project_Overview_and_First_Landing_Workspace_Spec_v1.md` unless a builder blocker arrives first."
 
 ## Notes
 
