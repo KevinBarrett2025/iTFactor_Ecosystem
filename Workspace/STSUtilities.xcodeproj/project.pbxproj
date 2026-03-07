@@ -6,6 +6,16 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		E10000000000000000000021 /* STSDomain in Frameworks */ = {isa = PBXBuildFile; productRef = E10000000000000000000028 /* STSDomain */; };
+		E10000000000000000000022 /* STSSecurity in Frameworks */ = {isa = PBXBuildFile; productRef = E10000000000000000000029 /* STSSecurity */; };
+		E10000000000000000000023 /* STSMediaGraph in Frameworks */ = {isa = PBXBuildFile; productRef = E1000000000000000000002A /* STSMediaGraph */; };
+		E10000000000000000000024 /* STSRenderCore in Frameworks */ = {isa = PBXBuildFile; productRef = E1000000000000000000002B /* STSRenderCore */; };
+		E10000000000000000000025 /* STSSmartFillCore in Frameworks */ = {isa = PBXBuildFile; productRef = E1000000000000000000002C /* STSSmartFillCore */; };
+		E10000000000000000000026 /* STSPlatformAdapters in Frameworks */ = {isa = PBXBuildFile; productRef = E1000000000000000000002D /* STSPlatformAdapters */; };
+		E10000000000000000000027 /* STSUIFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = E1000000000000000000002E /* STSUIFoundation */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		E1000000000000000000000F /* SmartFillUtility.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SmartFillUtility.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E10000000000000000000017 /* SmartFillShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = wrapper.app-extension; includeInIndex = 0; path = SmartFillShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -42,6 +52,13 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E10000000000000000000021 /* STSDomain in Frameworks */,
+				E10000000000000000000022 /* STSSecurity in Frameworks */,
+				E10000000000000000000023 /* STSMediaGraph in Frameworks */,
+				E10000000000000000000024 /* STSRenderCore in Frameworks */,
+				E10000000000000000000025 /* STSSmartFillCore in Frameworks */,
+				E10000000000000000000026 /* STSPlatformAdapters in Frameworks */,
+				E10000000000000000000027 /* STSUIFoundation in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -93,6 +110,13 @@
 			);
 			name = SmartFillUtility;
 			packageProductDependencies = (
+				E10000000000000000000028 /* STSDomain */,
+				E10000000000000000000029 /* STSSecurity */,
+				E1000000000000000000002A /* STSMediaGraph */,
+				E1000000000000000000002B /* STSRenderCore */,
+				E1000000000000000000002C /* STSSmartFillCore */,
+				E1000000000000000000002D /* STSPlatformAdapters */,
+				E1000000000000000000002E /* STSUIFoundation */,
 			);
 			productName = SmartFillUtility;
 			productReference = E1000000000000000000000F /* SmartFillUtility.app */;
@@ -147,6 +171,9 @@
 			);
 			mainGroup = E10000000000000000000001;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E10000000000000000000020 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E10000000000000000000002 /* Products */;
 			projectDirPath = "";
@@ -157,6 +184,51 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		E10000000000000000000020 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = STSEcosystemPackages;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		E10000000000000000000028 /* STSDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E10000000000000000000020 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSDomain;
+		};
+		E10000000000000000000029 /* STSSecurity */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E10000000000000000000020 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSSecurity;
+		};
+		E1000000000000000000002A /* STSMediaGraph */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E10000000000000000000020 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSMediaGraph;
+		};
+		E1000000000000000000002B /* STSRenderCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E10000000000000000000020 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSRenderCore;
+		};
+		E1000000000000000000002C /* STSSmartFillCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E10000000000000000000020 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSSmartFillCore;
+		};
+		E1000000000000000000002D /* STSPlatformAdapters */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E10000000000000000000020 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSPlatformAdapters;
+		};
+		E1000000000000000000002E /* STSUIFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E10000000000000000000020 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSUIFoundation;
+		};
+/* End XCSwiftPackageProductDependency section */
 
 /* Begin PBXResourcesBuildPhase section */
 		E1000000000000000000000E /* Resources */ = {

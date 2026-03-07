@@ -6,6 +6,27 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		C10000000000000000000031 /* STSDomain in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000043 /* STSDomain */; };
+		C10000000000000000000032 /* STSPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000044 /* STSPersistence */; };
+		C10000000000000000000033 /* STSSecurity in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000045 /* STSSecurity */; };
+		C10000000000000000000034 /* STSCloud in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000046 /* STSCloud */; };
+		C10000000000000000000035 /* STSScriptCore in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000047 /* STSScriptCore */; };
+		C10000000000000000000036 /* STSRealtime in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000048 /* STSRealtime */; };
+		C10000000000000000000037 /* STSMediaGraph in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000049 /* STSMediaGraph */; };
+		C10000000000000000000038 /* STSRenderCore in Frameworks */ = {isa = PBXBuildFile; productRef = C1000000000000000000004A /* STSRenderCore */; };
+		C10000000000000000000039 /* STSSmartFillCore in Frameworks */ = {isa = PBXBuildFile; productRef = C1000000000000000000004B /* STSSmartFillCore */; };
+		C1000000000000000000003A /* STSAudioCore in Frameworks */ = {isa = PBXBuildFile; productRef = C1000000000000000000004C /* STSAudioCore */; };
+		C1000000000000000000003B /* STSVisionCore in Frameworks */ = {isa = PBXBuildFile; productRef = C1000000000000000000004D /* STSVisionCore */; };
+		C1000000000000000000003C /* STSPlatformAdapters in Frameworks */ = {isa = PBXBuildFile; productRef = C1000000000000000000004E /* STSPlatformAdapters */; };
+		C1000000000000000000003D /* STSUIFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = C1000000000000000000004F /* STSUIFoundation */; };
+		C1000000000000000000003E /* STSDomain in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000043 /* STSDomain */; };
+		C1000000000000000000003F /* STSSecurity in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000045 /* STSSecurity */; };
+		C10000000000000000000040 /* STSRealtime in Frameworks */ = {isa = PBXBuildFile; productRef = C10000000000000000000048 /* STSRealtime */; };
+		C10000000000000000000041 /* STSPlatformAdapters in Frameworks */ = {isa = PBXBuildFile; productRef = C1000000000000000000004E /* STSPlatformAdapters */; };
+		C10000000000000000000042 /* STSUIFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = C1000000000000000000004F /* STSUIFoundation */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		C1000000000000000000002B /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -58,6 +79,19 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C10000000000000000000031 /* STSDomain in Frameworks */,
+				C10000000000000000000032 /* STSPersistence in Frameworks */,
+				C10000000000000000000033 /* STSSecurity in Frameworks */,
+				C10000000000000000000034 /* STSCloud in Frameworks */,
+				C10000000000000000000035 /* STSScriptCore in Frameworks */,
+				C10000000000000000000036 /* STSRealtime in Frameworks */,
+				C10000000000000000000037 /* STSMediaGraph in Frameworks */,
+				C10000000000000000000038 /* STSRenderCore in Frameworks */,
+				C10000000000000000000039 /* STSSmartFillCore in Frameworks */,
+				C1000000000000000000003A /* STSAudioCore in Frameworks */,
+				C1000000000000000000003B /* STSVisionCore in Frameworks */,
+				C1000000000000000000003C /* STSPlatformAdapters in Frameworks */,
+				C1000000000000000000003D /* STSUIFoundation in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -79,6 +113,11 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C1000000000000000000003E /* STSDomain in Frameworks */,
+				C1000000000000000000003F /* STSSecurity in Frameworks */,
+				C10000000000000000000040 /* STSRealtime in Frameworks */,
+				C10000000000000000000041 /* STSPlatformAdapters in Frameworks */,
+				C10000000000000000000042 /* STSUIFoundation in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -127,6 +166,19 @@
 			);
 			name = STSCapture;
 			packageProductDependencies = (
+				C10000000000000000000043 /* STSDomain */,
+				C10000000000000000000044 /* STSPersistence */,
+				C10000000000000000000045 /* STSSecurity */,
+				C10000000000000000000046 /* STSCloud */,
+				C10000000000000000000047 /* STSScriptCore */,
+				C10000000000000000000048 /* STSRealtime */,
+				C10000000000000000000049 /* STSMediaGraph */,
+				C1000000000000000000004A /* STSRenderCore */,
+				C1000000000000000000004B /* STSSmartFillCore */,
+				C1000000000000000000004C /* STSAudioCore */,
+				C1000000000000000000004D /* STSVisionCore */,
+				C1000000000000000000004E /* STSPlatformAdapters */,
+				C1000000000000000000004F /* STSUIFoundation */,
 			);
 			productName = STSCapture;
 			productReference = C10000000000000000000010 /* STSCapture.app */;
@@ -195,6 +247,11 @@
 			);
 			name = STSWatchRemote;
 			packageProductDependencies = (
+				C10000000000000000000043 /* STSDomain */,
+				C10000000000000000000045 /* STSSecurity */,
+				C10000000000000000000048 /* STSRealtime */,
+				C1000000000000000000004E /* STSPlatformAdapters */,
+				C1000000000000000000004F /* STSUIFoundation */,
 			);
 			productName = STSWatchRemote;
 			productReference = C10000000000000000000028 /* STSWatchRemote.app */;
@@ -235,6 +292,9 @@
 			);
 			mainGroup = C10000000000000000000001;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C10000000000000000000030 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C10000000000000000000002 /* Products */;
 			projectDirPath = "";
@@ -247,6 +307,81 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		C10000000000000000000030 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = STSEcosystemPackages;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C10000000000000000000043 /* STSDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000030 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSDomain;
+		};
+		C10000000000000000000044 /* STSPersistence */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000030 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSPersistence;
+		};
+		C10000000000000000000045 /* STSSecurity */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000030 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSSecurity;
+		};
+		C10000000000000000000046 /* STSCloud */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000030 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSCloud;
+		};
+		C10000000000000000000047 /* STSScriptCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000030 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSScriptCore;
+		};
+		C10000000000000000000048 /* STSRealtime */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000030 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSRealtime;
+		};
+		C10000000000000000000049 /* STSMediaGraph */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000030 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSMediaGraph;
+		};
+		C1000000000000000000004A /* STSRenderCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000030 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSRenderCore;
+		};
+		C1000000000000000000004B /* STSSmartFillCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000030 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSSmartFillCore;
+		};
+		C1000000000000000000004C /* STSAudioCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000030 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSAudioCore;
+		};
+		C1000000000000000000004D /* STSVisionCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000030 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSVisionCore;
+		};
+		C1000000000000000000004E /* STSPlatformAdapters */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000030 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSPlatformAdapters;
+		};
+		C1000000000000000000004F /* STSUIFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C10000000000000000000030 /* XCLocalSwiftPackageReference "STSEcosystemPackages" */;
+			productName = STSUIFoundation;
+		};
+/* End XCSwiftPackageProductDependency section */
 
 /* Begin PBXResourcesBuildPhase section */
 		C1000000000000000000000F /* Resources */ = {
