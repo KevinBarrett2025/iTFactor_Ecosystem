@@ -72,6 +72,10 @@ Use this file to resume planning quickly if the thread is interrupted.
 61. `08_STS_Director_macOS/STS_Project_Diagnostics_and_Health_Surface_Spec_v1.md`
 62. `08_STS_Director_macOS/STS_Project_Browser_and_Workspace_Status_Model_v1.md`
 63. `08_STS_Director_macOS/STS_Export_and_Archive_Center_Interaction_Spec_v1.md`
+64. `08_STS_Director_macOS/STS_Project_Detail_Inspector_Grammar_v1.md`
+65. `08_STS_Director_macOS/STS_Home_and_Project_Browser_Interaction_Spec_v1.md`
+66. `08_STS_Director_macOS/STS_Library_Mode_Information_Architecture_v1.md`
+67. `08_STS_Director_macOS/STS_Script_and_Document_Library_Interaction_Spec_v1.md`
 
 ## Locked Planning Decisions So Far
 
@@ -130,6 +134,10 @@ Use this file to resume planning quickly if the thread is interrupted.
 53. Treat missing media and repair as first-class project truth in `STSDirector`: severity depends on item class, only lineage-safe derivatives auto-repair, identity-changing fixes stay explicit, and restored projects preserve honest degraded-versus-repaired history.
 54. Treat `STSDirector` diagnostics as layered product surfaces and shared status grammar: every major workspace exposes calm at-a-glance health, contextual panels explain consequence and action, and rows, workspace chrome, and centers all map back to the same `Ready` / `In Progress` / `Needs Attention` / `Blocked` language.
 55. Treat the Export and Archive Center as one cross-project operational surface with distinct `Exports` and `Archives` sections: rows stay action-oriented, resend and restore hand off into the correct deeper flows, and queue/history behavior stays coherent without collapsing export and archive meaning.
+56. Treat the right-side inspector as `STSDirector`’s shared contextual meaning-and-action rail: section order stays stable across modes, summary and status stay near the top, controls and provenance live in the middle, and health plus actions remain consequence-aware instead of becoming a junk drawer.
+57. Treat `Home` as the triage and resume surface and `Projects` as the durable project browser: both stay project-first, both expose status without becoming diagnostics consoles, and both link out to intake, review, and center workflows instead of absorbing them.
+58. Treat `Library` mode as a typed navigation architecture with stable grouped destinations for `Home`, `Projects`, `Owner Library`, `Inbox`, `Shared Review`, `Scripts`, and `Documents`; search and sidebar grammar must preserve family boundaries instead of flattening all content into one generic browser.
+59. Treat `Scripts` and `Documents` as separate typed resource surfaces inside `Library` mode: scripts carry canonical versioned line truth, documents carry typed companion or reference truth, and project, review, or package attachment must preserve lineage instead of flattening resources into anonymous files.
 
 ## Most Important Recommendation
 
@@ -204,6 +212,10 @@ The Apple-style execution model for this ecosystem is:
 - A project diagnostics and health surface spec.
 - A project browser and workspace status model.
 - An export and archive center interaction spec.
+- A project detail inspector grammar.
+- A Home and Project Browser interaction spec.
+- A Library mode information architecture spec.
+- A script and document library interaction spec.
 
 ## Suggested Next Planning Documents
 
@@ -211,7 +223,7 @@ The first top-level planning chain is now complete enough to branch into deeper 
 
 Recommended next sub-specs:
 
-1. `08_STS_Director_macOS/STS_Project_Detail_Inspector_Grammar_v1.md`
+1. `08_STS_Director_macOS/STS_Shared_Review_Browser_and_Attachment_Spec_v1.md`
 
 ## Resume Prompt
 
@@ -221,7 +233,7 @@ If a new thread needs to continue from here, use this:
 
 Or, if resuming after the topology doc is already known:
 
-"Read the master plan, breadcrumbs, workspace topology doc, realtime session protocol spec, script domain spec, media graph contract, SmartFill extraction plan, macOS Director functional spec, security/trust plan, master validation strategy, STSCapture functional spec, bundle/signing/app-record matrix, signaling service architecture, SmartFill Utility functional spec, Voice Over mode functional spec, media library review and permissions spec, remote coach console interaction spec, fixture/golden media library plan, editor timeline/tooling spec, live markers/coach feedback schema, device/network validation matrix, project/asset management spec, capture overlay/remote approval spec, device validation runbook/evidence-pack spec, project template/derived-artifact spec, session invite/presence model spec, realtime session test harness plan, import/reference-media mode spec, reconnect/revocation recovery spec, live-session trust/abuse scenarios spec, owner-to-director media pull model spec, command ack/stale-command policy spec, admin/audit event taxonomy spec, capture library metadata index model spec, command capability/state matrix spec, audit retention/privacy policy spec, owner library browser/inbox spec, live control surface command map, support-access/incident-response model, inbox transfer state machine, script/doc presentation spec, privileged-tooling/break-glass policy, pull-eligibility/backpressure policy, live-script-follow/anchor behavior spec, security-operator-event-family map, Mac-materialization/storage-tiering policy, script-versioning/remote-request policy, project-ingest-defaults/promotion-rules spec, privileged-access-review/exception policy, script-suggestion/pre-session-edit workflow spec, operator-role-lifecycle/certification model, review-artifact-retention/project-handoff policy, script-packaging/distribution policy, Voice Over session-package/delivery policy, delivery-export-history/external-handoff policy, project-archive/restore policy, project-missing-media/repair policy, project-diagnostics/health-surface spec, project-browser/workspace-status model, and export/archive-center interaction spec in `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem/`, then read `Docs/Operations/Phase_1_Builder_Execution_Contract.md`, poll `./Tools/codex_coordination/coord.sh events 15`, and continue from `08_STS_Director_macOS/STS_Project_Detail_Inspector_Grammar_v1.md` unless a builder blocker arrives first."
+"Read the master plan, breadcrumbs, workspace topology doc, realtime session protocol spec, script domain spec, media graph contract, SmartFill extraction plan, macOS Director functional spec, security/trust plan, master validation strategy, STSCapture functional spec, bundle/signing/app-record matrix, signaling service architecture, SmartFill Utility functional spec, Voice Over mode functional spec, media library review and permissions spec, remote coach console interaction spec, fixture/golden media library plan, editor timeline/tooling spec, live markers/coach feedback schema, device/network validation matrix, project/asset management spec, capture overlay/remote approval spec, device validation runbook/evidence-pack spec, project template/derived-artifact spec, session invite/presence model spec, realtime session test harness plan, import/reference-media mode spec, reconnect/revocation recovery spec, live-session trust/abuse scenarios spec, owner-to-director media pull model spec, command ack/stale-command policy spec, admin/audit event taxonomy spec, capture library metadata index model spec, command capability/state matrix spec, audit retention/privacy policy spec, owner library browser/inbox spec, live control surface command map, support-access/incident-response model, inbox transfer state machine, script/doc presentation spec, privileged-tooling/break-glass policy, pull-eligibility/backpressure policy, live-script-follow/anchor behavior spec, security-operator-event-family map, Mac-materialization/storage-tiering policy, script-versioning/remote-request policy, project-ingest-defaults/promotion-rules spec, privileged-access-review/exception policy, script-suggestion/pre-session-edit workflow spec, operator-role-lifecycle/certification model, review-artifact-retention/project-handoff policy, script-packaging/distribution policy, Voice Over session-package/delivery policy, delivery-export-history/external-handoff policy, project-archive/restore policy, project-missing-media/repair policy, project-diagnostics/health-surface spec, project-browser/workspace-status model, export/archive-center interaction spec, project-detail-inspector grammar, Home-and-Project-Browser interaction spec, Library-mode information-architecture spec, and Script-and-Document library interaction spec in `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem/`, then read `Docs/Operations/Phase_1_Builder_Execution_Contract.md`, poll `./Tools/codex_coordination/coord.sh events 15`, and continue from `08_STS_Director_macOS/STS_Shared_Review_Browser_and_Attachment_Spec_v1.md` unless a builder blocker arrives first."
 
 ## Notes
 

@@ -17,11 +17,10 @@
 - Worktree State at start: clean
 - Active thread: `codex-planner`
 - Active claim: `lane/planning-authority`
-- Current objective: publish Phase 1 builder-facing execution guidance,
-  formalize durable planner-builder sync rules, continue planning through
-  script packaging, Voice Over package/delivery, Director delivery history, and
-  archive/restore policy gaps, and answer future builder blockers through
-  planning/docs only
+- Current objective: continue the Director planning chain through Home,
+  Project Browser, Library-mode IA, and script/document resource-surface
+  gaps while polling the coordination log for future builder blockers and
+  answering them through planning/docs only
 
 ## Canonical Docs
 
@@ -67,7 +66,11 @@ Planning has now advanced through:
 - `Plan_Documents/08_STS_Director_macOS/STS_Project_Diagnostics_and_Health_Surface_Spec_v1.md`
 - `Plan_Documents/08_STS_Director_macOS/STS_Project_Browser_and_Workspace_Status_Model_v1.md`
 - `Plan_Documents/08_STS_Director_macOS/STS_Export_and_Archive_Center_Interaction_Spec_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Project_Detail_Inspector_Grammar_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Home_and_Project_Browser_Interaction_Spec_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Library_Mode_Information_Architecture_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Script_and_Document_Library_Interaction_Spec_v1.md`
 
 Next planned document:
 
-- `Plan_Documents/08_STS_Director_macOS/STS_Project_Detail_Inspector_Grammar_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Shared_Review_Browser_and_Attachment_Spec_v1.md`
