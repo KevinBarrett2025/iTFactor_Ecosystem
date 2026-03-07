@@ -13,7 +13,7 @@
 ## Current Planner Thread Anchor
 
 - Branch: `main`
-- Current committed planner checkpoint: `7aa53aee0b60433ed5e2bd8cea154aaffa4c4402`
+- Latest builder-synced planner checkpoint: `7aa53aee0b60433ed5e2bd8cea154aaffa4c4402`
 - Worktree State at start: clean
 - Active thread: `codex-planner`
 - Active claim: `lane/planning-authority`
