@@ -17,10 +17,9 @@
 - Worktree State at start: clean
 - Active thread: `codex-planner`
 - Active claim: `lane/planning-authority`
-- Current objective: continue the Director planning chain through Home,
-  Project Browser, Library-mode IA, and script/document resource-surface
-  gaps while polling the coordination log for future builder blockers and
-  answering them through planning/docs only
+- Current objective: continue the Director planning chain through shared-review,
+  owner-intake, and project-creation entry gaps while polling the coordination
+  log for future builder blockers and answering them through planning/docs only
 
 ## Canonical Docs
 
@@ -70,7 +69,9 @@ Planning has now advanced through:
 - `Plan_Documents/08_STS_Director_macOS/STS_Home_and_Project_Browser_Interaction_Spec_v1.md`
 - `Plan_Documents/08_STS_Director_macOS/STS_Library_Mode_Information_Architecture_v1.md`
 - `Plan_Documents/08_STS_Director_macOS/STS_Script_and_Document_Library_Interaction_Spec_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Shared_Review_Browser_and_Attachment_Spec_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Owner_Library_to_Project_Intake_Transitions_Spec_v1.md`
 
 Next planned document:
 
-- `Plan_Documents/08_STS_Director_macOS/STS_Shared_Review_Browser_and_Attachment_Spec_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Project_Creation_Entry_and_Template_Selection_Spec_v1.md`
