@@ -11,6 +11,18 @@ matrix, and lane map into the exact operating contract for:
 
 - `lane/phase1-bootstrap`
 - `lane/phase1-package-skeletons`
+- `lane/phase1-signing-config`
+- `lane/phase1-ci-hardening`
+
+Human-facing role aliases used in this document:
+
+- `Architect`
+  - planning authority
+  - technical thread ID remains `codex-planner`
+- `Contractor`
+  - primary builder for the active implementation lane
+- `Apprentice`
+  - parallel helper builder on a non-overlapping lane
 
 The goal is to keep the first implementation pass deterministic:
 
@@ -18,6 +30,23 @@ The goal is to keep the first implementation pass deterministic:
 - keep package and project edits separated
 - keep Apple account provisioning out of the first two lanes
 - make the first integration point obvious
+
+## Phase 1 Foundation Status
+
+The initial scaffold foundation has reached its first stable integration point:
+
+- `lane/phase1-package-skeletons` complete at
+  `a7559e1a97aa7062ad5af49de81f175e42c83dce`
+- `lane/phase1-bootstrap` complete at
+  `e4e6dea172f1aac1dccbe1387414061926e46671`
+- package graph, Xcode shell wiring, Gate A, and first parity now exist on the
+  builder side
+
+Important rule:
+
+- the next move is not more bootstrap shell expansion
+- the next move is the Architect-opened signing/config lane plus optional
+  apprentice-safe CI hardening in parallel
 
 ## Canonical Phase 1 Scaffold Freeze
 
@@ -128,20 +157,21 @@ The first integration should happen in this order:
 
 ## Planner Resolution Sync Rule
 
-When a lane needs planner help, use this exact pattern:
+When a lane needs Architect help, use this exact pattern:
 
 1. post a blocker note with a stable task key
 2. stop at the blocked decision
-3. wait for the planner to update and commit the canonical docs on `main`
-4. read the matching planner note for the resolved file path(s) and planner SHA
-5. sync that planner commit into the lane branch before resuming
+3. wait for the Architect to update and commit the canonical docs on `main`
+4. read the matching Architect note for the resolved file path(s) and Architect
+   SHA
+5. sync that Architect commit into the lane branch before resuming
 
 Important rule:
 
 - the SQLite note log tells builders that a resolution exists
-- the planner commit on `main` is the durable source of truth to sync
-- direct reads from the planner checkout are only a temporary same-machine
-  fallback and must not replace the later sync to a planner commit
+- the Architect commit on `main` is the durable source of truth to sync
+- direct reads from the Architect checkout are only a temporary same-machine
+  fallback and must not replace the later sync to an Architect commit
 
 ## Signing and Provisioning Boundary
 
@@ -185,6 +215,54 @@ provisioned during Phase 1:
 - App Group: `group.com.itfactor.smartfillutility.shared`
 - App Group: `group.com.itfactor.sts.shared`
 
+## Next Open Builder Lanes
+
+### Primary next lane: `lane/phase1-signing-config`
+
+This is the next main builder lane and should be owned by the
+`Contractor`.
+
+Scope:
+
+- create shared `xcconfig` layering under `Workspace/Config/**`
+- create placeholder entitlements under `Workspace/Entitlements/**`
+- create signing placeholder shells under `Workspace/Signing/**`
+- wire canonical bundle IDs and shared config references into the Xcode
+  projects
+- preserve the Phase 1 rule that no Apple portal records or cloud capabilities
+  are provisioned yet
+
+Must not do:
+
+- edit `Workspace/STSEcosystemPackages/**`
+- expand product scope beyond signing/config scaffolding
+- populate real CloudKit, Associated Domains, App Groups, or Sign in with Apple
+  capabilities
+
+### Parallel apprentice-safe lane: `lane/phase1-ci-hardening`
+
+This lane may run in parallel with signing/config and should be owned by the
+`Apprentice`.
+
+Scope:
+
+- harden `CI/**` only
+- standardize deterministic Gate A and parity entrypoints
+- standardize repo-local DerivedData and scratch-path behavior in CI scripts
+- standardize log capture and evidence-pack naming
+
+Must not do:
+
+- edit any `.xcodeproj`
+- edit any `.xcworkspace`
+- edit `Package.swift` or package sources/tests
+- edit Architect-owned docs
+
+Important rule:
+
+- the Apprentice lane exists only because it does not overlap the Contractor's
+  signing/config ownership
+
 ## CI and Local Build Hygiene
 
 Use repo-local build outputs:
@@ -201,17 +279,29 @@ The first CI shell should prove only:
 Do not import legacy screens, provisional feature logic, or rushed networking
 into Phase 1 just to make the shell feel bigger.
 
+## Execution Order After the Stable Integration Point
+
+Use this sequence now:
+
+1. Contractor claims `lane/phase1-signing-config`
+2. Apprentice claims `lane/phase1-ci-hardening` if available
+3. both lanes poll coordination and post blocker notes with stable task keys
+4. if the Apprentice is absent, the Contractor may take the CI lane only after
+   the signing lane is released or formally handed off
+
 ## Recommended Coordination Keys
 
-Use stable task keys when a builder needs planner resolution:
+Use stable task keys when a builder needs Architect resolution:
 
 - `plan-gap-signing`
+- `plan-gap-signing-config`
 - `plan-gap-package-names`
 - `plan-gap-target-names`
 - `plan-gap-ci-bootstrap`
+- `plan-gap-ci-hardening`
 - `plan-gap-coordination-sync`
 
-Planner responses should use the same task key the builder posted.
+Architect responses should use the same task key the builder posted.
 
 ## Phase 1 Exit Criteria
 
@@ -220,5 +310,7 @@ Phase 1 is aligned only when all of the following are true:
 - all frozen Phase 1 targets compile with placeholder screens or shells
 - all 13 canonical package products exist, including `STSCloud`
 - app test targets and package test targets compile
+- shared signing/config scaffolding exists without portal provisioning
+- CI entrypoints are deterministic enough for repeatable Gate A and parity runs
 - no Apple account provisioning was required to finish the local scaffold
 - unresolved naming or signing gaps were raised through coordination notes

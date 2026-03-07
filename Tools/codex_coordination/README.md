@@ -68,11 +68,17 @@ Anyone can inspect current ownership:
 ./Tools/codex_coordination/coord.sh events 30
 ```
 
-Planner/builder notes:
+Human-facing role aliases:
+
+- `Architect` = planning authority, technical thread ID `codex-planner`
+- `Contractor` = main builder for the active implementation lane
+- `Apprentice` = parallel helper builder on a non-overlapping lane
+
+Architect/builder notes:
 
 ```sh
 ./Tools/codex_coordination/coord.sh note codex-builder task plan-gap-signing "Need planning decision on initial signing placeholder strategy"
-./Tools/codex_coordination/coord.sh note codex-planner task plan-gap-signing "Resolved in Docs/Operations/... and ready for builder merge"
+./Tools/codex_coordination/coord.sh note codex-planner task plan-gap-signing "Architect resolved this in Docs/Operations/... and ready for builder merge"
 ```
 
 ## Authoritative Resolution Rule
@@ -80,15 +86,15 @@ Planner/builder notes:
 Use the SQLite log as the signaling layer and Git commits as the authoritative
 content layer.
 
-When a builder needs planner help:
+When a builder needs Architect help:
 
 1. builder posts a blocker note with a stable task key
 2. builder stops at the blocked decision point
-3. planner updates the canonical docs on `main`
-4. planner commits the planning resolution on `main`
-5. planner posts a matching note with the same task key, resolved file path(s),
-   and the planner commit SHA
-6. builder syncs that planner commit into the working branch before resuming
+3. Architect updates the canonical docs on `main`
+4. Architect commits the planning resolution on `main`
+5. Architect posts a matching note with the same task key, resolved file path(s),
+   and the Architect commit SHA
+6. builder syncs that Architect commit into the working branch before resuming
 7. builder posts a short synced or resumed note using the same task key
 
 Important rule:
@@ -100,7 +106,7 @@ Recommended polling posture while active:
 
 - poll `./Tools/codex_coordination/coord.sh events 15` before new work starts
 - poll again before cross-lane wiring or after posting a blocker
-- planner should keep polling during active planning work so builder notes are
+- Architect should keep polling during active planning work so builder notes are
   seen quickly
 
 Release on handoff:

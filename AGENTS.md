@@ -33,6 +33,18 @@ Use sibling worktrees under:
 
 Do not create worktrees inside the repository root.
 
+## Human Role Aliases
+
+Use these human-facing role names during coordination:
+
+- `Architect`
+  - planning authority on `lane/planning-authority`
+  - coordination thread ID remains `codex-planner`
+- `Contractor`
+  - primary builder lane owner for the current implementation step
+- `Apprentice`
+  - parallel helper builder on a non-overlapping lane
+
 ## Initial Lane Split
 
 - `lane/planning-authority`
@@ -41,6 +53,10 @@ Do not create worktrees inside the repository root.
   - owns workspace shell, Xcode projects, target scaffolds, and CI shell
 - `lane/phase1-package-skeletons`
   - owns `Package.swift`, package targets, dependency law scaffolding, and package tests
+- `lane/phase1-signing-config`
+  - owns shared `xcconfig` layering, entitlements scaffolding, signing placeholders, and project build-setting wiring after bootstrap/package integration
+- `lane/phase1-ci-hardening`
+  - owns `CI/**` hardening only and is the preferred apprentice-safe lane because it must not edit `.xcodeproj`, `.xcworkspace`, `Package.swift`, or Architect-owned docs
 
 Read the lane map before touching any file outside your claimed lane.
 

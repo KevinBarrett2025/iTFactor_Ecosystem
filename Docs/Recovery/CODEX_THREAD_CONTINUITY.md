@@ -10,17 +10,18 @@
 - Lane Map: `Docs/Operations/Phase_1_Lane_Ownership.md`
 - Storage Hygiene: `Docs/Operations/Safe_Storage_Hygiene.md`
 
-## Current Planner Thread Anchor
+## Current Architect Thread Anchor
 
 - Branch: `main`
-- Latest builder-synced planner checkpoint: `7aa53aee0b60433ed5e2bd8cea154aaffa4c4402`
+- Latest builder-synced Architect checkpoint: `7aa53aee0b60433ed5e2bd8cea154aaffa4c4402`
 - Worktree State at start: clean
+- Active role label: `Architect`
 - Active thread: `codex-planner`
 - Active claim: `lane/planning-authority`
-- Current objective: continue the Director planning chain through project
-  overview, first-landing, and in-project asset-organization gaps while
-  polling the coordination log for future builder blockers and answering them
-  through planning/docs only
+- Current objective: continue the Director planning chain through project-mode
+  routing, project reentry, and last-context-restore gaps while polling the
+  coordination log for future builder blockers and answering them through
+  planning/docs only
 
 ## Canonical Docs
 
@@ -35,7 +36,7 @@
 ## Initial Branch and Lane Map
 
 - `main`
-  - planner authority checkout
+  - Architect checkout
   - claim: `lane/planning-authority`
 - `gm/phase1-workspace-bootstrap`
   - workspace shell, Xcode projects, placeholder targets, CI shell
@@ -48,13 +49,25 @@
 
 ## Next Required Action
 
-Builders should sync `main`, read
-`Docs/Operations/Phase_1_Builder_Execution_Contract.md`, claim one lane, and
-then scaffold only the frozen Phase 1 workspace, targets, and package graph.
-`STSCloud` is part of the initial package set. Planner resolutions should flow
-through a blocker note, a planner docs commit on `main`, and a matching
-resolution note with the planner SHA before builders resume blocked work.
-Planning has now advanced through:
+Phase 1 builder status is now:
+
+- package lane complete at `a7559e1a97aa7062ad5af49de81f175e42c83dce` on
+  `origin/gm/phase1-package-skeletons`
+- bootstrap integration complete at `e4e6dea172f1aac1dccbe1387414061926e46671`
+  per builder note, with Gate A and parity reported PASS, and the
+  `phase1-bootstrap` lane released
+- next main builder lane to open: `lane/phase1-signing-config` for the
+  `Contractor`
+- next apprentice-safe lane to open in parallel: `lane/phase1-ci-hardening`
+  for the `Apprentice`
+- no open Architect blocker in coordination at the time of this anchor update
+
+Architect work should continue from
+`Plan_Documents/08_STS_Director_macOS/STS_Project_Reentry_and_Last_Context_Restore_Spec_v1.md`
+while polling the coordination log for new builder blocker notes. Any new
+Architect resolution should still flow through a docs update on `main` plus a
+matching `coord.sh note` using the builder's task key when the request is a
+blocker. Planning has now advanced through:
 
 - `Plan_Documents/10_Security_and_Trust/STS_Operator_Role_Lifecycle_and_Certification_Model_v1.md`
 - `Plan_Documents/03_Media_Library/STS_Review_Artifact_Retention_and_Project_Handoff_Policy_v1.md`
@@ -76,7 +89,8 @@ Planning has now advanced through:
 - `Plan_Documents/08_STS_Director_macOS/STS_Project_Overview_and_First_Landing_Workspace_Spec_v1.md`
 - `Plan_Documents/08_STS_Director_macOS/STS_Project_Asset_Browser_and_Source_Organization_Spec_v1.md`
 - `Plan_Documents/08_STS_Director_macOS/STS_Project_Asset_Inspector_and_Batch_Action_Spec_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Project_Mode_Handoff_and_Context_Routing_Spec_v1.md`
 
 Next planned document:
 
-- `Plan_Documents/08_STS_Director_macOS/STS_Project_Mode_Handoff_and_Context_Routing_Spec_v1.md`
+- `Plan_Documents/08_STS_Director_macOS/STS_Project_Reentry_and_Last_Context_Restore_Spec_v1.md`
