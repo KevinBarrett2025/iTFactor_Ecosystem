@@ -1,0 +1,87 @@
+# Codex Coordination SQLite
+
+This folder provides a minimal shared-state protocol for multiple Codex threads
+working in the same repository.
+
+It is meant to solve one problem first: do not let two threads edit the same
+lane, area, or file without an explicit handoff.
+
+## Files
+
+- `codex_coordination.sqlite`: the shared coordination database
+- `schema.sql`: schema for agents, claims, and event history
+- `coord.sh`: wrapper for register, claim, heartbeat, release, and status
+
+## Model
+
+Each Codex thread should:
+
+1. Register itself with a thread ID, branch, and worktree path.
+2. Claim the lane, task, area, or file it intends to own.
+3. Heartbeat periodically while it is active.
+4. Release its claim when handing off or finishing.
+
+The database enforces one active claim per `scope_type + scope_key`.
+
+## Scope Types
+
+- `phase`
+- `lane`
+- `task`
+- `area`
+- `file`
+
+Use coarse scopes first. Only claim files when a lane split is not enough.
+
+## Recommended Flow
+
+Thread A:
+
+```sh
+./Tools/codex_coordination/coord.sh register codex-a gm/phase1-workspace-bootstrap /Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem/worktrees/phase1-bootstrap "Workspace shell owner"
+./Tools/codex_coordination/coord.sh claim codex-a lane phase1-bootstrap "Owns workspace shell, projects, CI skeleton"
+./Tools/codex_coordination/coord.sh heartbeat codex-a
+```
+
+Thread B:
+
+```sh
+./Tools/codex_coordination/coord.sh register codex-b gm/phase1-package-skeletons /Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem/worktrees/package-skeletons "Package graph owner"
+./Tools/codex_coordination/coord.sh claim codex-b lane phase1-package-skeletons "Owns Package.swift and empty package targets"
+./Tools/codex_coordination/coord.sh heartbeat codex-b
+```
+
+Anyone can inspect current ownership:
+
+```sh
+./Tools/codex_coordination/coord.sh status
+./Tools/codex_coordination/coord.sh stale
+./Tools/codex_coordination/coord.sh events 30
+```
+
+Release on handoff:
+
+```sh
+./Tools/codex_coordination/coord.sh release codex-a lane phase1-bootstrap "Ready for integration"
+```
+
+## Conventions
+
+- Keep `thread_id` stable for the lifetime of one Codex thread.
+- Keep claims narrow enough to avoid blocking unrelated work.
+- Heartbeat every 10-20 minutes during active work.
+- Treat stale claims as suspicious, not automatically safe. Check status before
+  overriding them.
+
+## Suggested Initial Phase 1 Split
+
+- `lane/phase1-bootstrap`: workspace shell, Xcode projects, target scaffolds
+- `lane/phase1-package-skeletons`: package graph, dependency law, test skeletons
+- `lane/phase1-signing-config`: entitlements, config placeholders, bundle IDs
+
+Do not let multiple threads concurrently own:
+
+- `.xcodeproj`
+- `Package.swift`
+- signing and entitlements
+- CI matrix definitions

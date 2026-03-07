@@ -1,0 +1,12 @@
+.DS_Store
+
+# Xcode and SwiftPM user/build state
+DerivedData/
+.build/
+.swiftpm/
+xcuserdata/
+
+# Coordination runtime state
+Tools/codex_coordination/*.sqlite
+Tools/codex_coordination/*.sqlite-shm
+Tools/codex_coordination/*.sqlite-wal
