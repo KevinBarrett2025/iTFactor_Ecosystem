@@ -7,6 +7,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
     case home = "home"
     case recovery = "recovery"
     case session = "session"
+    case approval = "approval"
     case remote = "remote"
     case capture = "capture"
     case review = "review"
@@ -21,6 +22,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         case .home: "Home"
         case .recovery: "Recovery"
         case .session: "Session"
+        case .approval: "Approval"
         case .remote: "Remote"
         case .capture: "Capture"
         case .review: "Review"
@@ -38,6 +40,8 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
             "Inspect interrupted local state, diagnose blockers, and choose resume or discard explicitly."
         case .session:
             "Prepare project context, documents, and live-coach readiness."
+        case .approval:
+            "Grant, renew, or revoke remote authority with explicit local admin truth."
         case .remote:
             "Review remote presence, approvals, and request-based control before commands apply locally."
         case .capture:
@@ -58,6 +62,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         case .home: "house"
         case .recovery: "arrow.trianglehead.clockwise"
         case .session: "person.2.wave.2"
+        case .approval: "checkmark.shield"
         case .remote: "dot.radiowaves.left.and.right"
         case .capture: "record.circle"
         case .review: "play.square.stack"
@@ -79,7 +84,8 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         switch self {
         case .home: .recovery
         case .recovery: .session
-        case .session: .remote
+        case .session: .approval
+        case .approval: .remote
         case .remote: .capture
         case .capture: .review
         case .review: .export
@@ -257,6 +263,64 @@ struct CaptureRemoteCommandOutcome: Identifiable, Hashable {
 
     var accessibilityIdentifier: String {
         "stscapture-remote-outcome-\(id)"
+    }
+}
+
+enum CaptureApprovalAuthorityState: String, Hashable {
+    case pending = "Pending decision"
+    case limited = "Limited access"
+    case expiring = "Expiring soon"
+    case revoked = "Revoked"
+}
+
+struct CaptureApprovalParticipant: Identifiable, Hashable {
+    let id: String
+    let displayName: String
+    let role: String
+    let grantedScope: String
+    let windowLabel: String
+    let detail: String
+    let nextActionLabel: String
+    let state: CaptureApprovalAuthorityState
+
+    var accessibilityIdentifier: String {
+        "stscapture-approval-participant-\(id)"
+    }
+}
+
+struct CaptureApprovalAdminRequest: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let requestedBy: String
+    let requestedScope: String
+    let requestedDurationLabel: String
+    let trustLevel: CaptureRemoteRequestTrustLevel
+    let decisionLabel: String
+    let consequenceLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-approval-request-\(id)"
+    }
+}
+
+enum CaptureApprovalOutcomeState: String, Hashable {
+    case granted = "Granted locally"
+    case renewed = "Renewed locally"
+    case revoked = "Revoked locally"
+    case reset = "Reset locally"
+}
+
+struct CaptureApprovalOutcome: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let state: CaptureApprovalOutcomeState
+    let timestampLabel: String
+    let artifactLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-approval-outcome-\(id)"
     }
 }
 
@@ -501,11 +565,15 @@ struct CaptureShellExperience {
     let sessionPrepChecklist: [CaptureSessionPrepItem]
     let joinRequests: [CaptureJoinRequest]
     let sessionDocuments: [CaptureSessionDocument]
+    let approvalParticipants: [CaptureApprovalParticipant]
+    let approvalAdminRequests: [CaptureApprovalAdminRequest]
+    let approvalOutcomes: [CaptureApprovalOutcome]
     let remotePresence: [CaptureRemotePresence]
     let remoteCommandRequests: [CaptureRemoteCommandRequest]
     let remoteCommandOutcomes: [CaptureRemoteCommandOutcome]
     let remoteTrustStateLabel: String
     let remoteApprovalPolicyLabel: String
+    let approvalResetPolicyLabel: String
     let reviewTakes: [CaptureReviewTake]
     let exportProfiles: [CaptureExportProfile]
     let exportResults: [CaptureExportResult]
@@ -811,6 +879,98 @@ struct CaptureShellExperience {
                     kindLabel: "Context"
                 ),
             ],
+            approvalParticipants: [
+                CaptureApprovalParticipant(
+                    id: "approval-mason-expiring",
+                    displayName: "Mason Park",
+                    role: "Remote director",
+                    grantedScope: "Beat markers and keep suggestions",
+                    windowLabel: "Expires in 12m",
+                    detail: "A prior local grant is still active, but the approval window closes soon unless the actor renews it deliberately.",
+                    nextActionLabel: "Renew or revoke before the next take",
+                    state: .expiring
+                ),
+                CaptureApprovalParticipant(
+                    id: "approval-zoe-pending",
+                    displayName: "Zoe Chen",
+                    role: "Remote coach",
+                    grantedScope: "Pause/resume, note jumps, and cue overlays",
+                    windowLabel: "Decision needed now",
+                    detail: "Presence is visible, but elevated coaching controls stay withheld until the local device grants an approval window.",
+                    nextActionLabel: "Grant or deny coaching window",
+                    state: .pending
+                ),
+                CaptureApprovalParticipant(
+                    id: "approval-reader-limited",
+                    displayName: "Reader iPad",
+                    role: "Local support",
+                    grantedScope: "Sides follow only",
+                    windowLabel: "Active for this session",
+                    detail: "Limited support access is active, but it cannot change recording state, teleprompter speed, or remote trust posture.",
+                    nextActionLabel: "Keep limited or renew later",
+                    state: .limited
+                ),
+                CaptureApprovalParticipant(
+                    id: "approval-producer-revoked",
+                    displayName: "Producer monitor",
+                    role: "Remote observer",
+                    grantedScope: "Observation only",
+                    windowLabel: "Revoked 6m ago",
+                    detail: "Observation access was cleared locally after a degraded reconnect and now requires a fresh join request.",
+                    nextActionLabel: "Grant fresh join later if needed",
+                    state: .revoked
+                ),
+            ],
+            approvalAdminRequests: [
+                CaptureApprovalAdminRequest(
+                    id: "approval-renew-mason",
+                    title: "Renew director review window",
+                    detail: "Extend Mason's note-marking window through the next coached pass without widening into recording control.",
+                    requestedBy: "Mason Park",
+                    requestedScope: "Beat markers + keep suggestions",
+                    requestedDurationLabel: "Renew for 20m",
+                    trustLevel: .guarded,
+                    decisionLabel: "Local renew required",
+                    consequenceLabel: "If revoked instead, all queued director suggestions reset locally."
+                ),
+                CaptureApprovalAdminRequest(
+                    id: "approval-grant-zoe",
+                    title: "Grant live coach authority",
+                    detail: "Open Zoe's elevated coaching window so pause/resume and cue overlays can be requested during the active session.",
+                    requestedBy: "Zoe Chen",
+                    requestedScope: "Pause/resume, note jumps, cue overlays",
+                    requestedDurationLabel: "Grant for current session",
+                    trustLevel: .elevated,
+                    decisionLabel: "Explicit local grant required",
+                    consequenceLabel: "If later revoked, any queued live-coach requests clear locally before reconnect."
+                ),
+            ],
+            approvalOutcomes: [
+                CaptureApprovalOutcome(
+                    id: "approval-outcome-renewed",
+                    title: "Director review window renewed locally",
+                    detail: "Mason's note-marking window was extended without widening into record-state control.",
+                    state: .renewed,
+                    timestampLabel: "2m ago",
+                    artifactLabel: "Active until 8:40 PM"
+                ),
+                CaptureApprovalOutcome(
+                    id: "approval-outcome-revoked",
+                    title: "Observation access revoked",
+                    detail: "A remote observer was removed locally after a degraded reconnect and must request access again.",
+                    state: .revoked,
+                    timestampLabel: "6m ago",
+                    artifactLabel: "Fresh join required"
+                ),
+                CaptureApprovalOutcome(
+                    id: "approval-outcome-reset",
+                    title: "Remote queue cleared locally",
+                    detail: "The actor reset pending elevated requests before handing control back to a local-only posture.",
+                    state: .reset,
+                    timestampLabel: "Now",
+                    artifactLabel: "Queued approvals discarded"
+                ),
+            ],
             remotePresence: [
                 CaptureRemotePresence(
                     id: "coach-zoe",
@@ -900,6 +1060,7 @@ struct CaptureShellExperience {
             ],
             remoteTrustStateLabel: "Local authority enforced",
             remoteApprovalPolicyLabel: "Join approvals can open presence, but elevated commands still require per-request confirmation.",
+            approvalResetPolicyLabel: "Revoking or resetting remote authority clears queued elevated requests locally before any reconnect path begins.",
             reviewTakes: [
                 CaptureReviewTake(
                     id: "take-callback-a",
@@ -1229,6 +1390,14 @@ struct CaptureShellExperience {
         joinRequests.first?.id
     }
 
+    var defaultApprovalParticipantID: String? {
+        approvalParticipants.first?.id
+    }
+
+    var defaultApprovalAdminRequestID: String? {
+        approvalAdminRequests.first?.id
+    }
+
     var defaultRecoveryCandidateID: String? {
         recoveryCandidates.first?.id
     }
@@ -1257,6 +1426,16 @@ struct CaptureShellExperience {
     func remoteCommandRequest(with id: String?) -> CaptureRemoteCommandRequest? {
         guard let id else { return nil }
         return remoteCommandRequests.first(where: { $0.id == id })
+    }
+
+    func approvalParticipant(with id: String?) -> CaptureApprovalParticipant? {
+        guard let id else { return nil }
+        return approvalParticipants.first(where: { $0.id == id })
+    }
+
+    func approvalAdminRequest(with id: String?) -> CaptureApprovalAdminRequest? {
+        guard let id else { return nil }
+        return approvalAdminRequests.first(where: { $0.id == id })
     }
 
     func recoveryCandidate(with id: String?) -> CaptureRecoveryCandidate? {
@@ -1346,6 +1525,25 @@ struct CaptureShellExperience {
                         "Live reader setup can be prepared before remote approval opens",
                     ],
                     footer: "Document law: simpler overlays on iPhone, richer docked context on iPad."
+                ),
+            ]
+        case .approval:
+            [
+                CaptureShellPanel(
+                    id: "panel-approval-roster",
+                    eyebrow: "Approval Roster",
+                    title: "Role state and expiration stay visible before live authority changes",
+                    summary: "Approval-admin keeps pending, limited, expiring, and revoked participants visible so trust never feels implied or hidden.",
+                    bulletPoints: approvalParticipants.map { "\($0.displayName): \($0.state.rawValue) · \($0.windowLabel)" },
+                    footer: remoteApprovalPolicyLabel
+                ),
+                CaptureShellPanel(
+                    id: "panel-approval-governance",
+                    eyebrow: "Governance",
+                    title: "Grant, renew, and revoke paths stay local-first",
+                    summary: "Elevated requests stop in this shell for local review, while recent admin outcomes remain visible after the decision.",
+                    bulletPoints: approvalAdminRequests.map { "\($0.title): \($0.decisionLabel)" },
+                    footer: approvalResetPolicyLabel
                 ),
             ]
         case .remote:
@@ -1512,6 +1710,12 @@ struct CaptureShellExperience {
                 CaptureShellMetric(id: "metric-session-project", title: "Project", value: projectTitle, symbolName: "folder"),
                 CaptureShellMetric(id: "metric-session-policy", title: "Import", value: importRequest.source.kind.rawValue, symbolName: "square.and.arrow.down"),
                 CaptureShellMetric(id: "metric-session-pending", title: "Approvals", value: "\(pendingJoinRequests) waiting", symbolName: "person.crop.circle.badge.questionmark"),
+            ]
+        case .approval:
+            [
+                CaptureShellMetric(id: "metric-approval-active", title: "Active", value: "\(approvalParticipants.filter { $0.state != .revoked && $0.state != .pending }.count) live", symbolName: "checkmark.shield"),
+                CaptureShellMetric(id: "metric-approval-expiring", title: "Expiring", value: "\(approvalParticipants.filter { $0.state == .expiring }.count) soon", symbolName: "clock.badge.exclamationmark"),
+                CaptureShellMetric(id: "metric-approval-outcomes", title: "Recent Actions", value: "\(approvalOutcomes.count)", symbolName: "checkmark.message"),
             ]
         case .remote:
             [

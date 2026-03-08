@@ -6,12 +6,13 @@ final class STSCaptureTests: XCTestCase {
     func testFrozenModeSetMatchesPhase3Contract() {
         XCTAssertEqual(
             CaptureShellMode.allCases.map(\.rawValue),
-            ["home", "recovery", "session", "remote", "capture", "review", "export", "library", "settings"]
+            ["home", "recovery", "session", "approval", "remote", "capture", "review", "export", "library", "settings"]
         )
 
         XCTAssertEqual(CaptureShellMode.home.nextMode, .recovery)
         XCTAssertEqual(CaptureShellMode.recovery.nextMode, .session)
-        XCTAssertEqual(CaptureShellMode.session.nextMode, .remote)
+        XCTAssertEqual(CaptureShellMode.session.nextMode, .approval)
+        XCTAssertEqual(CaptureShellMode.approval.nextMode, .remote)
         XCTAssertEqual(CaptureShellMode.remote.nextMode, .capture)
         XCTAssertEqual(CaptureShellMode.capture.nextMode, .review)
         XCTAssertEqual(CaptureShellMode.review.nextMode, .export)
@@ -94,6 +95,35 @@ final class STSCaptureTests: XCTestCase {
             experience.sessionDocuments.map(\.id),
             ["document-sides", "document-notes", "document-breakdown"]
         )
+    }
+
+    func testApprovalShellSeedsRosterRequestsAndOutcomes() {
+        let experience = CaptureShellExperience.preview
+
+        XCTAssertEqual(experience.defaultApprovalParticipantID, "approval-mason-expiring")
+        XCTAssertEqual(experience.defaultApprovalAdminRequestID, "approval-renew-mason")
+        XCTAssertEqual(
+            experience.approvalParticipants.map(\.id),
+            ["approval-mason-expiring", "approval-zoe-pending", "approval-reader-limited", "approval-producer-revoked"]
+        )
+        XCTAssertEqual(
+            experience.approvalParticipants.map(\.state),
+            [.expiring, .pending, .limited, .revoked]
+        )
+        XCTAssertEqual(
+            experience.approvalAdminRequests.map(\.id),
+            ["approval-renew-mason", "approval-grant-zoe"]
+        )
+        XCTAssertEqual(
+            experience.approvalAdminRequests.map(\.trustLevel),
+            [.guarded, .elevated]
+        )
+        XCTAssertEqual(
+            experience.approvalOutcomes.map(\.state),
+            [.renewed, .revoked, .reset]
+        )
+        XCTAssertEqual(experience.approvalParticipant(with: "approval-zoe-pending")?.nextActionLabel, "Grant or deny coaching window")
+        XCTAssertEqual(experience.approvalAdminRequest(with: "approval-grant-zoe")?.requestedDurationLabel, "Grant for current session")
     }
 
     func testRemoteShellSeedsPresenceQueueAndConfirmationState() {
@@ -222,6 +252,27 @@ final class STSCaptureTests: XCTestCase {
         XCTAssertEqual(remoteMetrics[0].value, "2 visible")
         XCTAssertEqual(remoteMetrics[1].value, "3 queued")
         XCTAssertEqual(remoteMetrics[2].value, "Local authority enforced")
+    }
+
+    func testApprovalModePanelsAndMetricsReflectVisibleAdminLaw() {
+        let experience = CaptureShellExperience.preview
+
+        let approvalPanels = experience.panels(for: .approval)
+        XCTAssertEqual(
+            approvalPanels.map(\.id),
+            ["panel-approval-roster", "panel-approval-governance"]
+        )
+        XCTAssertTrue(approvalPanels[0].bulletPoints.contains("Mason Park: Expiring soon · Expires in 12m"))
+        XCTAssertEqual(approvalPanels[1].footer, "Revoking or resetting remote authority clears queued elevated requests locally before any reconnect path begins.")
+
+        let approvalMetrics = experience.statusMetrics(for: .approval)
+        XCTAssertEqual(
+            approvalMetrics.map(\.id),
+            ["metric-approval-active", "metric-approval-expiring", "metric-approval-outcomes"]
+        )
+        XCTAssertEqual(approvalMetrics[0].value, "2 live")
+        XCTAssertEqual(approvalMetrics[1].value, "1 soon")
+        XCTAssertEqual(approvalMetrics[2].value, "3")
     }
 
     func testExportModePanelsAndMetricsReflectExplicitOutputTruth() {

@@ -1,7 +1,7 @@
 import XCTest
 
 final class STSCaptureUITests: XCTestCase {
-    func testShellLaunchesIntoHomeAndCanSwitchAcrossRecoverySessionRemoteReviewAndExportShells() {
+    func testShellLaunchesIntoHomeAndCanSwitchAcrossRecoverySessionApprovalRemoteReviewAndExportShells() {
         let app = XCUIApplication()
         app.launch()
 
@@ -28,6 +28,19 @@ final class STSCaptureUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Session"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.staticTexts["Prepare project context, documents, and live-coach readiness."].waitForExistence(timeout: 2))
+
+        let approvalButton = app.buttons["stscapture-mode-approval-button"]
+        XCTAssertTrue(approvalButton.waitForExistence(timeout: 2))
+        approvalButton.tap()
+
+        XCTAssertTrue(app.staticTexts["Approval"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Grant, renew, or revoke remote authority with explicit local admin truth."].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Grant, renew, or revoke remote authority without losing local control"].waitForExistence(timeout: 2))
+
+        app.swipeUp()
+
+        XCTAssertTrue(app.staticTexts["Renew director review window"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Recent admin actions and local resets stay visible"].waitForExistence(timeout: 2))
 
         let remoteButton = app.buttons["stscapture-mode-remote-button"]
         XCTAssertTrue(remoteButton.waitForExistence(timeout: 2))

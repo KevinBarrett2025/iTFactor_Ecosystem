@@ -9,6 +9,8 @@ struct CaptureShellView: View {
     @State private var selectedRecentWorkID = CaptureShellExperience.preview.defaultRecentWorkID
     @State private var selectedRecoveryCandidateID = CaptureShellExperience.preview.defaultRecoveryCandidateID
     @State private var selectedJoinRequestID = CaptureShellExperience.preview.defaultJoinRequestID
+    @State private var selectedApprovalParticipantID = CaptureShellExperience.preview.defaultApprovalParticipantID
+    @State private var selectedApprovalAdminRequestID = CaptureShellExperience.preview.defaultApprovalAdminRequestID
     @State private var selectedRemoteRequestID = CaptureShellExperience.preview.defaultRemoteRequestID
     @State private var selectedReviewTakeID = CaptureShellExperience.preview.defaultReviewTakeID
     @State private var selectedReviewCompareTakeID = CaptureShellExperience.preview.defaultReviewCompareTakeID
@@ -30,6 +32,14 @@ struct CaptureShellView: View {
 
     private var selectedJoinRequest: CaptureJoinRequest? {
         experience.joinRequests.first(where: { $0.id == selectedJoinRequestID }) ?? experience.joinRequests.first
+    }
+
+    private var selectedApprovalParticipant: CaptureApprovalParticipant? {
+        experience.approvalParticipant(with: selectedApprovalParticipantID) ?? experience.approvalParticipants.first
+    }
+
+    private var selectedApprovalAdminRequest: CaptureApprovalAdminRequest? {
+        experience.approvalAdminRequest(with: selectedApprovalAdminRequestID) ?? experience.approvalAdminRequests.first
     }
 
     private var selectedRemoteRequest: CaptureRemoteCommandRequest? {
@@ -75,6 +85,9 @@ struct CaptureShellView: View {
                 selectedRecoveryCandidateID = experience.defaultRecoveryCandidateID
             case .session:
                 selectedJoinRequestID = experience.defaultJoinRequestID
+            case .approval:
+                selectedApprovalParticipantID = experience.defaultApprovalParticipantID
+                selectedApprovalAdminRequestID = experience.defaultApprovalAdminRequestID
             case .remote:
                 selectedJoinRequestID = experience.defaultJoinRequestID
                 selectedRemoteRequestID = experience.defaultRemoteRequestID
@@ -245,6 +258,14 @@ struct CaptureShellView: View {
                 selectedJoinRequestID: $selectedJoinRequestID,
                 selectedJoinRequest: selectedJoinRequest
             )
+        case .approval:
+            CaptureApprovalAdminShellCanvas(
+                experience: experience,
+                selectedParticipantID: $selectedApprovalParticipantID,
+                selectedParticipant: selectedApprovalParticipant,
+                selectedRequestID: $selectedApprovalAdminRequestID,
+                selectedRequest: selectedApprovalAdminRequest
+            )
         case .remote:
             CaptureRemoteControlShellCanvas(
                 experience: experience,
@@ -392,6 +413,12 @@ struct CaptureShellView: View {
                 experience: experience,
                 selectedJoinRequest: selectedJoinRequest
             )
+        case .approval:
+            CaptureApprovalAdminInspectorPane(
+                experience: experience,
+                selectedParticipant: selectedApprovalParticipant,
+                selectedRequest: selectedApprovalAdminRequest
+            )
         case .remote:
             CaptureRemoteControlInspectorPane(
                 experience: experience,
@@ -466,7 +493,8 @@ struct CaptureShellView: View {
         switch mode {
         case .home: "Open Recovery"
         case .recovery: "Open Session"
-        case .session: "Open Remote"
+        case .session: "Open Approval"
+        case .approval: "Open Remote"
         case .remote: "Go Live"
         case .capture: "Move to Review"
         case .review: "Open Export"
@@ -479,11 +507,13 @@ struct CaptureShellView: View {
     private func heroTitle(for mode: CaptureShellMode) -> String {
         switch mode {
         case .home:
-            "One authority app, nine clear zones"
+            "One authority app, ten clear zones"
         case .recovery:
             "Make interrupted local work legible before anything resumes or disappears"
         case .session:
             "Prepare scripts, permissions, and join approvals before the actor steps in"
+        case .approval:
+            "Grant, renew, or revoke remote authority without losing local control"
         case .remote:
             "Review presence, queued requests, and trust gates before remote intent can touch capture truth"
         case .capture:
@@ -502,11 +532,13 @@ struct CaptureShellView: View {
     private func heroSummary(for mode: CaptureShellMode) -> String {
         switch mode {
         case .home:
-            "The root shell now orients recent work, live session entry, and package-backed readiness instead of rendering placeholder copy."
+            "The root shell now orients recent work, approval-aware live session entry, and package-backed readiness instead of rendering placeholder copy."
         case .recovery:
             "Recovery keeps interrupted drafts, blocked attachments, and discard choices explicit, with no silent restore of remote power or delivery depth."
         case .session:
             "Session prep keeps project truth, docs, and live-coach setup together for both iPhone and iPad."
+        case .approval:
+            "Approval admin keeps pending grants, expiring windows, revokes, and local reset consequences visible before remote intent moves deeper into the session."
         case .remote:
             "Remote control is request-based: presence can connect, commands can queue, and elevated actions still wait for local approval."
         case .capture:

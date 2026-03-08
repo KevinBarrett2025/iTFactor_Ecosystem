@@ -283,6 +283,208 @@ struct CaptureSessionShellCanvas: View {
     }
 }
 
+struct CaptureApprovalAdminShellCanvas: View {
+    let experience: CaptureShellExperience
+    @Binding var selectedParticipantID: String?
+    let selectedParticipant: CaptureApprovalParticipant?
+    @Binding var selectedRequestID: String?
+    let selectedRequest: CaptureApprovalAdminRequest?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            CaptureCanvasCard(
+                eyebrow: "Approval Summary",
+                title: "Grant, renew, or revoke remote authority without losing local control",
+                summary: "Approval-admin keeps live roster state, expiring windows, and recent local decisions visible before remote intent can move deeper into the capture session.",
+                style: experience.cardStyle
+            ) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 12) {
+                        CaptureStatusMetric(
+                            title: "Active",
+                            value: "\(experience.approvalParticipants.filter { $0.state != .pending && $0.state != .revoked }.count) live",
+                            symbolName: "checkmark.shield"
+                        )
+                        CaptureStatusMetric(
+                            title: "Pending",
+                            value: "\(experience.approvalParticipants.filter { $0.state == .pending }.count) waiting",
+                            symbolName: "person.badge.clock"
+                        )
+                    }
+
+                    HStack(spacing: 12) {
+                        CaptureStatusMetric(
+                            title: "Expiring",
+                            value: "\(experience.approvalParticipants.filter { $0.state == .expiring }.count) soon",
+                            symbolName: "clock"
+                        )
+                        CaptureStatusMetric(
+                            title: "Latest action",
+                            value: experience.approvalOutcomes.first?.state.rawValue ?? "Granted locally",
+                            symbolName: "checkmark.message.fill"
+                        )
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-approval-summary-shell")
+
+            CaptureCanvasCard(
+                eyebrow: "Approval Roster",
+                title: "Approval roster keeps role state and expiration visible",
+                summary: "Pending, limited, expiring, and revoked participants stay visible so the actor can grant, renew, or revoke without losing the local trust picture.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(experience.approvalParticipants) { participant in
+                        let isSelected = participant.id == selectedParticipant?.id
+
+                        Button {
+                            selectedParticipantID = participant.id
+                        } label: {
+                            CaptureApprovalParticipantRow(
+                                participant: participant,
+                                isSelected: isSelected,
+                                style: experience.cardStyle,
+                                chipStyle: experience.chipStyle,
+                                primaryStyle: experience.primaryStyle
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier(participant.accessibilityIdentifier)
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-approval-roster-shell")
+
+            if let selectedParticipant {
+                CaptureCanvasCard(
+                    eyebrow: "Selected Approval",
+                    title: selectedParticipant.displayName,
+                    summary: selectedParticipant.detail,
+                    style: experience.cardStyle
+                ) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 8) {
+                            CaptureShellChip(
+                                text: selectedParticipant.state.rawValue,
+                                foreground: .white,
+                                background: selectedParticipant.state.tintColor
+                            )
+                            CaptureShellChip(
+                                text: selectedParticipant.windowLabel,
+                                foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                background: experience.chipStyle.backgroundColor.swiftUIColor
+                            )
+                            CaptureShellChip(
+                                text: selectedParticipant.role,
+                                foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                background: experience.chipStyle.backgroundColor.swiftUIColor
+                            )
+                        }
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(selectedParticipant.grantedScope)
+                                .font(.headline)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+                            Text(selectedParticipant.nextActionLabel)
+                                .font(.subheadline)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.78))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .accessibilityIdentifier("stscapture-approval-selected-shell")
+            }
+
+            CaptureCanvasCard(
+                eyebrow: "Authority Requests",
+                title: "Elevated authority requests stop here for local admin review",
+                summary: "Renewals and fresh grants stay visible with their scope, duration, and local consequence before the actor accepts or revokes them.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(experience.approvalAdminRequests) { request in
+                        let isSelected = request.id == selectedRequest?.id
+
+                        Button {
+                            selectedRequestID = request.id
+                        } label: {
+                            CaptureApprovalRequestRow(
+                                request: request,
+                                isSelected: isSelected,
+                                style: experience.cardStyle,
+                                chipStyle: experience.chipStyle,
+                                primaryStyle: experience.primaryStyle
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier(request.accessibilityIdentifier)
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-approval-request-shell")
+
+            if let selectedRequest {
+                CaptureCanvasCard(
+                    eyebrow: "Selected Decision",
+                    title: selectedRequest.title,
+                    summary: selectedRequest.detail,
+                    style: experience.cardStyle
+                ) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 8) {
+                            CaptureShellChip(
+                                text: selectedRequest.trustLevel.rawValue,
+                                foreground: .white,
+                                background: selectedRequest.trustLevel.tintColor
+                            )
+                            CaptureShellChip(
+                                text: selectedRequest.requestedDurationLabel,
+                                foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                background: experience.chipStyle.backgroundColor.swiftUIColor
+                            )
+                            CaptureShellChip(
+                                text: selectedRequest.decisionLabel,
+                                foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                background: experience.chipStyle.backgroundColor.swiftUIColor
+                            )
+                        }
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(selectedRequest.requestedScope)
+                                .font(.headline)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+                            Text(selectedRequest.consequenceLabel)
+                                .font(.subheadline)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.78))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .accessibilityIdentifier("stscapture-approval-request-detail-shell")
+            }
+
+            CaptureCanvasCard(
+                eyebrow: "Admin Outcomes",
+                title: "Recent admin actions and local resets stay visible",
+                summary: "Grant, renew, revoke, and reset outcomes remain legible so the actor can see what changed before the remote queue continues.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(experience.approvalOutcomes) { outcome in
+                        CaptureApprovalOutcomeRow(
+                            outcome: outcome,
+                            style: experience.cardStyle,
+                            chipStyle: experience.chipStyle
+                        )
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-approval-outcome-shell")
+        }
+    }
+}
+
 struct CaptureRemoteControlShellCanvas: View {
     let experience: CaptureShellExperience
     @Binding var selectedJoinRequestID: String?
@@ -1351,6 +1553,79 @@ struct CaptureSessionInspectorPane: View {
     }
 }
 
+struct CaptureApprovalAdminInspectorPane: View {
+    let experience: CaptureShellExperience
+    let selectedParticipant: CaptureApprovalParticipant?
+    let selectedRequest: CaptureApprovalAdminRequest?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            CaptureInspectorCard(title: "Selected Approval", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Participant",
+                        detail: selectedParticipant?.displayName ?? "No approval selected",
+                        symbolName: selectedParticipant?.state.symbolName ?? "checkmark.shield"
+                    )
+                    CaptureInspectorTile(
+                        title: "Window",
+                        detail: selectedParticipant?.windowLabel ?? "No active window",
+                        symbolName: "clock"
+                    )
+                    CaptureInspectorTile(
+                        title: "Next action",
+                        detail: selectedParticipant?.nextActionLabel ?? "Grant, renew, or revoke locally",
+                        symbolName: "hand.raised.circle"
+                    )
+                }
+            }
+
+            CaptureInspectorCard(title: "Admin Request", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Decision focus",
+                        detail: selectedRequest?.title ?? "No request selected",
+                        symbolName: "checkmark.message"
+                    )
+                    CaptureInspectorTile(
+                        title: "Scope",
+                        detail: selectedRequest?.requestedScope ?? "No elevated scope requested",
+                        symbolName: "person.crop.circle.badge.questionmark"
+                    )
+                    CaptureInspectorTile(
+                        title: "Trust",
+                        detail: selectedRequest?.trustLevel.rawValue ?? experience.remoteTrustStateLabel,
+                        symbolName: "lock.shield"
+                    )
+                }
+            }
+
+            CaptureInspectorCard(title: "Bounds", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Authority law",
+                        detail: experience.remoteTrustStateLabel,
+                        symbolName: "checkmark.shield"
+                    )
+                    CaptureInspectorTile(
+                        title: "Reset path",
+                        detail: "Remote queue clears locally after revoke or reset",
+                        symbolName: "arrow.uturn.backward.circle"
+                    )
+                    CaptureInspectorTile(
+                        title: "Recent actions",
+                        detail: "\(experience.approvalOutcomes.count) visible",
+                        symbolName: "list.bullet.rectangle"
+                    )
+                }
+            }
+
+            Spacer(minLength: 0)
+        }
+        .accessibilityIdentifier("stscapture-approval-inspector")
+    }
+}
+
 struct CaptureRemoteControlInspectorPane: View {
     let experience: CaptureShellExperience
     let selectedJoinRequest: CaptureJoinRequest?
@@ -1625,6 +1900,124 @@ private struct CaptureRemotePresenceRow: View {
                 )
         )
         .accessibilityIdentifier(presence.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureApprovalParticipantRow: View {
+    let participant: CaptureApprovalParticipant
+    let isSelected: Bool
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+    let primaryStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: participant.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(participant.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(participant.displayName)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text("\(participant.role) · \(participant.windowLabel)")
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                Text(participant.detail)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: participant.state.rawValue,
+                    foreground: .white,
+                    background: participant.state.tintColor
+                )
+                CaptureShellChip(
+                    text: participant.nextActionLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+                Text(participant.grantedScope)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+                    .multilineTextAlignment(.trailing)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(isSelected ? primaryStyle.backgroundColor.swiftUIColor.opacity(0.12) : style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(isSelected ? primaryStyle.backgroundColor.swiftUIColor : (style.borderColor?.swiftUIColor ?? .clear), lineWidth: 1)
+                )
+        )
+    }
+}
+
+private struct CaptureApprovalRequestRow: View {
+    let request: CaptureApprovalAdminRequest
+    let isSelected: Bool
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+    let primaryStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "checkmark.shield")
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(request.trustLevel.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(request.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text("\(request.requestedBy) · \(request.requestedDurationLabel)")
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                Text(request.detail)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: request.trustLevel.rawValue,
+                    foreground: .white,
+                    background: request.trustLevel.tintColor
+                )
+                CaptureShellChip(
+                    text: request.decisionLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+                Text(request.requestedScope)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+                    .multilineTextAlignment(.trailing)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(isSelected ? primaryStyle.backgroundColor.swiftUIColor.opacity(0.12) : style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(isSelected ? primaryStyle.backgroundColor.swiftUIColor : (style.borderColor?.swiftUIColor ?? .clear), lineWidth: 1)
+                )
+        )
     }
 }
 
@@ -1996,6 +2389,60 @@ private struct CaptureRemoteOutcomeRow: View {
     }
 }
 
+private struct CaptureApprovalOutcomeRow: View {
+    let outcome: CaptureApprovalOutcome
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: outcome.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(outcome.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(outcome.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(outcome.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: outcome.state.rawValue,
+                    foreground: .white,
+                    background: outcome.state.tintColor
+                )
+                Text(outcome.timestampLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+                CaptureShellChip(
+                    text: outcome.artifactLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(outcome.accessibilityIdentifier)
+    }
+}
+
 private struct CaptureExportActionRow: View {
     let action: CaptureExportAction
     let style: PlatformPrimitiveStyle
@@ -2308,6 +2755,34 @@ private extension CaptureRemotePresenceState {
     }
 }
 
+private extension CaptureApprovalAuthorityState {
+    var symbolName: String {
+        switch self {
+        case .pending:
+            "person.badge.clock"
+        case .limited:
+            "lock.shield"
+        case .expiring:
+            "clock"
+        case .revoked:
+            "xmark.shield"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .pending:
+            .orange
+        case .limited:
+            .purple
+        case .expiring:
+            .red
+        case .revoked:
+            .gray
+        }
+    }
+}
+
 private extension CaptureRecoverySeverity {
     var symbolName: String {
         switch self {
@@ -2328,6 +2803,32 @@ private extension CaptureRecoverySeverity {
             .orange
         case .blocked:
             .red
+        }
+    }
+}
+
+private extension CaptureApprovalOutcomeState {
+    var symbolName: String {
+        switch self {
+        case .granted:
+            "checkmark.shield.fill"
+        case .renewed:
+            "arrow.clockwise.circle.fill"
+        case .revoked:
+            "xmark.shield.fill"
+        case .reset:
+            "arrow.uturn.backward.circle.fill"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .granted, .renewed:
+            ColorToken.brandPrimary.swiftUIColor
+        case .revoked:
+            .red
+        case .reset:
+            .gray
         }
     }
 }
