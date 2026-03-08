@@ -286,7 +286,9 @@ struct CaptureSessionShellCanvas: View {
 struct CaptureReviewShellCanvas: View {
     let experience: CaptureShellExperience
     @Binding var selectedTakeID: String?
+    @Binding var selectedCompareTakeID: String?
     let selectedTake: CaptureReviewTake?
+    let selectedCompareTake: CaptureReviewTake?
     let onResumeSession: () -> Void
 
     var body: some View {
@@ -294,7 +296,7 @@ struct CaptureReviewShellCanvas: View {
             CaptureCanvasCard(
                 eyebrow: "Take List",
                 title: "Review stays immediate and actor-safe",
-                summary: "The first review shell freezes a focused list/detail pattern for takes and quick actions without widening into desktop editing.",
+                summary: "The review shell keeps take selection, compare handoff, and next actions visible without widening into desktop editing or remote-approval depth.",
                 style: experience.cardStyle
             ) {
                 VStack(spacing: 12) {
@@ -368,6 +370,16 @@ struct CaptureReviewShellCanvas: View {
                                 foreground: experience.chipStyle.foregroundColor.swiftUIColor,
                                 background: experience.chipStyle.backgroundColor.swiftUIColor
                             )
+                            CaptureShellChip(
+                                text: selectedTake.ownerDecisionLabel,
+                                foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                background: experience.chipStyle.backgroundColor.swiftUIColor
+                            )
+                            CaptureShellChip(
+                                text: selectedTake.coachFeedbackLabel,
+                                foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                background: experience.chipStyle.backgroundColor.swiftUIColor
+                            )
                         }
 
                         VStack(alignment: .leading, spacing: 10) {
@@ -394,6 +406,159 @@ struct CaptureReviewShellCanvas: View {
                                 )
                             }
                         }
+                    }
+                }
+                .accessibilityIdentifier("stscapture-review-take-detail")
+
+                if !selectedTake.compareOptions.isEmpty {
+                    CaptureCanvasCard(
+                        eyebrow: "Compare",
+                        title: "Switch between alternates without losing the current review thread",
+                        summary: "Compare-ready alternates stay adjacent to the selected take so the actor can switch focus deliberately and locally.",
+                        style: experience.cardStyle
+                    ) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            ForEach(selectedTake.compareOptions) { option in
+                                let isSelected = option.takeID == selectedCompareTake?.id
+
+                                Button {
+                                    selectedCompareTakeID = option.takeID
+                                } label: {
+                                    HStack(alignment: .top, spacing: 12) {
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            Text(option.title)
+                                                .font(.headline)
+                                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+                                            Text(option.detail)
+                                                .font(.subheadline)
+                                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.76))
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
+
+                                        Spacer(minLength: 8)
+
+                                        CaptureShellChip(
+                                            text: option.badge,
+                                            foreground: experience.primaryStyle.foregroundColor.swiftUIColor,
+                                            background: experience.primaryStyle.backgroundColor.swiftUIColor
+                                        )
+                                    }
+                                    .padding(16)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                            .fill(isSelected ? experience.primaryStyle.backgroundColor.swiftUIColor.opacity(0.12) : experience.cardStyle.backgroundColor.swiftUIColor.opacity(0.54))
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                                    .stroke(
+                                                        isSelected ? experience.primaryStyle.backgroundColor.swiftUIColor : (experience.cardStyle.borderColor?.swiftUIColor ?? .clear),
+                                                        lineWidth: 1
+                                                    )
+                                            )
+                                    )
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("stscapture-review-compare-\(option.takeID)")
+                            }
+
+                            if let selectedCompareTake {
+                                VStack(alignment: .leading, spacing: 10) {
+                                    Text("Compare Focus")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(experience.primaryStyle.backgroundColor.swiftUIColor)
+
+                                    HStack(alignment: .top, spacing: 12) {
+                                        VStack(alignment: .leading, spacing: 4) {
+                                            Text(selectedCompareTake.title)
+                                                .font(.headline)
+                                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+                                            Text(selectedCompareTake.detail)
+                                                .font(.subheadline)
+                                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.76))
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
+
+                                        Spacer(minLength: 8)
+
+                                        VStack(alignment: .trailing, spacing: 6) {
+                                            CaptureShellChip(
+                                                text: selectedCompareTake.status,
+                                                foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                                background: experience.chipStyle.backgroundColor.swiftUIColor
+                                            )
+                                            Text(selectedCompareTake.durationLabel)
+                                                .font(.caption.weight(.semibold))
+                                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.72))
+                                        }
+                                    }
+
+                                    Button {
+                                        selectedTakeID = selectedCompareTake.id
+                                    } label: {
+                                        Label("Switch focus to \(selectedCompareTake.title)", systemImage: "arrow.left.arrow.right.circle.fill")
+                                            .font(.subheadline.weight(.semibold))
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .foregroundStyle(experience.primaryStyle.foregroundColor.swiftUIColor)
+                                            .padding(.horizontal, 16)
+                                            .padding(.vertical, 14)
+                                            .background(
+                                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                                    .fill(experience.primaryStyle.backgroundColor.swiftUIColor)
+                                            )
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityIdentifier("stscapture-review-switch-focus")
+                                }
+                                .padding(16)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                        .fill(experience.cardStyle.backgroundColor.swiftUIColor.opacity(0.54))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                                .stroke(experience.cardStyle.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                                        )
+                                )
+                                .accessibilityIdentifier("stscapture-review-compare-focus")
+                            }
+                        }
+                    }
+                    .accessibilityIdentifier("stscapture-review-compare-shell")
+                }
+
+                if !selectedTake.linkedItems.isEmpty {
+                    CaptureCanvasCard(
+                        eyebrow: "Linked Context",
+                        title: "Notes, coach feedback, and script anchors stay adjacent to the take",
+                        summary: "Review-linked context stays visible without opening the heavier remote-approval or export surfaces.",
+                        style: experience.cardStyle
+                    ) {
+                        VStack(spacing: 12) {
+                            ForEach(selectedTake.linkedItems) { item in
+                                CaptureReviewLinkedItemRow(
+                                    item: item,
+                                    style: experience.cardStyle,
+                                    chipStyle: experience.chipStyle
+                                )
+                            }
+                        }
+                    }
+                    .accessibilityIdentifier("stscapture-review-linked-items")
+                }
+
+                CaptureCanvasCard(
+                    eyebrow: "Next Actions",
+                    title: "Actor-safe next steps stay explicit",
+                    summary: "Retry, keep, favorite, and local export entry remain available as bounded post-take actions.",
+                    style: experience.cardStyle
+                ) {
+                    VStack(spacing: 12) {
+                        ForEach(selectedTake.nextActions) { action in
+                            CaptureReviewActionTile(
+                                action: action,
+                                style: experience.cardStyle,
+                                chipStyle: experience.chipStyle
+                            )
+                        }
 
                         Button(action: onResumeSession) {
                             Label("Return to Session Prep", systemImage: "arrow.uturn.backward.circle.fill")
@@ -411,7 +576,7 @@ struct CaptureReviewShellCanvas: View {
                         .accessibilityIdentifier("stscapture-review-return-session")
                     }
                 }
-                .accessibilityIdentifier("stscapture-review-take-detail")
+                .accessibilityIdentifier("stscapture-review-next-actions")
             }
         }
     }
@@ -524,6 +689,7 @@ struct CaptureSessionInspectorPane: View {
 struct CaptureReviewInspectorPane: View {
     let experience: CaptureShellExperience
     let selectedTake: CaptureReviewTake?
+    let selectedCompareTake: CaptureReviewTake?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -540,9 +706,34 @@ struct CaptureReviewInspectorPane: View {
                         symbolName: "checkmark.seal"
                     )
                     CaptureInspectorTile(
-                        title: "Duration",
-                        detail: selectedTake?.durationLabel ?? "00:00",
-                        symbolName: "timer"
+                        title: "Owner decision",
+                        detail: selectedTake?.ownerDecisionLabel ?? "Keep",
+                        symbolName: "person.crop.circle.badge.checkmark"
+                    )
+                    CaptureInspectorTile(
+                        title: "Coach feedback",
+                        detail: selectedTake?.coachFeedbackLabel ?? "No coach note",
+                        symbolName: "message.badge.waveform"
+                    )
+                }
+            }
+
+            CaptureInspectorCard(title: "Compare Focus", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Selected alternate",
+                        detail: selectedCompareTake?.title ?? "Choose an alternate from the compare shell",
+                        symbolName: "square.split.2x1"
+                    )
+                    CaptureInspectorTile(
+                        title: "Linked context",
+                        detail: "\(selectedTake?.linkedItems.count ?? 0) review-linked items",
+                        symbolName: "note.text"
+                    )
+                    CaptureInspectorTile(
+                        title: "Next actions",
+                        detail: "\(selectedTake?.nextActions.count ?? 0) actor-safe entries",
+                        symbolName: "list.bullet.clipboard"
                     )
                 }
             }
@@ -570,6 +761,99 @@ struct CaptureReviewInspectorPane: View {
             Spacer(minLength: 0)
         }
         .accessibilityIdentifier("stscapture-review-inspector")
+    }
+}
+
+private struct CaptureReviewLinkedItemRow: View {
+    let item: CaptureReviewLink
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: item.kind.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(style.backgroundColor.swiftUIColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(item.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: item.kind.rawValue,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+                Text(item.badge)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(item.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureReviewActionTile: View {
+    let action: CaptureReviewNextAction
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: action.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(style.backgroundColor.swiftUIColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(action.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(action.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            CaptureShellChip(
+                text: action.badge,
+                foreground: chipStyle.foregroundColor.swiftUIColor,
+                background: chipStyle.backgroundColor.swiftUIColor
+            )
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(action.accessibilityIdentifier)
     }
 }
 

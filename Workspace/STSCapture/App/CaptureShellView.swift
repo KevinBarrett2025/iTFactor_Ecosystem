@@ -9,6 +9,7 @@ struct CaptureShellView: View {
     @State private var selectedRecentWorkID = CaptureShellExperience.preview.defaultRecentWorkID
     @State private var selectedJoinRequestID = CaptureShellExperience.preview.defaultJoinRequestID
     @State private var selectedReviewTakeID = CaptureShellExperience.preview.defaultReviewTakeID
+    @State private var selectedReviewCompareTakeID = CaptureShellExperience.preview.defaultReviewCompareTakeID
 
     private let experience = CaptureShellExperience.preview
 
@@ -26,6 +27,17 @@ struct CaptureShellView: View {
 
     private var selectedReviewTake: CaptureReviewTake? {
         experience.reviewTakes.first(where: { $0.id == selectedReviewTakeID }) ?? experience.reviewTakes.first
+    }
+
+    private var selectedReviewCompareTake: CaptureReviewTake? {
+        let fallbackID = experience.defaultReviewCompareTakeID(for: selectedReviewTake?.id)
+        let compareID = selectedReviewCompareTakeID ?? fallbackID
+
+        guard let compareID, compareID != selectedReviewTake?.id else {
+            return nil
+        }
+
+        return experience.reviewTake(with: compareID) ?? experience.reviewTake(with: fallbackID)
     }
 
     var body: some View {
@@ -48,9 +60,13 @@ struct CaptureShellView: View {
                 selectedJoinRequestID = experience.defaultJoinRequestID
             case .review:
                 selectedReviewTakeID = experience.defaultReviewTakeID
+                selectedReviewCompareTakeID = experience.defaultReviewCompareTakeID
             default:
                 break
             }
+        }
+        .onChange(of: selectedReviewTakeID) { _, newTakeID in
+            selectedReviewCompareTakeID = experience.defaultReviewCompareTakeID(for: newTakeID)
         }
         .accessibilityIdentifier("stscapture-root-shell")
     }
@@ -205,7 +221,9 @@ struct CaptureShellView: View {
             CaptureReviewShellCanvas(
                 experience: experience,
                 selectedTakeID: $selectedReviewTakeID,
-                selectedTake: selectedReviewTake
+                selectedCompareTakeID: $selectedReviewCompareTakeID,
+                selectedTake: selectedReviewTake,
+                selectedCompareTake: selectedReviewCompareTake
             ) {
                 selectedMode = .session
             }
@@ -329,7 +347,8 @@ struct CaptureShellView: View {
         case .review:
             CaptureReviewInspectorPane(
                 experience: experience,
-                selectedTake: selectedReviewTake
+                selectedTake: selectedReviewTake,
+                selectedCompareTake: selectedReviewCompareTake
             )
         default:
             genericInspectorColumn

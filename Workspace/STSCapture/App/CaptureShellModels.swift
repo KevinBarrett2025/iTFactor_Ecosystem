@@ -168,14 +168,65 @@ struct CaptureSessionDocument: Identifiable, Hashable {
     }
 }
 
+enum CaptureReviewLinkKind: String, Hashable {
+    case note = "Note"
+    case coachFeedback = "Coach Feedback"
+    case scriptReference = "Script Reference"
+
+    var symbolName: String {
+        switch self {
+        case .note: "note.text"
+        case .coachFeedback: "message.badge.waveform"
+        case .scriptReference: "doc.text.magnifyingglass"
+        }
+    }
+}
+
+struct CaptureReviewCompareOption: Identifiable, Hashable {
+    let id: String
+    let takeID: String
+    let title: String
+    let detail: String
+    let badge: String
+}
+
+struct CaptureReviewLink: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let kind: CaptureReviewLinkKind
+    let badge: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-review-link-\(id)"
+    }
+}
+
+struct CaptureReviewNextAction: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let symbolName: String
+    let badge: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-review-action-\(id)"
+    }
+}
+
 struct CaptureReviewTake: Identifiable, Hashable {
     let id: String
     let title: String
     let detail: String
     let durationLabel: String
     let status: String
+    let ownerDecisionLabel: String
+    let coachFeedbackLabel: String
     let focusPoints: [String]
     let quickActions: [String]
+    let compareOptions: [CaptureReviewCompareOption]
+    let linkedItems: [CaptureReviewLink]
+    let nextActions: [CaptureReviewNextAction]
 
     var accessibilityIdentifier: String {
         "stscapture-review-take-\(id)"
@@ -405,12 +456,83 @@ struct CaptureShellExperience {
                     detail: "Preferred framing with clean slate and stable prompt timing.",
                     durationLabel: "00:42",
                     status: "Preferred",
+                    ownerDecisionLabel: "Keep",
+                    coachFeedbackLabel: "Advisory ready",
                     focusPoints: [
                         "Marked for director review",
                         "SmartFill variant queued",
                         "Re-enter Session if another coached pass is needed",
                     ],
-                    quickActions: ["SmartFill", "PiP", "Export"]
+                    quickActions: ["SmartFill", "PiP", "Export"],
+                    compareOptions: [
+                        CaptureReviewCompareOption(
+                            id: "compare-callback-b",
+                            takeID: "take-callback-b",
+                            title: "Callback B",
+                            detail: "Stronger eyeline with one late prompt pause to check.",
+                            badge: "Eyeline alternate"
+                        ),
+                        CaptureReviewCompareOption(
+                            id: "compare-closeup-pip",
+                            takeID: "take-closeup-pip",
+                            title: "Close-up PiP source",
+                            detail: "Secondary source that can pair with the preferred take locally.",
+                            badge: "PiP pair"
+                        ),
+                    ],
+                    linkedItems: [
+                        CaptureReviewLink(
+                            id: "callback-a-owner-note",
+                            title: "Owner note",
+                            detail: "Keep this as the clean baseline before any broader handoff.",
+                            kind: .note,
+                            badge: "Pinned"
+                        ),
+                        CaptureReviewLink(
+                            id: "callback-a-coach-feedback",
+                            title: "Coach advisory",
+                            detail: "Hold the first beat longer before line two; do not replace the owner keep decision.",
+                            kind: .coachFeedback,
+                            badge: "Advisory"
+                        ),
+                        CaptureReviewLink(
+                            id: "callback-a-script-reference",
+                            title: "Script anchor",
+                            detail: "Scene 12A · beat 3 button remains the preferred emotional landing.",
+                            kind: .scriptReference,
+                            badge: "Sides"
+                        ),
+                    ],
+                    nextActions: [
+                        CaptureReviewNextAction(
+                            id: "retry-session",
+                            title: "Retry From Session",
+                            detail: "Return to session prep and reopen the local approval path for another guided pass.",
+                            symbolName: "arrow.uturn.backward.circle.fill",
+                            badge: "Session"
+                        ),
+                        CaptureReviewNextAction(
+                            id: "keep-current",
+                            title: "Keep Current Take",
+                            detail: "Preserve the preferred pass without widening into a desktop review queue.",
+                            symbolName: "checkmark.circle.fill",
+                            badge: "Actor-safe"
+                        ),
+                        CaptureReviewNextAction(
+                            id: "favorite-handoff",
+                            title: "Favorite For Handoff",
+                            detail: "Pin the take for downstream review while keeping owner and coach signals separate.",
+                            symbolName: "star.circle.fill",
+                            badge: "Pinned"
+                        ),
+                        CaptureReviewNextAction(
+                            id: "local-export",
+                            title: "Local Export Entry",
+                            detail: "Open the local-only export path without starting the final delivery pipeline.",
+                            symbolName: "square.and.arrow.up.circle.fill",
+                            badge: "Local only"
+                        ),
+                    ]
                 ),
                 CaptureReviewTake(
                     id: "take-callback-b",
@@ -418,12 +540,83 @@ struct CaptureShellExperience {
                     detail: "Stronger eyeline but one late prompt pause to review.",
                     durationLabel: "00:39",
                     status: "Compare",
+                    ownerDecisionLabel: "Compare",
+                    coachFeedbackLabel: "Retake suggested",
                     focusPoints: [
                         "Useful as an alternate emotional read",
                         "Prompt timing needs one pass check",
                         "Safe for lightweight trim only",
                     ],
-                    quickActions: ["Compare", "Mark", "Return to Session"]
+                    quickActions: ["Compare", "Mark", "Return to Session"],
+                    compareOptions: [
+                        CaptureReviewCompareOption(
+                            id: "compare-callback-a",
+                            takeID: "take-callback-a",
+                            title: "Callback A",
+                            detail: "Cleaner prompt timing with slightly flatter eyeline.",
+                            badge: "Preferred baseline"
+                        ),
+                        CaptureReviewCompareOption(
+                            id: "compare-closeup-pip-b",
+                            takeID: "take-closeup-pip",
+                            title: "Close-up PiP source",
+                            detail: "Secondary source remains available if the close-up pairing is needed.",
+                            badge: "PiP source"
+                        ),
+                    ],
+                    linkedItems: [
+                        CaptureReviewLink(
+                            id: "callback-b-owner-note",
+                            title: "Owner note",
+                            detail: "Hold as the emotional alternate, not the default keep.",
+                            kind: .note,
+                            badge: "Alternate"
+                        ),
+                        CaptureReviewLink(
+                            id: "callback-b-coach-feedback",
+                            title: "Coach timing note",
+                            detail: "Prompt recovered, but one retake is still recommended before external sharing.",
+                            kind: .coachFeedback,
+                            badge: "Retake"
+                        ),
+                        CaptureReviewLink(
+                            id: "callback-b-script-reference",
+                            title: "Script anchor",
+                            detail: "Beat 4 cross-check: keep the shift after the second question, not before it.",
+                            kind: .scriptReference,
+                            badge: "Cue"
+                        ),
+                    ],
+                    nextActions: [
+                        CaptureReviewNextAction(
+                            id: "retry-session-b",
+                            title: "Retry From Session",
+                            detail: "Return to session prep to tighten the prompt beat with the coach still in context.",
+                            symbolName: "arrow.uturn.backward.circle.fill",
+                            badge: "Session"
+                        ),
+                        CaptureReviewNextAction(
+                            id: "keep-alternate",
+                            title: "Keep As Alternate",
+                            detail: "Save this take as a valid variant without replacing the preferred pass.",
+                            symbolName: "square.stack.3d.up.fill",
+                            badge: "Alternate"
+                        ),
+                        CaptureReviewNextAction(
+                            id: "favorite-emotional",
+                            title: "Favorite Emotional Read",
+                            detail: "Mark the stronger eyeline pass for later comparison or director handoff.",
+                            symbolName: "heart.circle.fill",
+                            badge: "Compare"
+                        ),
+                        CaptureReviewNextAction(
+                            id: "local-export-b",
+                            title: "Local Export Entry",
+                            detail: "Make a local export available for actor review without leaving Capture.",
+                            symbolName: "square.and.arrow.up.circle.fill",
+                            badge: "Local only"
+                        ),
+                    ]
                 ),
                 CaptureReviewTake(
                     id: "take-closeup-pip",
@@ -431,12 +624,62 @@ struct CaptureShellExperience {
                     detail: "Secondary source captured for PiP composition and export follow-on.",
                     durationLabel: "00:18",
                     status: "Utility-ready",
+                    ownerDecisionLabel: "Hold",
+                    coachFeedbackLabel: "No coach note",
                     focusPoints: [
                         "PiP source is available without leaving Capture",
                         "Keep transformations routed through shared contracts",
                         "No desktop editing depth in this lane",
                     ],
-                    quickActions: ["PiP", "Share", "Archive"]
+                    quickActions: ["PiP", "Share", "Archive"],
+                    compareOptions: [
+                        CaptureReviewCompareOption(
+                            id: "compare-pip-callback-a",
+                            takeID: "take-callback-a",
+                            title: "Callback A",
+                            detail: "Preferred master take that this close-up can pair with locally.",
+                            badge: "Master take"
+                        ),
+                    ],
+                    linkedItems: [
+                        CaptureReviewLink(
+                            id: "pip-owner-note",
+                            title: "Owner note",
+                            detail: "Keep this source available for PiP only; avoid expanding into desktop compositing here.",
+                            kind: .note,
+                            badge: "Utility"
+                        ),
+                        CaptureReviewLink(
+                            id: "pip-script-reference",
+                            title: "Script anchor",
+                            detail: "Use the close-up only on the final button if the preferred take stays primary.",
+                            kind: .scriptReference,
+                            badge: "Reference"
+                        ),
+                    ],
+                    nextActions: [
+                        CaptureReviewNextAction(
+                            id: "keep-pip-source",
+                            title: "Keep PiP Source",
+                            detail: "Preserve the close-up as a local source for later PiP composition.",
+                            symbolName: "pip.fill",
+                            badge: "Utility"
+                        ),
+                        CaptureReviewNextAction(
+                            id: "favorite-pip-pair",
+                            title: "Favorite Pairing",
+                            detail: "Pin the source to the preferred callback take without merging the assets here.",
+                            symbolName: "link.circle.fill",
+                            badge: "Pairing"
+                        ),
+                        CaptureReviewNextAction(
+                            id: "local-export-pip",
+                            title: "Local Export Entry",
+                            detail: "Expose a local export handoff for the source file only.",
+                            symbolName: "square.and.arrow.up.circle.fill",
+                            badge: "Local only"
+                        ),
+                    ]
                 ),
             ]
         )
@@ -452,6 +695,19 @@ struct CaptureShellExperience {
 
     var defaultReviewTakeID: String? {
         reviewTakes.first?.id
+    }
+
+    var defaultReviewCompareTakeID: String? {
+        defaultReviewCompareTakeID(for: defaultReviewTakeID)
+    }
+
+    func reviewTake(with id: String?) -> CaptureReviewTake? {
+        guard let id else { return nil }
+        return reviewTakes.first(where: { $0.id == id })
+    }
+
+    func defaultReviewCompareTakeID(for takeID: String?) -> String? {
+        reviewTake(with: takeID)?.compareOptions.first?.takeID
     }
 
     func panels(for mode: CaptureShellMode) -> [CaptureShellPanel] {
@@ -639,9 +895,9 @@ struct CaptureShellExperience {
             ]
         case .review:
             [
-                CaptureShellMetric(id: "metric-review-smartfill", title: "SmartFill", value: "Ready", symbolName: "sparkles.tv"),
-                CaptureShellMetric(id: "metric-review-pip", title: "PiP", value: "Source captured", symbolName: "pip"),
-                CaptureShellMetric(id: "metric-review-takes", title: "Recent Takes", value: "\(recentWork.count)", symbolName: "film.stack"),
+                CaptureShellMetric(id: "metric-review-compare", title: "Compare", value: "\(reviewTakes.first?.compareOptions.count ?? 0) alternates", symbolName: "square.split.2x1"),
+                CaptureShellMetric(id: "metric-review-feedback", title: "Coach", value: "\(reviewTakes.filter { $0.coachFeedbackLabel != "No coach note" }.count) advisory", symbolName: "message.badge.waveform"),
+                CaptureShellMetric(id: "metric-review-takes", title: "Recent Takes", value: "\(reviewTakes.count)", symbolName: "film.stack"),
             ]
         case .library:
             [

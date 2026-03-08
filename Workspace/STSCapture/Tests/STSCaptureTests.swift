@@ -66,12 +66,29 @@ final class STSCaptureTests: XCTestCase {
         let experience = CaptureShellExperience.preview
 
         XCTAssertEqual(experience.defaultReviewTakeID, "take-callback-a")
+        XCTAssertEqual(experience.defaultReviewCompareTakeID, "take-callback-b")
         XCTAssertEqual(
             experience.reviewTakes.map(\.id),
             ["take-callback-a", "take-callback-b", "take-closeup-pip"]
         )
         XCTAssertEqual(experience.reviewTakes[0].quickActions, ["SmartFill", "PiP", "Export"])
+        XCTAssertEqual(experience.reviewTakes[0].ownerDecisionLabel, "Keep")
+        XCTAssertEqual(experience.reviewTakes[0].coachFeedbackLabel, "Advisory ready")
+        XCTAssertEqual(
+            experience.reviewTakes[0].compareOptions.map(\.takeID),
+            ["take-callback-b", "take-closeup-pip"]
+        )
+        XCTAssertEqual(
+            experience.reviewTakes[0].linkedItems.map(\.kind),
+            [.note, .coachFeedback, .scriptReference]
+        )
+        XCTAssertEqual(
+            experience.reviewTakes[0].nextActions.map(\.id),
+            ["retry-session", "keep-current", "favorite-handoff", "local-export"]
+        )
         XCTAssertTrue(experience.reviewTakes[1].focusPoints.contains("Prompt timing needs one pass check"))
+        XCTAssertEqual(experience.reviewTakes[2].linkedItems.map(\.kind), [.note, .scriptReference])
+        XCTAssertEqual(experience.defaultReviewCompareTakeID(for: "take-closeup-pip"), "take-callback-a")
     }
 
     func testCaptureModePanelsAndMetricsReflectAuthorityHudShell() {
@@ -93,6 +110,19 @@ final class STSCaptureTests: XCTestCase {
         XCTAssertEqual(captureMetrics[0].value, "Ready to roll")
         XCTAssertEqual(captureMetrics[1].value, "Connected")
         XCTAssertEqual(captureMetrics[2].value, "Tracked with local override")
+    }
+
+    func testReviewModeMetricsReflectCompareFeedbackAndTakeCount() {
+        let experience = CaptureShellExperience.preview
+
+        let reviewMetrics = experience.statusMetrics(for: .review)
+        XCTAssertEqual(
+            reviewMetrics.map(\.id),
+            ["metric-review-compare", "metric-review-feedback", "metric-review-takes"]
+        )
+        XCTAssertEqual(reviewMetrics[0].value, "2 alternates")
+        XCTAssertEqual(reviewMetrics[1].value, "2 advisory")
+        XCTAssertEqual(reviewMetrics[2].value, "3")
     }
 
     func testSettingsModeSurfacesTrustAndVersionState() {
