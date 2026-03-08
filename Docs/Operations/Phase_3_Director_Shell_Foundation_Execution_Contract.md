@@ -228,5 +228,8 @@ Once this lane is stable, the next likely follow-ons are:
 
 - move the first free builder into
   `lane/phase3-utilities-shell-foundation`
+- move a later free builder into `lane/phase3-director-live-workspace-shell`
+  using
+  `Docs/Operations/Phase_3_Director_Live_Workspace_Shell_Execution_Contract.md`
 - publish narrower Director editor, live-session, or admin follow-ons as
   separate Architect contracts

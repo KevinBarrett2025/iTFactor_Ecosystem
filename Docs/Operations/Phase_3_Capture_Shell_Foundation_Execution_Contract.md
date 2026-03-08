@@ -235,5 +235,7 @@ Once this lane is stable, the next likely follow-ons are:
 
 - move the first free builder into
   `lane/phase3-utilities-shell-foundation`
+- move a later free builder into `lane/phase3-capture-session-shell` using
+  `Docs/Operations/Phase_3_Capture_Session_Mode_Shell_Execution_Contract.md`
 - publish narrower Capture review, live-session, or remote-control follow-ons
   as separate Architect contracts

@@ -87,6 +87,13 @@ integration sequence.
   follow-on lane on the same post-package shell base
 - `lane/phase3-utilities-shell-foundation`: prepublished as the next idle-safe
   first-free-builder lane after either active shell lane releases
+- `lane/phase3-capture-session-shell`: prepublished future Capture-project
+  follow-on after the committed capture shell-foundation baseline exists
+- `lane/phase3-director-live-workspace-shell`: prepublished future
+  Director-project follow-on after the committed director shell-foundation
+  baseline exists
+- `lane/phase3-utilities-ingest-shell`: prepublished future utilities-project
+  follow-on after the committed utilities shell-foundation baseline exists
 - Phase 1 foundation and the first three Phase 2 contract surfaces are
   complete; scriptcore source and test passes have landed; cloud source is now
   complete; cloud tests are now complete; realtime source is now complete;
@@ -294,6 +301,9 @@ The current Contractor lane sequence is:
 - `lane/phase3-capture-shell-foundation`
 - `lane/phase3-utilities-shell-foundation` if Apprentice still owns Director
   when Capture releases and no narrower follow-on canon is published yet
+- `lane/phase3-capture-session-shell` after the committed capture
+  shell-foundation baseline exists and Utilities is not the higher-priority
+  free-builder lane
 - future Capture-specific or shared-shell follow-ons as Architect publishes
   them
 
@@ -302,6 +312,9 @@ The current Apprentice lane sequence is:
 - `lane/phase3-director-shell-foundation`
 - `lane/phase3-utilities-shell-foundation` if Contractor still owns Capture
   when Director releases and no narrower follow-on canon is published yet
+- `lane/phase3-director-live-workspace-shell` after the committed Director
+  shell-foundation baseline exists and Utilities is not the higher-priority
+  free-builder lane
 - future Director, Editor, or admin-shell follow-ons as Architect publishes
   them
 
@@ -322,6 +335,12 @@ Use `Docs/Operations/Phase_3_Director_Shell_Foundation_Execution_Contract.md`
 as the canonical current Apprentice lane contract.
 Use `Docs/Operations/Phase_3_Utilities_Shell_Foundation_Execution_Contract.md`
 as the canonical next free-builder follow-on contract.
+Use `Docs/Operations/Phase_3_Capture_Session_Mode_Shell_Execution_Contract.md`
+as the canonical reserved Capture follow-on contract.
+Use `Docs/Operations/Phase_3_Director_Live_Workspace_Shell_Execution_Contract.md`
+as the canonical reserved Director follow-on contract.
+Use `Docs/Operations/Phase_3_Utilities_Ingest_Shell_Execution_Contract.md`
+as the canonical reserved Utilities follow-on contract.
 
 Important rule:
 

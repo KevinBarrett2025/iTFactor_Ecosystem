@@ -171,3 +171,10 @@ This pass is aligned only when all of the following are true:
 - the lane stayed isolated to the `STSUtilities` project family
 - Gate A and parity evidence are recorded with pbxproj drift called out as
   `NONE`, `INTENTIONAL`, or `UNINTENTIONAL`
+
+## Next Likely Follow-On
+
+Once this lane is stable, the next likely follow-on is:
+
+- move the next free builder into `lane/phase3-utilities-ingest-shell` using
+  `Docs/Operations/Phase_3_Utilities_Ingest_Shell_Execution_Contract.md`
