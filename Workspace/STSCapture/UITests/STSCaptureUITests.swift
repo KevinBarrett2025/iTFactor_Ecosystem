@@ -1,7 +1,7 @@
 import XCTest
 
 final class STSCaptureUITests: XCTestCase {
-    func testShellLaunchesIntoHomeAndCanSwitchAcrossSessionRemoteAndReviewShells() {
+    func testShellLaunchesIntoHomeAndCanSwitchAcrossSessionRemoteReviewAndExportShells() {
         let app = XCUIApplication()
         app.launch()
 
@@ -33,5 +33,17 @@ final class STSCaptureUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Review"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.staticTexts["Inspect takes and launch lightweight post-capture actions."].waitForExistence(timeout: 2))
+
+        let exportButton = app.buttons["stscapture-mode-export-button"]
+        XCTAssertTrue(exportButton.waitForExistence(timeout: 2))
+        exportButton.tap()
+
+        XCTAssertTrue(app.staticTexts["Choose a bounded save or share target"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Save local master"].waitForExistence(timeout: 2))
+
+        app.swipeUp()
+
+        XCTAssertTrue(app.staticTexts["Recent output state stays visible after the handoff"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Reveal latest export"].waitForExistence(timeout: 2))
     }
 }

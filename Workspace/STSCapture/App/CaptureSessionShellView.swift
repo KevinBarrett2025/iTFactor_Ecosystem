@@ -562,6 +562,158 @@ struct CaptureRemoteControlShellCanvas: View {
     }
 }
 
+struct CaptureExportShellCanvas: View {
+    let experience: CaptureShellExperience
+    @Binding var selectedProfileID: String?
+    let selectedProfile: CaptureExportProfile?
+    let selectedTake: CaptureReviewTake?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            CaptureCanvasCard(
+                eyebrow: "Output Summary",
+                title: "Keep export intent explicit before anything leaves Capture",
+                summary: "The export shell makes the take, output type, and destination truth visible before the actor commits to a save or share path.",
+                style: experience.cardStyle
+            ) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 12) {
+                        CaptureStatusMetric(
+                            title: "Take",
+                            value: selectedTake?.title ?? "Preferred take",
+                            symbolName: "film.stack"
+                        )
+                        CaptureStatusMetric(
+                            title: "Owner state",
+                            value: selectedTake?.ownerDecisionLabel ?? "Keep",
+                            symbolName: "checkmark.circle.fill"
+                        )
+                    }
+
+                    HStack(spacing: 12) {
+                        CaptureStatusMetric(
+                            title: "Coach signal",
+                            value: selectedTake?.coachFeedbackLabel ?? "Advisory ready",
+                            symbolName: "message.badge.waveform"
+                        )
+                        CaptureStatusMetric(
+                            title: "Storage",
+                            value: experience.freeStorageLabel,
+                            symbolName: "internaldrive"
+                        )
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-export-summary-shell")
+
+            CaptureCanvasCard(
+                eyebrow: "Destinations",
+                title: "Choose a bounded save or share target",
+                summary: "Profiles clarify local save, share sheet, and coach handoff paths without implying silent distribution or account-linked delivery.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(experience.exportProfiles) { profile in
+                        let isSelected = profile.id == selectedProfile?.id
+
+                        Button {
+                            selectedProfileID = profile.id
+                        } label: {
+                            CaptureExportProfileRow(
+                                profile: profile,
+                                isSelected: isSelected,
+                                style: experience.cardStyle,
+                                chipStyle: experience.chipStyle,
+                                primaryStyle: experience.primaryStyle
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier(profile.accessibilityIdentifier)
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-export-destination-shell")
+
+            if let selectedProfile {
+                CaptureCanvasCard(
+                    eyebrow: "Selected Profile",
+                    title: selectedProfile.title,
+                    summary: selectedProfile.detail,
+                    style: experience.cardStyle
+                ) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 8) {
+                            CaptureShellChip(
+                                text: selectedProfile.destinationKind.rawValue,
+                                foreground: experience.primaryStyle.foregroundColor.swiftUIColor,
+                                background: experience.primaryStyle.backgroundColor.swiftUIColor
+                            )
+                            CaptureShellChip(
+                                text: selectedProfile.badge,
+                                foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                background: experience.chipStyle.backgroundColor.swiftUIColor
+                            )
+                            CaptureShellChip(
+                                text: selectedProfile.estimatedSizeLabel,
+                                foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                background: experience.chipStyle.backgroundColor.swiftUIColor
+                            )
+                        }
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(selectedProfile.outputSummary)
+                                .font(.headline)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+
+                            Text(selectedProfile.guardrail)
+                                .font(.subheadline)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.78))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .accessibilityIdentifier("stscapture-export-profile-detail")
+            }
+
+            CaptureCanvasCard(
+                eyebrow: "Recent Results",
+                title: "Recent output state stays visible after the handoff",
+                summary: "Save, share, retry, and cleanup results remain legible so the actor can verify what completed and what still needs attention.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(experience.exportResults) { result in
+                        CaptureExportResultRow(
+                            result: result,
+                            style: experience.cardStyle,
+                            chipStyle: experience.chipStyle
+                        )
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-export-result-shell")
+
+            CaptureCanvasCard(
+                eyebrow: "After Export",
+                title: "Reveal, retry, and cleanup actions stay in the same authority shell",
+                summary: "Post-export affordances remain bounded inside Capture instead of pushing the actor into a separate export-center product.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(experience.exportActions) { action in
+                        CaptureExportActionRow(
+                            action: action,
+                            style: experience.cardStyle,
+                            chipStyle: experience.chipStyle
+                        )
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-export-action-shell")
+        }
+    }
+}
+
 struct CaptureReviewShellCanvas: View {
     let experience: CaptureShellExperience
     @Binding var selectedTakeID: String?
@@ -1116,6 +1268,79 @@ struct CaptureReviewInspectorPane: View {
     }
 }
 
+struct CaptureExportInspectorPane: View {
+    let experience: CaptureShellExperience
+    let selectedProfile: CaptureExportProfile?
+    let selectedTake: CaptureReviewTake?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            CaptureInspectorCard(title: "Selected Export", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Profile",
+                        detail: selectedProfile?.title ?? "No profile selected",
+                        symbolName: selectedProfile?.destinationKind.symbolName ?? "square.and.arrow.up"
+                    )
+                    CaptureInspectorTile(
+                        title: "Take",
+                        detail: selectedTake?.title ?? "Preferred take",
+                        symbolName: "film.stack"
+                    )
+                    CaptureInspectorTile(
+                        title: "Guardrail",
+                        detail: selectedProfile?.guardrail ?? "Local save and share state remain explicit",
+                        symbolName: "lock.shield"
+                    )
+                }
+            }
+
+            CaptureInspectorCard(title: "Recent Result", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Latest status",
+                        detail: experience.exportResults.first?.status.rawValue ?? "Saved",
+                        symbolName: "checkmark.message"
+                    )
+                    CaptureInspectorTile(
+                        title: "Artifact",
+                        detail: experience.exportResults.first?.artifactLabel ?? "No artifact",
+                        symbolName: "doc"
+                    )
+                    CaptureInspectorTile(
+                        title: "Timestamp",
+                        detail: experience.exportResults.first?.timestampLabel ?? "Now",
+                        symbolName: "clock"
+                    )
+                }
+            }
+
+            CaptureInspectorCard(title: "Bounds", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Delivery depth",
+                        detail: "No account-linked cloud distribution in this lane",
+                        symbolName: "externaldrive.badge.xmark"
+                    )
+                    CaptureInspectorTile(
+                        title: "Share path",
+                        detail: "Explicit local save, share, or handoff only",
+                        symbolName: "square.and.arrow.up"
+                    )
+                    CaptureInspectorTile(
+                        title: "Cleanup",
+                        detail: "\(experience.exportActions.count) bounded actions",
+                        symbolName: "trash"
+                    )
+                }
+            }
+
+            Spacer(minLength: 0)
+        }
+        .accessibilityIdentifier("stscapture-export-inspector")
+    }
+}
+
 private struct CaptureRemotePresenceRow: View {
     let presence: CaptureRemotePresence
     let style: PlatformPrimitiveStyle
@@ -1169,6 +1394,61 @@ private struct CaptureRemotePresenceRow: View {
     }
 }
 
+private struct CaptureExportProfileRow: View {
+    let profile: CaptureExportProfile
+    let isSelected: Bool
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+    let primaryStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: profile.destinationKind.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(primaryStyle.backgroundColor.swiftUIColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(profile.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(profile.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: profile.destinationKind.rawValue,
+                    foreground: primaryStyle.foregroundColor.swiftUIColor,
+                    background: primaryStyle.backgroundColor.swiftUIColor
+                )
+                CaptureShellChip(
+                    text: profile.badge,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+                Text(profile.estimatedSizeLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(isSelected ? primaryStyle.backgroundColor.swiftUIColor.opacity(0.12) : style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(isSelected ? primaryStyle.backgroundColor.swiftUIColor : (style.borderColor?.swiftUIColor ?? .clear), lineWidth: 1)
+                )
+        )
+    }
+}
+
 private struct CaptureReviewLinkedItemRow: View {
     let item: CaptureReviewLink
     let style: PlatformPrimitiveStyle
@@ -1215,6 +1495,63 @@ private struct CaptureReviewLinkedItemRow: View {
                 )
         )
         .accessibilityIdentifier(item.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureExportResultRow: View {
+    let result: CaptureExportResult
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: result.destinationKind.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(result.status.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(result.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(result.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: result.status.rawValue,
+                    foreground: .white,
+                    background: result.status.tintColor
+                )
+                CaptureShellChip(
+                    text: result.destinationKind.rawValue,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+                Text(result.timestampLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+                Text(result.artifactLabel)
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.64))
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(result.accessibilityIdentifier)
     }
 }
 
@@ -1269,6 +1606,50 @@ private struct CaptureRemoteOutcomeRow: View {
                 )
         )
         .accessibilityIdentifier(outcome.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureExportActionRow: View {
+    let action: CaptureExportAction
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: action.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(style.backgroundColor.swiftUIColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(action.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(action.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            CaptureShellChip(
+                text: action.badge,
+                foreground: chipStyle.foregroundColor.swiftUIColor,
+                background: chipStyle.backgroundColor.swiftUIColor
+            )
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(action.accessibilityIdentifier)
     }
 }
 
@@ -1521,6 +1902,21 @@ private extension CaptureRemoteOutcomeStatus {
             .red
         case .queued:
             .orange
+        }
+    }
+}
+
+private extension CaptureExportResultStatus {
+    var tintColor: Color {
+        switch self {
+        case .saved:
+            ColorToken.brandPrimary.swiftUIColor
+        case .shared:
+            .blue
+        case .retryNeeded:
+            .orange
+        case .cleaned:
+            .gray
         }
     }
 }

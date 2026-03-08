@@ -11,6 +11,7 @@ struct CaptureShellView: View {
     @State private var selectedRemoteRequestID = CaptureShellExperience.preview.defaultRemoteRequestID
     @State private var selectedReviewTakeID = CaptureShellExperience.preview.defaultReviewTakeID
     @State private var selectedReviewCompareTakeID = CaptureShellExperience.preview.defaultReviewCompareTakeID
+    @State private var selectedExportProfileID = CaptureShellExperience.preview.defaultExportProfileID
 
     private let experience = CaptureShellExperience.preview
 
@@ -32,6 +33,10 @@ struct CaptureShellView: View {
 
     private var selectedReviewTake: CaptureReviewTake? {
         experience.reviewTakes.first(where: { $0.id == selectedReviewTakeID }) ?? experience.reviewTakes.first
+    }
+
+    private var selectedExportProfile: CaptureExportProfile? {
+        experience.exportProfile(with: selectedExportProfileID) ?? experience.exportProfiles.first
     }
 
     private var selectedReviewCompareTake: CaptureReviewTake? {
@@ -69,6 +74,8 @@ struct CaptureShellView: View {
             case .review:
                 selectedReviewTakeID = experience.defaultReviewTakeID
                 selectedReviewCompareTakeID = experience.defaultReviewCompareTakeID
+            case .export:
+                selectedExportProfileID = experience.defaultExportProfileID
             default:
                 break
             }
@@ -243,6 +250,13 @@ struct CaptureShellView: View {
             ) {
                 selectedMode = .session
             }
+        case .export:
+            CaptureExportShellCanvas(
+                experience: experience,
+                selectedProfileID: $selectedExportProfileID,
+                selectedProfile: selectedExportProfile,
+                selectedTake: selectedReviewTake ?? experience.reviewTakes.first
+            )
         default:
             VStack(alignment: .leading, spacing: 16) {
                 modeHeroSurface
@@ -372,6 +386,12 @@ struct CaptureShellView: View {
                 selectedTake: selectedReviewTake,
                 selectedCompareTake: selectedReviewCompareTake
             )
+        case .export:
+            CaptureExportInspectorPane(
+                experience: experience,
+                selectedProfile: selectedExportProfile,
+                selectedTake: selectedReviewTake ?? experience.reviewTakes.first
+            )
         default:
             genericInspectorColumn
         }
@@ -430,7 +450,8 @@ struct CaptureShellView: View {
         case .session: "Open Remote"
         case .remote: "Go Live"
         case .capture: "Move to Review"
-        case .review: "Browse Library"
+        case .review: "Open Export"
+        case .export: "Browse Library"
         case .library: "Open Settings"
         case .settings: "Back Home"
         }
@@ -439,7 +460,7 @@ struct CaptureShellView: View {
     private func heroTitle(for mode: CaptureShellMode) -> String {
         switch mode {
         case .home:
-            "One authority app, seven clear zones"
+            "One authority app, eight clear zones"
         case .session:
             "Prepare scripts, permissions, and join approvals before the actor steps in"
         case .remote:
@@ -448,6 +469,8 @@ struct CaptureShellView: View {
             "Maintain the most reliable surface in the ecosystem"
         case .review:
             "Review takes and trigger transformations without widening into desktop editing"
+        case .export:
+            "Keep output targets, results, and cleanup truth visible before anything leaves the app"
         case .library:
             "Keep broader project context accessible while protecting capture focus"
         case .settings:
@@ -467,6 +490,8 @@ struct CaptureShellView: View {
             "Capture keeps prompt truth, remote connection clarity, and record confidence visible while preserving actor focus."
         case .review:
             "Review is immediate and actor-safe: takes, SmartFill, PiP, and lightweight export seams without becoming the Mac app."
+        case .export:
+            "Export clarifies destination, artifact state, and post-export cleanup without widening into account-linked delivery or another product surface."
         case .library:
             "Library broadens context across scripts, notes, and takes without erasing the app’s authority posture."
         case .settings:

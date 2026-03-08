@@ -6,14 +6,15 @@ final class STSCaptureTests: XCTestCase {
     func testFrozenModeSetMatchesPhase3Contract() {
         XCTAssertEqual(
             CaptureShellMode.allCases.map(\.rawValue),
-            ["home", "session", "remote", "capture", "review", "library", "settings"]
+            ["home", "session", "remote", "capture", "review", "export", "library", "settings"]
         )
 
         XCTAssertEqual(CaptureShellMode.home.nextMode, .session)
         XCTAssertEqual(CaptureShellMode.session.nextMode, .remote)
         XCTAssertEqual(CaptureShellMode.remote.nextMode, .capture)
         XCTAssertEqual(CaptureShellMode.capture.nextMode, .review)
-        XCTAssertEqual(CaptureShellMode.review.nextMode, .library)
+        XCTAssertEqual(CaptureShellMode.review.nextMode, .export)
+        XCTAssertEqual(CaptureShellMode.export.nextMode, .library)
         XCTAssertEqual(CaptureShellMode.library.nextMode, .settings)
         XCTAssertEqual(CaptureShellMode.settings.nextMode, .home)
     }
@@ -96,6 +97,30 @@ final class STSCaptureTests: XCTestCase {
         )
     }
 
+    func testExportShellSeedsProfilesResultsAndFollowOnActions() {
+        let experience = CaptureShellExperience.preview
+
+        XCTAssertEqual(experience.defaultExportProfileID, "export-files-master")
+        XCTAssertEqual(
+            experience.exportProfiles.map(\.id),
+            ["export-files-master", "export-share-preview", "export-coach-handoff"]
+        )
+        XCTAssertEqual(
+            experience.exportProfiles.map(\.destinationKind),
+            [.files, .shareSheet, .coachHandoff]
+        )
+        XCTAssertEqual(experience.exportProfiles[0].estimatedSizeLabel, "412 MB")
+        XCTAssertEqual(
+            experience.exportResults.map(\.status),
+            [.saved, .shared, .retryNeeded]
+        )
+        XCTAssertEqual(
+            experience.exportActions.map(\.id),
+            ["export-reveal-files", "export-retry-handoff", "export-clean-preview"]
+        )
+        XCTAssertEqual(experience.exportProfile(with: "export-share-preview")?.destinationKind, .shareSheet)
+    }
+
     func testReviewShellSeedsTakeListAndDetailOrdering() {
         let experience = CaptureShellExperience.preview
 
@@ -165,6 +190,27 @@ final class STSCaptureTests: XCTestCase {
         XCTAssertEqual(remoteMetrics[0].value, "2 visible")
         XCTAssertEqual(remoteMetrics[1].value, "3 queued")
         XCTAssertEqual(remoteMetrics[2].value, "Local authority enforced")
+    }
+
+    func testExportModePanelsAndMetricsReflectExplicitOutputTruth() {
+        let experience = CaptureShellExperience.preview
+
+        let exportPanels = experience.panels(for: .export)
+        XCTAssertEqual(
+            exportPanels.map(\.id),
+            ["panel-export-destinations", "panel-export-results"]
+        )
+        XCTAssertTrue(exportPanels[0].bulletPoints.contains("Save local master: Files · 412 MB"))
+        XCTAssertEqual(exportPanels[1].footer, "Post-export cleanup and reveal actions stay in Capture instead of spilling into a separate export center.")
+
+        let exportMetrics = experience.statusMetrics(for: .export)
+        XCTAssertEqual(
+            exportMetrics.map(\.id),
+            ["metric-export-profiles", "metric-export-results", "metric-export-space"]
+        )
+        XCTAssertEqual(exportMetrics[0].value, "3 ready")
+        XCTAssertEqual(exportMetrics[1].value, "3")
+        XCTAssertEqual(exportMetrics[2].value, "46 GB local free")
     }
 
     func testReviewModeMetricsReflectCompareFeedbackAndTakeCount() {

@@ -9,6 +9,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
     case remote = "remote"
     case capture = "capture"
     case review = "review"
+    case export = "export"
     case library = "library"
     case settings = "settings"
 
@@ -21,6 +22,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         case .remote: "Remote"
         case .capture: "Capture"
         case .review: "Review"
+        case .export: "Export"
         case .library: "Library"
         case .settings: "Settings"
         }
@@ -38,6 +40,8 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
             "Hold the actor-safe authority surface for recording and prompt truth."
         case .review:
             "Inspect takes and launch lightweight post-capture actions."
+        case .export:
+            "Choose explicit output targets, confirm result state, and finish share handoff deliberately."
         case .library:
             "Browse scripts, references, and media context without leaving the authority app."
         case .settings:
@@ -52,6 +56,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         case .remote: "dot.radiowaves.left.and.right"
         case .capture: "record.circle"
         case .review: "play.square.stack"
+        case .export: "square.and.arrow.up"
         case .library: "books.vertical"
         case .settings: "slider.horizontal.3"
         }
@@ -71,10 +76,11 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         case .session: .remote
         case .remote: .capture
         case .capture: .review
-        case .review: .library
+        case .review: .export
+        case .export: .library
         case .library: .settings
         case .settings: .home
-        }
+    }
     }
 }
 
@@ -324,6 +330,68 @@ struct CaptureReviewTake: Identifiable, Hashable {
     }
 }
 
+enum CaptureExportDestinationKind: String, Hashable {
+    case files = "Files"
+    case shareSheet = "Share Sheet"
+    case coachHandoff = "Coach Handoff"
+
+    var symbolName: String {
+        switch self {
+        case .files: "folder.badge.plus"
+        case .shareSheet: "square.and.arrow.up"
+        case .coachHandoff: "person.crop.rectangle.stack"
+        }
+    }
+}
+
+struct CaptureExportProfile: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let destinationKind: CaptureExportDestinationKind
+    let outputSummary: String
+    let guardrail: String
+    let estimatedSizeLabel: String
+    let badge: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-export-profile-\(id)"
+    }
+}
+
+enum CaptureExportResultStatus: String, Hashable {
+    case saved = "Saved"
+    case shared = "Shared"
+    case retryNeeded = "Retry needed"
+    case cleaned = "Cleaned"
+}
+
+struct CaptureExportResult: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let status: CaptureExportResultStatus
+    let destinationKind: CaptureExportDestinationKind
+    let timestampLabel: String
+    let artifactLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-export-result-\(id)"
+    }
+}
+
+struct CaptureExportAction: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let symbolName: String
+    let badge: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-export-action-\(id)"
+    }
+}
+
 struct CaptureShellExperience {
     let versionMarker: UIFoundationVersionMarker
     let importRequest: PlatformMediaImportRequest
@@ -352,6 +420,9 @@ struct CaptureShellExperience {
     let remoteTrustStateLabel: String
     let remoteApprovalPolicyLabel: String
     let reviewTakes: [CaptureReviewTake]
+    let exportProfiles: [CaptureExportProfile]
+    let exportResults: [CaptureExportResult]
+    let exportActions: [CaptureExportAction]
 
     static let preview: CaptureShellExperience = {
         let now = Date(timeIntervalSince1970: 1_700_000_000)
@@ -867,6 +938,91 @@ struct CaptureShellExperience {
                     ]
                 ),
             ]
+            ,
+            exportProfiles: [
+                CaptureExportProfile(
+                    id: "export-files-master",
+                    title: "Save local master",
+                    detail: "Write the preferred take into the explicit Files handoff path without leaving Capture or implying cloud delivery.",
+                    destinationKind: .files,
+                    outputSummary: "Callback A · 1080p HEVC master with local notes sidecar",
+                    guardrail: "Owner-visible local save only; no silent distribution.",
+                    estimatedSizeLabel: "412 MB",
+                    badge: "Primary"
+                ),
+                CaptureExportProfile(
+                    id: "export-share-preview",
+                    title: "Share actor preview",
+                    detail: "Open the system share sheet with a lightweight review copy while keeping the local master and keep decision intact.",
+                    destinationKind: .shareSheet,
+                    outputSummary: "Callback A preview · trimmed review copy with slate removed",
+                    guardrail: "Share sheet stays explicit and user-confirmed each time.",
+                    estimatedSizeLabel: "96 MB",
+                    badge: "Ad hoc"
+                ),
+                CaptureExportProfile(
+                    id: "export-coach-handoff",
+                    title: "Coach handoff packet",
+                    detail: "Prepare a bounded handoff bundle for coach review with note context and chosen take state, but no account-linked delivery depth.",
+                    destinationKind: .coachHandoff,
+                    outputSummary: "Preferred take + owner note + coach advisory snapshot",
+                    guardrail: "Handoff remains local-first and retryable if the session link degrades.",
+                    estimatedSizeLabel: "138 MB",
+                    badge: "Review"
+                ),
+            ],
+            exportResults: [
+                CaptureExportResult(
+                    id: "result-files-master",
+                    title: "Local master saved",
+                    detail: "A Files-ready master was written into the project export folder with the owner note attached.",
+                    status: .saved,
+                    destinationKind: .files,
+                    timestampLabel: "1m ago",
+                    artifactLabel: "CallbackA_master_v3.mov"
+                ),
+                CaptureExportResult(
+                    id: "result-preview-share",
+                    title: "Actor preview shared",
+                    detail: "The latest preview copy was sent through the share sheet without altering the saved master.",
+                    status: .shared,
+                    destinationKind: .shareSheet,
+                    timestampLabel: "6m ago",
+                    artifactLabel: "CallbackA_preview.mp4"
+                ),
+                CaptureExportResult(
+                    id: "result-coach-handoff",
+                    title: "Coach handoff retry needed",
+                    detail: "The handoff packet stayed local after the remote session link degraded before final confirmation.",
+                    status: .retryNeeded,
+                    destinationKind: .coachHandoff,
+                    timestampLabel: "Now",
+                    artifactLabel: "Coach packet staged locally"
+                ),
+            ],
+            exportActions: [
+                CaptureExportAction(
+                    id: "export-reveal-files",
+                    title: "Reveal latest export",
+                    detail: "Show the most recent local artifact and destination path before the actor leaves Capture.",
+                    symbolName: "folder",
+                    badge: "Reveal"
+                ),
+                CaptureExportAction(
+                    id: "export-retry-handoff",
+                    title: "Retry coach handoff",
+                    detail: "Retry the bounded coach packet without reopening remote-control authority or cloud distribution work.",
+                    symbolName: "arrow.clockwise.circle.fill",
+                    badge: "Retry"
+                ),
+                CaptureExportAction(
+                    id: "export-clean-preview",
+                    title: "Clean preview copy",
+                    detail: "Remove the disposable preview artifact while preserving the local master and review truth.",
+                    symbolName: "trash.circle.fill",
+                    badge: "Cleanup"
+                ),
+            ]
         )
     }()
 
@@ -886,6 +1042,10 @@ struct CaptureShellExperience {
         remoteCommandRequests.first?.id
     }
 
+    var defaultExportProfileID: String? {
+        exportProfiles.first?.id
+    }
+
     var defaultReviewCompareTakeID: String? {
         defaultReviewCompareTakeID(for: defaultReviewTakeID)
     }
@@ -898,6 +1058,11 @@ struct CaptureShellExperience {
     func remoteCommandRequest(with id: String?) -> CaptureRemoteCommandRequest? {
         guard let id else { return nil }
         return remoteCommandRequests.first(where: { $0.id == id })
+    }
+
+    func exportProfile(with id: String?) -> CaptureExportProfile? {
+        guard let id else { return nil }
+        return exportProfiles.first(where: { $0.id == id })
     }
 
     func defaultReviewCompareTakeID(for takeID: String?) -> String? {
@@ -1033,6 +1198,25 @@ struct CaptureShellExperience {
                     footer: "The app stays focused on capture and review, not desktop editing depth."
                 ),
             ]
+        case .export:
+            [
+                CaptureShellPanel(
+                    id: "panel-export-destinations",
+                    eyebrow: "Destinations",
+                    title: "Export stays explicit about where output goes",
+                    summary: "Profiles make the output path, guardrail, and artifact size visible before the actor commits to a handoff.",
+                    bulletPoints: exportProfiles.map { "\($0.title): \($0.destinationKind.rawValue) · \($0.estimatedSizeLabel)" },
+                    footer: "Export and share paths stay explicit and local-first."
+                ),
+                CaptureShellPanel(
+                    id: "panel-export-results",
+                    eyebrow: "Results",
+                    title: "Recent output state stays visible after the export action completes",
+                    summary: "The shell preserves saved, shared, retry-needed, and cleanup states so output truth never feels implied.",
+                    bulletPoints: exportResults.map { "\($0.title): \($0.status.rawValue)" },
+                    footer: "Post-export cleanup and reveal actions stay in Capture instead of spilling into a separate export center."
+                ),
+            ]
         case .library:
             [
                 CaptureShellPanel(
@@ -1117,6 +1301,12 @@ struct CaptureShellExperience {
                 CaptureShellMetric(id: "metric-review-compare", title: "Compare", value: "\(reviewTakes.first?.compareOptions.count ?? 0) alternates", symbolName: "square.split.2x1"),
                 CaptureShellMetric(id: "metric-review-feedback", title: "Coach", value: "\(reviewTakes.filter { $0.coachFeedbackLabel != "No coach note" }.count) advisory", symbolName: "message.badge.waveform"),
                 CaptureShellMetric(id: "metric-review-takes", title: "Recent Takes", value: "\(reviewTakes.count)", symbolName: "film.stack"),
+            ]
+        case .export:
+            [
+                CaptureShellMetric(id: "metric-export-profiles", title: "Profiles", value: "\(exportProfiles.count) ready", symbolName: "square.and.arrow.up"),
+                CaptureShellMetric(id: "metric-export-results", title: "Recent Results", value: "\(exportResults.count)", symbolName: "checkmark.message"),
+                CaptureShellMetric(id: "metric-export-space", title: "Storage", value: freeStorageLabel, symbolName: "internaldrive"),
             ]
         case .library:
             [
