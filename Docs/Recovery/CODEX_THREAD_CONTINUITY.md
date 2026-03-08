@@ -6,11 +6,11 @@
 - Status: Phase 0 planning canon active; Phase 1 foundation is complete; Phase
   2 package contract lanes are complete through platform-adapters and
   UIFoundation source/tests; `lane/phase3-capture-shell-foundation` is complete
-  at `af8d55b`; the active builder lanes are now
+  at `af8d55b`; `lane/phase3-director-shell-foundation` is complete at
+  `a810985`; the active builder lanes are now
   `lane/phase3-utilities-shell-foundation` for Contractor and
-  `lane/phase3-director-shell-foundation` for Apprentice; the next reserved
-  narrower follow-ons are `lane/phase3-capture-session-shell`,
-  `lane/phase3-director-live-workspace-shell`, and
+  `lane/phase3-director-live-workspace-shell` for Apprentice; the reserved
+  narrower follow-ons are `lane/phase3-capture-session-shell` and
   `lane/phase3-utilities-ingest-shell`; the Planner lane is continuing the
   next Editor breadcrumb follow-ons from released staging commit `90404e6`; and
   auto-advance canon remains in force for builders and Planner.
@@ -23,16 +23,17 @@
 ## Current Planner Thread Anchor
 
 - Branch: `main`
-- Latest builder-facing Architect publication before this docs run: `0d813dd`
+- Latest builder-facing Architect publication before this docs run: `f46085e`
 - Worktree State at start: clean
 - Active role label: `Architect`
 - Active thread: `codex-planner`
 - Active claim: `lane/planning-authority`
-- Current objective: activate Utilities as the next Contractor lane after the
-  committed Capture shell-foundation release, keep Director shell foundation
-  moving for Apprentice, keep the narrower shell follow-ons prepublished ahead
-  of the builders, and keep Planner moving on the Editor breadcrumb queue from
-  released staging commit `90404e6`.
+- Current objective: activate Utilities as the current Contractor lane after
+  the committed Capture shell-foundation release, activate Director live-
+  workspace shell as the current Apprentice lane after the committed Director
+  shell-foundation release, keep the narrower Capture and Utilities follow-ons
+  prepublished ahead of the builders, and keep Planner moving on the Editor
+  breadcrumb queue from released staging commit `90404e6`.
 
 ## Canonical Docs
 
@@ -214,9 +215,10 @@
   - worktree: `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem.worktrees/phase3-capture-shell-foundation`
   - released after committed source baseline `af8d55b`
 - `gm/phase3-director-shell-foundation`
-  - active `STSDirector` shell-foundation lane for Apprentice on the same
+  - completed `STSDirector` shell-foundation lane for Apprentice on the same
     post-package shell base
   - worktree: `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem.worktrees/phase3-director-shell-foundation`
+  - released after committed source baseline `a810985`
 - `gm/phase3-utilities-shell-foundation`
   - active `STSUtilities` shell-foundation lane for Contractor after committed
     Capture shell-foundation baseline `af8d55b`
@@ -226,8 +228,8 @@
     shell-foundation baseline exists
   - worktree: `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem.worktrees/phase3-capture-session-shell`
 - `gm/phase3-director-live-workspace-shell`
-  - reserved narrower `STSDirector` follow-on after the committed Director
-    shell-foundation baseline exists
+  - active narrower `STSDirector` follow-on after the committed Director
+    shell-foundation baseline `a810985`
   - worktree: `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem.worktrees/phase3-director-live-workspace-shell`
 - `gm/phase3-utilities-ingest-shell`
   - reserved narrower `STSUtilities` follow-on after the committed utilities
@@ -292,9 +294,8 @@ Current execution picture:
 - `Planner next -> continue the Editor breadcrumb queue from released staging
   commit `90404e6` on the planning-documents lane`
 - `Contractor next -> lane/phase3-utilities-shell-foundation`
-- `Apprentice next -> lane/phase3-director-shell-foundation`
-- `Reserved narrower follow-ons -> lane/phase3-capture-session-shell`,
-  `lane/phase3-director-live-workspace-shell`, and
+- `Apprentice next -> lane/phase3-director-live-workspace-shell`
+- `Reserved narrower follow-ons -> lane/phase3-capture-session-shell` and
   `lane/phase3-utilities-ingest-shell`
 - active builders should keep polling
   `./Tools/codex_coordination/coord.sh events 15` and ask Architect through

@@ -43,8 +43,8 @@ Read this with:
 - Contractor should claim this lane immediately after reading the Architect
   reply on the same task key used to release
   `lane/phase3-capture-shell-foundation`
-- Apprentice stays on `lane/phase3-director-shell-foundation` while this lane
-  is active
+- Apprentice stays on the current Director-owned lane while this lane is
+  active; at present that lane is `lane/phase3-director-live-workspace-shell`
 - if Contractor does not claim this lane, the first free builder may do so as
   soon as the lane is unclaimed and Architect has confirmed the handoff in
   coordination

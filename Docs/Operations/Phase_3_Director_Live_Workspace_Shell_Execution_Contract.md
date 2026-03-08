@@ -1,14 +1,15 @@
 # Phase 3 Director Live Workspace Shell Execution Contract
 
 Date: 2026-03-08
-Status: Prepublished
-Scope: Future `STSDirector` follow-on after the committed
-`lane/phase3-director-shell-foundation` baseline exists
+Status: Active
+Scope: Current Apprentice follow-on after the committed
+`lane/phase3-director-shell-foundation` baseline `a810985`
 
 ## Purpose
 
-This document prepublishes the first narrower `STSDirector` follow-on so the
-next Apprentice handoff is ready before the shell-foundation lane releases.
+This document activates the first narrower `STSDirector` follow-on so
+Apprentice can move immediately after the committed Director shell-foundation
+baseline releases.
 
 It translates the Director functional spec into a concrete implementation
 handoff for:
@@ -23,14 +24,11 @@ Read this with:
 
 ## Active Coordination Posture
 
-While this document is prepublished but not yet active:
-
-- do not claim this lane until Architect posts the committed
-  `phase3-director-shell-foundation` source baseline on
-  `phase3-director-shell-lane-sync`
-- the first free builder may still prefer
-  `lane/phase3-utilities-shell-foundation` if that lane is unclaimed when the
-  current Director shell foundation lane releases
+- Apprentice should claim this lane immediately after reading the Architect
+  reply on the same task key used to release
+  `lane/phase3-director-shell-foundation`
+- Contractor stays on `lane/phase3-utilities-shell-foundation` while this lane
+  is active
 
 ## Preconditions
 
@@ -40,8 +38,7 @@ This lane assumes all of the following exist:
   `e4e6dea172f1aac1dccbe1387414061926e46671`
 - committed Phase 2 source chain through `STSPlatformAdapters` and
   `STSUIFoundation`
-- a committed `lane/phase3-director-shell-foundation` baseline published later
-  on `phase3-director-shell-lane-sync`
+- committed `lane/phase3-director-shell-foundation` baseline `a810985`
 
 ## Frozen First Shell Surface
 
