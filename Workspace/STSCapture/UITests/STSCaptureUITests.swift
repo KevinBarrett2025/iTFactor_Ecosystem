@@ -1,13 +1,26 @@
 import XCTest
 
 final class STSCaptureUITests: XCTestCase {
-    func testShellLaunchesIntoHomeAndCanSwitchAcrossSessionRemoteReviewAndExportShells() {
+    func testShellLaunchesIntoHomeAndCanSwitchAcrossRecoverySessionRemoteReviewAndExportShells() {
         let app = XCUIApplication()
         app.launch()
 
         XCTAssertTrue(app.otherElements["stscapture-root-shell"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Home"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.staticTexts["Resume recent work and orient the next authority session."].waitForExistence(timeout: 2))
+
+        let recoveryButton = app.buttons["stscapture-mode-recovery-button"]
+        XCTAssertTrue(recoveryButton.waitForExistence(timeout: 2))
+        recoveryButton.tap()
+
+        XCTAssertTrue(app.staticTexts["Recovery"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Inspect interrupted local state, diagnose blockers, and choose resume or discard explicitly."].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Choose what can resume locally before anything mutates"].waitForExistence(timeout: 2))
+
+        app.swipeUp()
+
+        XCTAssertTrue(app.staticTexts["Resume interrupted session"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Recent local recovery outcomes remain visible"].waitForExistence(timeout: 2))
 
         let sessionButton = app.buttons["stscapture-mode-session-button"]
         XCTAssertTrue(sessionButton.waitForExistence(timeout: 2))

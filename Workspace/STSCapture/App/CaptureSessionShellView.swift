@@ -562,6 +562,168 @@ struct CaptureRemoteControlShellCanvas: View {
     }
 }
 
+struct CaptureRecoveryShellCanvas: View {
+    let experience: CaptureShellExperience
+    @Binding var selectedCandidateID: String?
+    let selectedCandidate: CaptureRecoveryCandidate?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            CaptureCanvasCard(
+                eyebrow: "Recovery Summary",
+                title: "Interrupted local work stays visible before any restore",
+                summary: "Recovery surfaces draft truth, blocked attachments, and staged exports without silently resuming the session or reviving remote authority.",
+                style: experience.cardStyle
+            ) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 12) {
+                        CaptureStatusMetric(
+                            title: "Recoverable",
+                            value: "\(experience.recoveryCandidates.count)",
+                            symbolName: "arrow.trianglehead.clockwise"
+                        )
+                        CaptureStatusMetric(
+                            title: "Blocked",
+                            value: "\(experience.recoveryIssues.filter { $0.severity == .blocked }.count)",
+                            symbolName: "exclamationmark.triangle.fill"
+                        )
+                    }
+
+                    HStack(spacing: 12) {
+                        CaptureStatusMetric(
+                            title: "Latest outcome",
+                            value: experience.recoveryOutcomes.first?.state.rawValue ?? "Restored locally",
+                            symbolName: "checkmark.message.fill"
+                        )
+                        CaptureStatusMetric(
+                            title: "Storage",
+                            value: experience.freeStorageLabel,
+                            symbolName: "internaldrive"
+                        )
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-recovery-summary-shell")
+
+            CaptureCanvasCard(
+                eyebrow: "Recoverable State",
+                title: "Choose what can resume locally before anything mutates",
+                summary: "Recovered candidates make it clear whether the next safe path is Session, Review, or Export, and whether the state is truly resumable yet.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(experience.recoveryCandidates) { candidate in
+                        let isSelected = candidate.id == selectedCandidate?.id
+
+                        Button {
+                            selectedCandidateID = candidate.id
+                        } label: {
+                            CaptureRecoveryCandidateRow(
+                                candidate: candidate,
+                                isSelected: isSelected,
+                                style: experience.cardStyle,
+                                chipStyle: experience.chipStyle,
+                                primaryStyle: experience.primaryStyle
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier(candidate.accessibilityIdentifier)
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-recovery-candidate-shell")
+
+            if let selectedCandidate {
+                CaptureCanvasCard(
+                    eyebrow: "Selected Recovery",
+                    title: selectedCandidate.title,
+                    summary: selectedCandidate.detail,
+                    style: experience.cardStyle
+                ) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 8) {
+                            CaptureShellChip(
+                                text: selectedCandidate.statusLabel,
+                                foreground: .white,
+                                background: selectedCandidate.severity.tintColor
+                            )
+                            CaptureShellChip(
+                                text: selectedCandidate.salvageabilityLabel,
+                                foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                background: experience.chipStyle.backgroundColor.swiftUIColor
+                            )
+                            CaptureShellChip(
+                                text: "Route: \(selectedCandidate.resumeMode.title)",
+                                foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                background: experience.chipStyle.backgroundColor.swiftUIColor
+                            )
+                        }
+
+                        Text(selectedCandidate.artifactLabel)
+                            .font(.headline)
+                            .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+                    }
+                }
+                .accessibilityIdentifier("stscapture-recovery-selected-shell")
+            }
+
+            CaptureCanvasCard(
+                eyebrow: "Diagnostics",
+                title: "Diagnostics explain why recovery can proceed, salvage, or stop",
+                summary: "The lane stays explicit about storage, missing attachments, and cleared trust so recovery never feels automatic or opaque.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(experience.recoveryIssues) { issue in
+                        CaptureRecoveryIssueRow(
+                            issue: issue,
+                            style: experience.cardStyle,
+                            chipStyle: experience.chipStyle
+                        )
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-recovery-diagnostic-shell")
+
+            CaptureCanvasCard(
+                eyebrow: "Decisions",
+                title: "Resume, salvage, or discard stays explicit",
+                summary: "Recovery presents bounded actions without silently applying them or expanding into cloud-linked archive behavior.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(experience.recoveryDecisions) { decision in
+                        CaptureRecoveryDecisionRow(
+                            decision: decision,
+                            style: experience.cardStyle,
+                            chipStyle: experience.chipStyle
+                        )
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-recovery-decision-shell")
+
+            CaptureCanvasCard(
+                eyebrow: "Recovery Outcomes",
+                title: "Recent local recovery outcomes remain visible",
+                summary: "Recovered, staged, and discarded states stay visible so the actor can see what happened before resuming the next session path.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(experience.recoveryOutcomes) { outcome in
+                        CaptureRecoveryOutcomeRow(
+                            outcome: outcome,
+                            style: experience.cardStyle,
+                            chipStyle: experience.chipStyle
+                        )
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-recovery-outcome-shell")
+        }
+    }
+}
+
 struct CaptureExportShellCanvas: View {
     let experience: CaptureShellExperience
     @Binding var selectedProfileID: String?
@@ -1065,6 +1227,78 @@ struct CaptureHomeInspectorPane: View {
     }
 }
 
+struct CaptureRecoveryInspectorPane: View {
+    let experience: CaptureShellExperience
+    let selectedCandidate: CaptureRecoveryCandidate?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            CaptureInspectorCard(title: "Selected Recovery", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Candidate",
+                        detail: selectedCandidate?.title ?? "No recovery candidate selected",
+                        symbolName: "arrow.trianglehead.clockwise"
+                    )
+                    CaptureInspectorTile(
+                        title: "Next route",
+                        detail: selectedCandidate?.resumeMode.title ?? "Session",
+                        symbolName: "point.topleft.down.curvedto.point.bottomright.up"
+                    )
+                    CaptureInspectorTile(
+                        title: "Artifact",
+                        detail: selectedCandidate?.artifactLabel ?? "No preserved artifact",
+                        symbolName: "shippingbox"
+                    )
+                }
+            }
+
+            CaptureInspectorCard(title: "Diagnostics", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Blocked issues",
+                        detail: "\(experience.recoveryIssues.filter { $0.severity == .blocked }.count)",
+                        symbolName: "exclamationmark.triangle"
+                    )
+                    CaptureInspectorTile(
+                        title: "Storage",
+                        detail: experience.freeStorageLabel,
+                        symbolName: "internaldrive"
+                    )
+                    CaptureInspectorTile(
+                        title: "Remote authority",
+                        detail: "Fresh approval required after recovery",
+                        symbolName: "lock.shield"
+                    )
+                }
+            }
+
+            CaptureInspectorCard(title: "Bounds", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Restore law",
+                        detail: "No silent resume or hidden mutation",
+                        symbolName: "eye.trianglebadge.exclamationmark"
+                    )
+                    CaptureInspectorTile(
+                        title: "Delivery depth",
+                        detail: "Local resume, salvage, or discard only",
+                        symbolName: "square.and.arrow.down.on.square"
+                    )
+                    CaptureInspectorTile(
+                        title: "Outcome ledger",
+                        detail: "\(experience.recoveryOutcomes.count) recent local states",
+                        symbolName: "list.bullet.rectangle"
+                    )
+                }
+            }
+
+            Spacer(minLength: 0)
+        }
+        .accessibilityIdentifier("stscapture-recovery-inspector")
+    }
+}
+
 struct CaptureSessionInspectorPane: View {
     let experience: CaptureShellExperience
     let selectedJoinRequest: CaptureJoinRequest?
@@ -1391,6 +1625,159 @@ private struct CaptureRemotePresenceRow: View {
                 )
         )
         .accessibilityIdentifier(presence.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureRecoveryCandidateRow: View {
+    let candidate: CaptureRecoveryCandidate
+    let isSelected: Bool
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+    let primaryStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: candidate.severity.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(candidate.severity.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(candidate.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(candidate.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: candidate.statusLabel,
+                    foreground: .white,
+                    background: candidate.severity.tintColor
+                )
+                CaptureShellChip(
+                    text: candidate.salvageabilityLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+                Text(candidate.artifactLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+                    .multilineTextAlignment(.trailing)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(isSelected ? primaryStyle.backgroundColor.swiftUIColor.opacity(0.12) : style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(isSelected ? primaryStyle.backgroundColor.swiftUIColor : (style.borderColor?.swiftUIColor ?? .clear), lineWidth: 1)
+                )
+        )
+    }
+}
+
+private struct CaptureRecoveryIssueRow: View {
+    let issue: CaptureRecoveryIssue
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: issue.severity.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(issue.severity.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(issue.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(issue.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(issue.resolutionHint)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            CaptureShellChip(
+                text: issue.severity.rawValue,
+                foreground: .white,
+                background: issue.severity.tintColor
+            )
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(issue.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureRecoveryDecisionRow: View {
+    let decision: CaptureRecoveryDecision
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: decision.kind.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(style.backgroundColor.swiftUIColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(decision.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(decision.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: decision.kind.rawValue,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+                Text(decision.badge)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(decision.accessibilityIdentifier)
     }
 }
 
@@ -1854,6 +2241,60 @@ private extension CapturePrepState {
     }
 }
 
+private struct CaptureRecoveryOutcomeRow: View {
+    let outcome: CaptureRecoveryOutcome
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: outcome.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(outcome.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(outcome.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(outcome.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: outcome.state.rawValue,
+                    foreground: .white,
+                    background: outcome.state.tintColor
+                )
+                Text(outcome.timestampLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+                CaptureShellChip(
+                    text: "Local only",
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(outcome.accessibilityIdentifier)
+    }
+}
+
 private extension CaptureRemotePresenceState {
     var tintColor: Color {
         switch self {
@@ -1863,6 +2304,30 @@ private extension CaptureRemotePresenceState {
             .orange
         case .limitedAuthority:
             .purple
+        }
+    }
+}
+
+private extension CaptureRecoverySeverity {
+    var symbolName: String {
+        switch self {
+        case .recoverable:
+            "checkmark.arrow.trianglehead.counterclockwise"
+        case .attention:
+            "exclamationmark.arrow.trianglehead.clockwise"
+        case .blocked:
+            "xmark.octagon.fill"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .recoverable:
+            ColorToken.brandPrimary.swiftUIColor
+        case .attention:
+            .orange
+        case .blocked:
+            .red
         }
     }
 }
@@ -1902,6 +2367,30 @@ private extension CaptureRemoteOutcomeStatus {
             .red
         case .queued:
             .orange
+        }
+    }
+}
+
+private extension CaptureRecoveryOutcomeState {
+    var symbolName: String {
+        switch self {
+        case .restored:
+            "checkmark.circle.fill"
+        case .staged:
+            "shippingbox.circle.fill"
+        case .discarded:
+            "trash.circle.fill"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .restored:
+            ColorToken.brandPrimary.swiftUIColor
+        case .staged:
+            .orange
+        case .discarded:
+            .gray
         }
     }
 }

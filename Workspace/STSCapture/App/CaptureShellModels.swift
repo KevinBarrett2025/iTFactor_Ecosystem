@@ -5,6 +5,7 @@ import STSUIFoundation
 
 enum CaptureShellMode: String, CaseIterable, Identifiable {
     case home = "home"
+    case recovery = "recovery"
     case session = "session"
     case remote = "remote"
     case capture = "capture"
@@ -18,6 +19,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .home: "Home"
+        case .recovery: "Recovery"
         case .session: "Session"
         case .remote: "Remote"
         case .capture: "Capture"
@@ -32,6 +34,8 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         switch self {
         case .home:
             "Resume recent work and orient the next authority session."
+        case .recovery:
+            "Inspect interrupted local state, diagnose blockers, and choose resume or discard explicitly."
         case .session:
             "Prepare project context, documents, and live-coach readiness."
         case .remote:
@@ -52,6 +56,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
     var symbolName: String {
         switch self {
         case .home: "house"
+        case .recovery: "arrow.trianglehead.clockwise"
         case .session: "person.2.wave.2"
         case .remote: "dot.radiowaves.left.and.right"
         case .capture: "record.circle"
@@ -72,7 +77,8 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
 
     var nextMode: CaptureShellMode {
         switch self {
-        case .home: .session
+        case .home: .recovery
+        case .recovery: .session
         case .session: .remote
         case .remote: .capture
         case .capture: .review
@@ -330,6 +336,83 @@ struct CaptureReviewTake: Identifiable, Hashable {
     }
 }
 
+enum CaptureRecoverySeverity: String, Hashable {
+    case recoverable = "Recoverable"
+    case attention = "Needs attention"
+    case blocked = "Blocked"
+}
+
+struct CaptureRecoveryCandidate: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let artifactLabel: String
+    let statusLabel: String
+    let salvageabilityLabel: String
+    let resumeMode: CaptureShellMode
+    let severity: CaptureRecoverySeverity
+
+    var accessibilityIdentifier: String {
+        "stscapture-recovery-candidate-\(id)"
+    }
+}
+
+struct CaptureRecoveryIssue: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let resolutionHint: String
+    let severity: CaptureRecoverySeverity
+
+    var accessibilityIdentifier: String {
+        "stscapture-recovery-issue-\(id)"
+    }
+}
+
+enum CaptureRecoveryDecisionKind: String, Hashable {
+    case resume = "Resume"
+    case salvage = "Salvage"
+    case discard = "Discard"
+
+    var symbolName: String {
+        switch self {
+        case .resume: "arrow.clockwise.circle.fill"
+        case .salvage: "shippingbox.circle.fill"
+        case .discard: "trash.circle.fill"
+        }
+    }
+}
+
+struct CaptureRecoveryDecision: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let kind: CaptureRecoveryDecisionKind
+    let badge: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-recovery-decision-\(id)"
+    }
+}
+
+enum CaptureRecoveryOutcomeState: String, Hashable {
+    case restored = "Restored locally"
+    case staged = "Staged for salvage"
+    case discarded = "Discarded locally"
+}
+
+struct CaptureRecoveryOutcome: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let state: CaptureRecoveryOutcomeState
+    let timestampLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-recovery-outcome-\(id)"
+    }
+}
+
 enum CaptureExportDestinationKind: String, Hashable {
     case files = "Files"
     case shareSheet = "Share Sheet"
@@ -411,6 +494,10 @@ struct CaptureShellExperience {
     let freeStorageLabel: String
     let modeEntryCards: [CaptureModeEntryCard]
     let recentWork: [CaptureRecentWorkItem]
+    let recoveryCandidates: [CaptureRecoveryCandidate]
+    let recoveryIssues: [CaptureRecoveryIssue]
+    let recoveryDecisions: [CaptureRecoveryDecision]
+    let recoveryOutcomes: [CaptureRecoveryOutcome]
     let sessionPrepChecklist: [CaptureSessionPrepItem]
     let joinRequests: [CaptureJoinRequest]
     let sessionDocuments: [CaptureSessionDocument]
@@ -510,6 +597,13 @@ struct CaptureShellExperience {
             freeStorageLabel: "46 GB local free",
             modeEntryCards: [
                 CaptureModeEntryCard(
+                    id: "entry-recovery",
+                    mode: .recovery,
+                    title: "Resume Recovery",
+                    summary: "Inspect interrupted drafts, pending handoffs, and discard choices before any state resumes locally.",
+                    badge: "2 recoverable"
+                ),
+                CaptureModeEntryCard(
                     id: "entry-session",
                     mode: .session,
                     title: "Prepare Session",
@@ -534,10 +628,10 @@ struct CaptureShellExperience {
             recentWork: [
                 CaptureRecentWorkItem(
                     id: "recent-work-1",
-                    title: "Kitchen monologue",
-                    detail: "2 preferred takes · SmartFill queued",
-                    status: "Review",
-                    resumeMode: .review
+                    title: "Callback interruption",
+                    detail: "Local draft, owner note, and coach packet staged after a dropped handoff.",
+                    status: "Recovery ready",
+                    resumeMode: .recovery
                 ),
                 CaptureRecentWorkItem(
                     id: "recent-work-2",
@@ -548,10 +642,111 @@ struct CaptureShellExperience {
                 ),
                 CaptureRecentWorkItem(
                     id: "recent-work-3",
-                    title: "Coach sync rehearsal",
-                    detail: "Remote reader approved · PiP source archived",
-                    status: "Session",
-                    resumeMode: .session
+                    title: "Kitchen monologue",
+                    detail: "2 preferred takes · SmartFill queued",
+                    status: "Review",
+                    resumeMode: .review
+                ),
+            ],
+            recoveryCandidates: [
+                CaptureRecoveryCandidate(
+                    id: "recovery-interrupted-session",
+                    title: "Interrupted callback session",
+                    detail: "A local draft take, teleprompter anchor, and owner note survived the interruption and can resume without restoring remote power.",
+                    artifactLabel: "Draft take + owner note",
+                    statusLabel: "Resume available",
+                    salvageabilityLabel: "Resume in Session",
+                    resumeMode: .session,
+                    severity: .recoverable
+                ),
+                CaptureRecoveryCandidate(
+                    id: "recovery-coach-handoff",
+                    title: "Pending coach handoff packet",
+                    detail: "The export bundle stayed local when the remote link degraded after confirmation.",
+                    artifactLabel: "Coach packet bundle",
+                    statusLabel: "Salvage available",
+                    salvageabilityLabel: "Return to Export",
+                    resumeMode: .export,
+                    severity: .attention
+                ),
+                CaptureRecoveryCandidate(
+                    id: "recovery-pip-attachment",
+                    title: "PiP source draft",
+                    detail: "A close-up source was recovered locally, but one paired attachment is still missing and must be reviewed before reuse.",
+                    artifactLabel: "PiP source draft",
+                    statusLabel: "Blocked",
+                    salvageabilityLabel: "Needs attachment check",
+                    resumeMode: .review,
+                    severity: .blocked
+                ),
+            ],
+            recoveryIssues: [
+                CaptureRecoveryIssue(
+                    id: "recovery-storage-floor",
+                    title: "Storage floor is narrowing",
+                    detail: "Local recovery can still proceed, but salvage writes another master-sized artifact if the handoff is retried.",
+                    resolutionHint: "Review cleanup choices before duplicating large exports.",
+                    severity: .attention
+                ),
+                CaptureRecoveryIssue(
+                    id: "recovery-missing-attachment",
+                    title: "Close-up attachment still missing",
+                    detail: "The local draft exists, but the paired attachment was not rehydrated after the interrupted share path.",
+                    resolutionHint: "Keep the draft local and confirm attachment truth before reopening review.",
+                    severity: .blocked
+                ),
+                CaptureRecoveryIssue(
+                    id: "recovery-remote-authority",
+                    title: "Remote approvals were cleared",
+                    detail: "Recovered state never restores remote request power automatically after interruption.",
+                    resolutionHint: "Resume locally first, then grant fresh approvals only if needed.",
+                    severity: .recoverable
+                ),
+            ],
+            recoveryDecisions: [
+                CaptureRecoveryDecision(
+                    id: "recovery-resume-session",
+                    title: "Resume interrupted session",
+                    detail: "Return to Session with the preserved draft take, note context, and teleprompter anchor still local-first.",
+                    kind: .resume,
+                    badge: "Local first"
+                ),
+                CaptureRecoveryDecision(
+                    id: "recovery-salvage-export",
+                    title: "Salvage handoff to Files",
+                    detail: "Route the bounded coach packet back through Export and write it into an explicit local destination.",
+                    kind: .salvage,
+                    badge: "Bounded"
+                ),
+                CaptureRecoveryDecision(
+                    id: "recovery-discard-preview",
+                    title: "Discard stale preview copy",
+                    detail: "Remove the disposable preview artifact while preserving the draft take and owner-visible truth.",
+                    kind: .discard,
+                    badge: "Cleanup"
+                ),
+            ],
+            recoveryOutcomes: [
+                CaptureRecoveryOutcome(
+                    id: "recovery-outcome-restored",
+                    title: "Callback session restored locally",
+                    detail: "The last-known teleprompter anchor and owner note reopened without reviving remote command authority.",
+                    state: .restored,
+                    timestampLabel: "4m ago"
+                ),
+                CaptureRecoveryOutcome(
+                    id: "recovery-outcome-salvaged",
+                    title: "Coach packet staged for retry",
+                    detail: "The pending handoff stayed local and was returned to Export for an explicit retry choice.",
+                    state: .staged,
+                    timestampLabel: "Now"
+                ),
+                CaptureRecoveryOutcome(
+                    id: "recovery-outcome-discarded",
+                    title: "Preview copy discarded",
+                    detail: "A stale preview artifact was removed without mutating the recovered draft session.",
+                    state: .discarded,
+                    timestampLabel: "11m ago"
                 ),
             ],
             sessionPrepChecklist: [
@@ -1034,6 +1229,10 @@ struct CaptureShellExperience {
         joinRequests.first?.id
     }
 
+    var defaultRecoveryCandidateID: String? {
+        recoveryCandidates.first?.id
+    }
+
     var defaultReviewTakeID: String? {
         reviewTakes.first?.id
     }
@@ -1058,6 +1257,11 @@ struct CaptureShellExperience {
     func remoteCommandRequest(with id: String?) -> CaptureRemoteCommandRequest? {
         guard let id else { return nil }
         return remoteCommandRequests.first(where: { $0.id == id })
+    }
+
+    func recoveryCandidate(with id: String?) -> CaptureRecoveryCandidate? {
+        guard let id else { return nil }
+        return recoveryCandidates.first(where: { $0.id == id })
     }
 
     func exportProfile(with id: String?) -> CaptureExportProfile? {
@@ -1096,6 +1300,25 @@ struct CaptureShellExperience {
                         "Storage headroom check: \(freeStorageLabel)",
                     ],
                     footer: "Required capabilities satisfied: \(accessPolicy.isSatisfied ? "yes" : "review needed")"
+                ),
+            ]
+        case .recovery:
+            [
+                CaptureShellPanel(
+                    id: "panel-recovery-summary",
+                    eyebrow: "Recovery",
+                    title: "Recovery keeps local truth explicit before anything resumes",
+                    summary: "Interrupted session state, staged exports, and blocked drafts stay visible so the actor can decide what happens next.",
+                    bulletPoints: recoveryCandidates.map { "\($0.title): \($0.statusLabel) · \($0.salvageabilityLabel)" },
+                    footer: "Recovery explains what can resume, what needs diagnosis, and what should be discarded."
+                ),
+                CaptureShellPanel(
+                    id: "panel-recovery-decisions",
+                    eyebrow: "Decisions",
+                    title: "Resume, salvage, or discard stays deliberate",
+                    summary: "The shell turns local recovery into explicit choices instead of silent restore behavior.",
+                    bulletPoints: recoveryDecisions.map { "\($0.title): \($0.kind.rawValue)" },
+                    footer: "Recovered state never silently restores remote authority or account-linked delivery."
                 ),
             ]
         case .session:
@@ -1277,6 +1500,12 @@ struct CaptureShellExperience {
                 CaptureShellMetric(id: "metric-home-session", title: "Session", value: sessionTitle, symbolName: "sparkles.rectangle.stack"),
                 CaptureShellMetric(id: "metric-home-join", title: "Join Code", value: joinCode, symbolName: "key"),
                 CaptureShellMetric(id: "metric-home-storage", title: "Storage", value: freeStorageLabel, symbolName: "internaldrive"),
+            ]
+        case .recovery:
+            [
+                CaptureShellMetric(id: "metric-recovery-candidates", title: "Recoverable", value: "\(recoveryCandidates.count) visible", symbolName: "arrow.trianglehead.clockwise"),
+                CaptureShellMetric(id: "metric-recovery-blocked", title: "Blocked", value: "\(recoveryIssues.filter { $0.severity == .blocked }.count)", symbolName: "exclamationmark.triangle"),
+                CaptureShellMetric(id: "metric-recovery-outcomes", title: "Recent Outcomes", value: "\(recoveryOutcomes.count)", symbolName: "checkmark.message"),
             ]
         case .session:
             [

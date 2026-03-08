@@ -7,6 +7,7 @@ struct CaptureShellView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var selectedMode: CaptureShellMode = .home
     @State private var selectedRecentWorkID = CaptureShellExperience.preview.defaultRecentWorkID
+    @State private var selectedRecoveryCandidateID = CaptureShellExperience.preview.defaultRecoveryCandidateID
     @State private var selectedJoinRequestID = CaptureShellExperience.preview.defaultJoinRequestID
     @State private var selectedRemoteRequestID = CaptureShellExperience.preview.defaultRemoteRequestID
     @State private var selectedReviewTakeID = CaptureShellExperience.preview.defaultReviewTakeID
@@ -21,6 +22,10 @@ struct CaptureShellView: View {
 
     private var selectedRecentWork: CaptureRecentWorkItem? {
         experience.recentWork.first(where: { $0.id == selectedRecentWorkID }) ?? experience.recentWork.first
+    }
+
+    private var selectedRecoveryCandidate: CaptureRecoveryCandidate? {
+        experience.recoveryCandidate(with: selectedRecoveryCandidateID) ?? experience.recoveryCandidates.first
     }
 
     private var selectedJoinRequest: CaptureJoinRequest? {
@@ -66,6 +71,8 @@ struct CaptureShellView: View {
             switch newMode {
             case .home:
                 selectedRecentWorkID = experience.defaultRecentWorkID
+            case .recovery:
+                selectedRecoveryCandidateID = experience.defaultRecoveryCandidateID
             case .session:
                 selectedJoinRequestID = experience.defaultJoinRequestID
             case .remote:
@@ -226,6 +233,12 @@ struct CaptureShellView: View {
             ) { mode in
                 selectedMode = mode
             }
+        case .recovery:
+            CaptureRecoveryShellCanvas(
+                experience: experience,
+                selectedCandidateID: $selectedRecoveryCandidateID,
+                selectedCandidate: selectedRecoveryCandidate
+            )
         case .session:
             CaptureSessionShellCanvas(
                 experience: experience,
@@ -369,6 +382,11 @@ struct CaptureShellView: View {
                 experience: experience,
                 selectedRecentWork: selectedRecentWork
             )
+        case .recovery:
+            CaptureRecoveryInspectorPane(
+                experience: experience,
+                selectedCandidate: selectedRecoveryCandidate
+            )
         case .session:
             CaptureSessionInspectorPane(
                 experience: experience,
@@ -446,7 +464,8 @@ struct CaptureShellView: View {
 
     private func actionTitle(for mode: CaptureShellMode) -> String {
         switch mode {
-        case .home: "Open Session"
+        case .home: "Open Recovery"
+        case .recovery: "Open Session"
         case .session: "Open Remote"
         case .remote: "Go Live"
         case .capture: "Move to Review"
@@ -460,7 +479,9 @@ struct CaptureShellView: View {
     private func heroTitle(for mode: CaptureShellMode) -> String {
         switch mode {
         case .home:
-            "One authority app, eight clear zones"
+            "One authority app, nine clear zones"
+        case .recovery:
+            "Make interrupted local work legible before anything resumes or disappears"
         case .session:
             "Prepare scripts, permissions, and join approvals before the actor steps in"
         case .remote:
@@ -482,6 +503,8 @@ struct CaptureShellView: View {
         switch mode {
         case .home:
             "The root shell now orients recent work, live session entry, and package-backed readiness instead of rendering placeholder copy."
+        case .recovery:
+            "Recovery keeps interrupted drafts, blocked attachments, and discard choices explicit, with no silent restore of remote power or delivery depth."
         case .session:
             "Session prep keeps project truth, docs, and live-coach setup together for both iPhone and iPad."
         case .remote:

@@ -6,10 +6,11 @@ final class STSCaptureTests: XCTestCase {
     func testFrozenModeSetMatchesPhase3Contract() {
         XCTAssertEqual(
             CaptureShellMode.allCases.map(\.rawValue),
-            ["home", "session", "remote", "capture", "review", "export", "library", "settings"]
+            ["home", "recovery", "session", "remote", "capture", "review", "export", "library", "settings"]
         )
 
-        XCTAssertEqual(CaptureShellMode.home.nextMode, .session)
+        XCTAssertEqual(CaptureShellMode.home.nextMode, .recovery)
+        XCTAssertEqual(CaptureShellMode.recovery.nextMode, .session)
         XCTAssertEqual(CaptureShellMode.session.nextMode, .remote)
         XCTAssertEqual(CaptureShellMode.remote.nextMode, .capture)
         XCTAssertEqual(CaptureShellMode.capture.nextMode, .review)
@@ -36,11 +37,42 @@ final class STSCaptureTests: XCTestCase {
 
         XCTAssertEqual(
             experience.modeEntryCards.map(\.id),
-            ["entry-session", "entry-capture", "entry-review"]
+            ["entry-recovery", "entry-session", "entry-capture", "entry-review"]
         )
-        XCTAssertEqual(experience.modeEntryCards.map(\.mode), [.session, .capture, .review])
+        XCTAssertEqual(experience.modeEntryCards.map(\.mode), [.recovery, .session, .capture, .review])
         XCTAssertEqual(experience.defaultRecentWorkID, "recent-work-1")
-        XCTAssertEqual(experience.recentWork.map(\.resumeMode), [.review, .session, .session])
+        XCTAssertEqual(experience.recentWork.map(\.resumeMode), [.recovery, .session, .review])
+    }
+
+    func testRecoveryShellSeedsCandidatesDiagnosticsDecisionsAndOutcomes() {
+        let experience = CaptureShellExperience.preview
+
+        XCTAssertEqual(experience.defaultRecoveryCandidateID, "recovery-interrupted-session")
+        XCTAssertEqual(
+            experience.recoveryCandidates.map(\.id),
+            ["recovery-interrupted-session", "recovery-coach-handoff", "recovery-pip-attachment"]
+        )
+        XCTAssertEqual(
+            experience.recoveryCandidates.map(\.resumeMode),
+            [.session, .export, .review]
+        )
+        XCTAssertEqual(
+            experience.recoveryCandidates.map(\.severity),
+            [.recoverable, .attention, .blocked]
+        )
+        XCTAssertEqual(
+            experience.recoveryIssues.map(\.severity),
+            [.attention, .blocked, .recoverable]
+        )
+        XCTAssertEqual(
+            experience.recoveryDecisions.map(\.kind),
+            [.resume, .salvage, .discard]
+        )
+        XCTAssertEqual(
+            experience.recoveryOutcomes.map(\.state),
+            [.restored, .staged, .discarded]
+        )
+        XCTAssertEqual(experience.recoveryCandidate(with: "recovery-coach-handoff")?.resumeMode, .export)
     }
 
     func testSessionShellSeedsPrepChecklistJoinRequestsAndDocuments() {
@@ -211,6 +243,27 @@ final class STSCaptureTests: XCTestCase {
         XCTAssertEqual(exportMetrics[0].value, "3 ready")
         XCTAssertEqual(exportMetrics[1].value, "3")
         XCTAssertEqual(exportMetrics[2].value, "46 GB local free")
+    }
+
+    func testRecoveryModePanelsAndMetricsReflectExplicitLocalRestoreTruth() {
+        let experience = CaptureShellExperience.preview
+
+        let recoveryPanels = experience.panels(for: .recovery)
+        XCTAssertEqual(
+            recoveryPanels.map(\.id),
+            ["panel-recovery-summary", "panel-recovery-decisions"]
+        )
+        XCTAssertTrue(recoveryPanels[0].bulletPoints.contains("Interrupted callback session: Resume available · Resume in Session"))
+        XCTAssertEqual(recoveryPanels[1].footer, "Recovered state never silently restores remote authority or account-linked delivery.")
+
+        let recoveryMetrics = experience.statusMetrics(for: .recovery)
+        XCTAssertEqual(
+            recoveryMetrics.map(\.id),
+            ["metric-recovery-candidates", "metric-recovery-blocked", "metric-recovery-outcomes"]
+        )
+        XCTAssertEqual(recoveryMetrics[0].value, "3 visible")
+        XCTAssertEqual(recoveryMetrics[1].value, "1")
+        XCTAssertEqual(recoveryMetrics[2].value, "3")
     }
 
     func testReviewModeMetricsReflectCompareFeedbackAndTakeCount() {
