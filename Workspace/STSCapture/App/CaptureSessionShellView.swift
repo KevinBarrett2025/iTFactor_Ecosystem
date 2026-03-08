@@ -485,6 +485,186 @@ struct CaptureApprovalAdminShellCanvas: View {
     }
 }
 
+struct CaptureRecoveryAuditShellCanvas: View {
+    let experience: CaptureShellExperience
+    @Binding var selectedEventID: String?
+    let selectedEvent: CaptureAuditEvent?
+
+    private var evidenceGroups: [CaptureAuditEvidenceGroup] {
+        experience.auditEvidenceGroups(for: selectedEvent?.id)
+    }
+
+    private var remediations: [CaptureAuditRemediation] {
+        experience.auditRemediations(for: selectedEvent?.id)
+    }
+
+    private var outcomes: [CaptureAuditOutcome] {
+        experience.auditOutcomes(for: selectedEvent?.id)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            CaptureCanvasCard(
+                eyebrow: "Audit Summary",
+                title: "Recovery evidence and trust exceptions stay visible before work continues",
+                summary: "The recovery-audit shell turns local breach review, exception handling, and remediation closure into an explicit actor-readable lane instead of silent cleanup.",
+                style: experience.cardStyle
+            ) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 12) {
+                        CaptureStatusMetric(
+                            title: "Ledger",
+                            value: "\(experience.auditEvents.count) events",
+                            symbolName: "list.bullet.rectangle"
+                        )
+                        CaptureStatusMetric(
+                            title: "Critical",
+                            value: "\(experience.auditEvents.filter { $0.severity == .breach }.count) breach",
+                            symbolName: "shield"
+                        )
+                    }
+
+                    HStack(spacing: 12) {
+                        CaptureStatusMetric(
+                            title: "Latest state",
+                            value: selectedEvent?.closureState.rawValue ?? "Open",
+                            symbolName: "checkmark.message.fill"
+                        )
+                        CaptureStatusMetric(
+                            title: "Recall",
+                            value: "Local-first",
+                            symbolName: "arrow.uturn.backward.circle.fill"
+                        )
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-audit-summary-shell")
+
+            CaptureCanvasCard(
+                eyebrow: "Event Ledger",
+                title: "Choose the recovery or trust event to inspect",
+                summary: "The ledger keeps breaches, exceptions, and recovery closures grouped as visible local events before the actor decides whether to remediate, recall, or continue.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(experience.auditEvents) { event in
+                        let isSelected = event.id == selectedEvent?.id
+
+                        Button {
+                            selectedEventID = event.id
+                        } label: {
+                            CaptureAuditEventRow(
+                                event: event,
+                                isSelected: isSelected,
+                                style: experience.cardStyle,
+                                chipStyle: experience.chipStyle,
+                                primaryStyle: experience.primaryStyle
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier(event.accessibilityIdentifier)
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-audit-ledger-shell")
+
+            if let selectedEvent {
+                CaptureCanvasCard(
+                    eyebrow: "Selected Audit",
+                    title: selectedEvent.title,
+                    summary: selectedEvent.detail,
+                    style: experience.cardStyle
+                ) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 8) {
+                            CaptureShellChip(
+                                text: selectedEvent.eventKind.rawValue,
+                                foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                background: experience.chipStyle.backgroundColor.swiftUIColor
+                            )
+                            CaptureShellChip(
+                                text: selectedEvent.severity.rawValue,
+                                foreground: .white,
+                                background: selectedEvent.severity.tintColor
+                            )
+                            CaptureShellChip(
+                                text: selectedEvent.closureState.rawValue,
+                                foreground: .white,
+                                background: selectedEvent.closureState.tintColor
+                            )
+                        }
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(selectedEvent.evidenceSummary)
+                                .font(.headline)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+                            Text(selectedEvent.recallLabel)
+                                .font(.subheadline)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.78))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .accessibilityIdentifier("stscapture-audit-selected-shell")
+            }
+
+            CaptureCanvasCard(
+                eyebrow: "Evidence Groups",
+                title: "Evidence stays grouped so closure and recall remain explainable",
+                summary: "Audit evidence remains grouped by trust trail, request trail, and local artifact path so the actor can inspect what supports the remediation decision.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(evidenceGroups) { group in
+                        CaptureAuditEvidenceRow(
+                            group: group,
+                            style: experience.cardStyle,
+                            chipStyle: experience.chipStyle
+                        )
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-audit-evidence-shell")
+
+            CaptureCanvasCard(
+                eyebrow: "Remediation",
+                title: "Remediation and closure stay explicit",
+                summary: "The audit shell makes the next local remediation step visible before it routes back to Approval, Recovery, or Export.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(remediations) { remediation in
+                        CaptureAuditRemediationRow(
+                            remediation: remediation,
+                            style: experience.cardStyle,
+                            chipStyle: experience.chipStyle
+                        )
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-audit-remediation-shell")
+
+            CaptureCanvasCard(
+                eyebrow: "Audit Outcomes",
+                title: "Recorded outcomes and recall paths stay visible after remediation",
+                summary: "The lane preserves whether the event was only recorded, fully closed, or still recallable from a local path before work moves deeper into the session.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(outcomes) { outcome in
+                        CaptureAuditOutcomeRow(
+                            outcome: outcome,
+                            style: experience.cardStyle,
+                            chipStyle: experience.chipStyle
+                        )
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-audit-outcome-shell")
+        }
+    }
+}
+
 struct CaptureRemoteControlShellCanvas: View {
     let experience: CaptureShellExperience
     @Binding var selectedJoinRequestID: String?
@@ -1626,6 +1806,78 @@ struct CaptureApprovalAdminInspectorPane: View {
     }
 }
 
+struct CaptureRecoveryAuditInspectorPane: View {
+    let experience: CaptureShellExperience
+    let selectedEvent: CaptureAuditEvent?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            CaptureInspectorCard(title: "Selected Audit", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Event",
+                        detail: selectedEvent?.title ?? "No audit event selected",
+                        symbolName: selectedEvent?.eventKind.symbolName ?? "doc.text.magnifyingglass"
+                    )
+                    CaptureInspectorTile(
+                        title: "Closure",
+                        detail: selectedEvent?.closureState.rawValue ?? "Open",
+                        symbolName: selectedEvent?.closureState.symbolName ?? "clock"
+                    )
+                    CaptureInspectorTile(
+                        title: "Recall",
+                        detail: selectedEvent?.recallLabel ?? "Local recall path remains available",
+                        symbolName: "arrow.uturn.backward.circle"
+                    )
+                }
+            }
+
+            CaptureInspectorCard(title: "Evidence", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Groups",
+                        detail: "\(experience.auditEvidenceGroups(for: selectedEvent?.id).count) grouped",
+                        symbolName: "square.stack.3d.up"
+                    )
+                    CaptureInspectorTile(
+                        title: "Remediation",
+                        detail: "\(experience.auditRemediations(for: selectedEvent?.id).filter { $0.state != .closed }.count) active",
+                        symbolName: "wrench.and.screwdriver"
+                    )
+                    CaptureInspectorTile(
+                        title: "Outcome",
+                        detail: experience.auditOutcomes(for: selectedEvent?.id).first?.state.rawValue ?? "Recorded locally",
+                        symbolName: "checkmark.message"
+                    )
+                }
+            }
+
+            CaptureInspectorCard(title: "Bounds", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Governance",
+                        detail: experience.auditGovernanceBoundaryLabel,
+                        symbolName: "lock.shield"
+                    )
+                    CaptureInspectorTile(
+                        title: "Recall policy",
+                        detail: experience.auditRecallPolicyLabel,
+                        symbolName: "arrow.uturn.backward.circle"
+                    )
+                    CaptureInspectorTile(
+                        title: "Ledger",
+                        detail: "\(experience.auditEvents.count) visible events",
+                        symbolName: "list.bullet.rectangle"
+                    )
+                }
+            }
+
+            Spacer(minLength: 0)
+        }
+        .accessibilityIdentifier("stscapture-audit-inspector")
+    }
+}
+
 struct CaptureRemoteControlInspectorPane: View {
     let experience: CaptureShellExperience
     let selectedJoinRequest: CaptureJoinRequest?
@@ -2171,6 +2423,164 @@ private struct CaptureRecoveryDecisionRow: View {
                 )
         )
         .accessibilityIdentifier(decision.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureAuditEventRow: View {
+    let event: CaptureAuditEvent
+    let isSelected: Bool
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+    let primaryStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: event.eventKind.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(event.severity.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(event.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(event.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: event.severity.rawValue,
+                    foreground: .white,
+                    background: event.severity.tintColor
+                )
+                CaptureShellChip(
+                    text: event.closureState.rawValue,
+                    foreground: .white,
+                    background: event.closureState.tintColor
+                )
+                Text(event.eventWindowLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(isSelected ? primaryStyle.backgroundColor.swiftUIColor.opacity(0.12) : style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(isSelected ? primaryStyle.backgroundColor.swiftUIColor : (style.borderColor?.swiftUIColor ?? .clear), lineWidth: 1)
+                )
+        )
+    }
+}
+
+private struct CaptureAuditEvidenceRow: View {
+    let group: CaptureAuditEvidenceGroup
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: group.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(style.backgroundColor.swiftUIColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(group.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(group.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(group.artifactLabel)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            CaptureShellChip(
+                text: group.badge,
+                foreground: chipStyle.foregroundColor.swiftUIColor,
+                background: chipStyle.backgroundColor.swiftUIColor
+            )
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(group.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureAuditRemediationRow: View {
+    let remediation: CaptureAuditRemediation
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: remediation.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(remediation.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(remediation.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(remediation.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(remediation.nextStepLabel)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: remediation.state.rawValue,
+                    foreground: .white,
+                    background: remediation.state.tintColor
+                )
+                CaptureShellChip(
+                    text: remediation.ownerLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(remediation.accessibilityIdentifier)
     }
 }
 
@@ -2742,6 +3152,64 @@ private struct CaptureRecoveryOutcomeRow: View {
     }
 }
 
+private struct CaptureAuditOutcomeRow: View {
+    let outcome: CaptureAuditOutcome
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: outcome.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(outcome.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(outcome.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(outcome.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(outcome.recallLabel)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: outcome.state.rawValue,
+                    foreground: .white,
+                    background: outcome.state.tintColor
+                )
+                CaptureShellChip(
+                    text: outcome.artifactLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+                Text(outcome.timestampLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(outcome.accessibilityIdentifier)
+    }
+}
+
 private extension CaptureRemotePresenceState {
     var tintColor: Color {
         switch self {
@@ -2892,6 +3360,91 @@ private extension CaptureRecoveryOutcomeState {
             .orange
         case .discarded:
             .gray
+        }
+    }
+}
+
+private extension CaptureAuditSeverity {
+    var tintColor: Color {
+        switch self {
+        case .notice:
+            ColorToken.brandPrimary.swiftUIColor
+        case .exception:
+            .orange
+        case .breach:
+            .red
+        }
+    }
+}
+
+private extension CaptureAuditClosureState {
+    var symbolName: String {
+        switch self {
+        case .open:
+            "clock"
+        case .remediating:
+            "wrench.and.screwdriver"
+        case .closed:
+            "checkmark.seal"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .open:
+            .orange
+        case .remediating:
+            .blue
+        case .closed:
+            ColorToken.brandPrimary.swiftUIColor
+        }
+    }
+}
+
+private extension CaptureAuditRemediationState {
+    var symbolName: String {
+        switch self {
+        case .queued:
+            "clock.arrow.circlepath"
+        case .active:
+            "wrench.and.screwdriver"
+        case .closed:
+            "checkmark.circle"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .queued:
+            .orange
+        case .active:
+            .blue
+        case .closed:
+            ColorToken.brandPrimary.swiftUIColor
+        }
+    }
+}
+
+private extension CaptureAuditOutcomeState {
+    var symbolName: String {
+        switch self {
+        case .recorded:
+            "list.bullet.clipboard"
+        case .closed:
+            "checkmark.seal"
+        case .recalled:
+            "arrow.uturn.backward.circle"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .recorded:
+            .orange
+        case .closed:
+            ColorToken.brandPrimary.swiftUIColor
+        case .recalled:
+            .blue
         }
     }
 }

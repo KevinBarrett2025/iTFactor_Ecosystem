@@ -8,6 +8,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
     case recovery = "recovery"
     case session = "session"
     case approval = "approval"
+    case audit = "audit"
     case remote = "remote"
     case capture = "capture"
     case review = "review"
@@ -23,6 +24,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         case .recovery: "Recovery"
         case .session: "Session"
         case .approval: "Approval"
+        case .audit: "Audit"
         case .remote: "Remote"
         case .capture: "Capture"
         case .review: "Review"
@@ -42,6 +44,8 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
             "Prepare project context, documents, and live-coach readiness."
         case .approval:
             "Grant, renew, or revoke remote authority with explicit local admin truth."
+        case .audit:
+            "Review recovery evidence, breaches, and local remediation before authority continues."
         case .remote:
             "Review remote presence, approvals, and request-based control before commands apply locally."
         case .capture:
@@ -63,6 +67,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         case .recovery: "arrow.trianglehead.clockwise"
         case .session: "person.2.wave.2"
         case .approval: "checkmark.shield"
+        case .audit: "doc.text.magnifyingglass"
         case .remote: "dot.radiowaves.left.and.right"
         case .capture: "record.circle"
         case .review: "play.square.stack"
@@ -85,7 +90,8 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         case .home: .recovery
         case .recovery: .session
         case .session: .approval
-        case .approval: .remote
+        case .approval: .audit
+        case .audit: .remote
         case .remote: .capture
         case .capture: .review
         case .review: .export
@@ -321,6 +327,106 @@ struct CaptureApprovalOutcome: Identifiable, Hashable {
 
     var accessibilityIdentifier: String {
         "stscapture-approval-outcome-\(id)"
+    }
+}
+
+enum CaptureAuditSeverity: String, Hashable {
+    case notice = "Notice"
+    case exception = "Exception"
+    case breach = "Breach"
+}
+
+enum CaptureAuditEventKind: String, Hashable {
+    case recovery = "Recovery Ledger"
+    case exception = "Exception Review"
+    case breach = "Breach Review"
+
+    var symbolName: String {
+        switch self {
+        case .recovery:
+            "arrow.trianglehead.clockwise"
+        case .exception:
+            "exclamationmark.circle"
+        case .breach:
+            "shield"
+        }
+    }
+}
+
+enum CaptureAuditClosureState: String, Hashable {
+    case open = "Open"
+    case remediating = "Remediating"
+    case closed = "Closed"
+}
+
+struct CaptureAuditEvent: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let eventKind: CaptureAuditEventKind
+    let severity: CaptureAuditSeverity
+    let closureState: CaptureAuditClosureState
+    let eventWindowLabel: String
+    let evidenceSummary: String
+    let recallLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-audit-event-\(id)"
+    }
+}
+
+struct CaptureAuditEvidenceGroup: Identifiable, Hashable {
+    let id: String
+    let eventID: String
+    let title: String
+    let detail: String
+    let artifactLabel: String
+    let badge: String
+    let symbolName: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-audit-evidence-\(id)"
+    }
+}
+
+enum CaptureAuditRemediationState: String, Hashable {
+    case queued = "Queued locally"
+    case active = "Active"
+    case closed = "Closed"
+}
+
+struct CaptureAuditRemediation: Identifiable, Hashable {
+    let id: String
+    let eventID: String
+    let title: String
+    let detail: String
+    let state: CaptureAuditRemediationState
+    let ownerLabel: String
+    let nextStepLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-audit-remediation-\(id)"
+    }
+}
+
+enum CaptureAuditOutcomeState: String, Hashable {
+    case recorded = "Recorded locally"
+    case closed = "Closed locally"
+    case recalled = "Recalled locally"
+}
+
+struct CaptureAuditOutcome: Identifiable, Hashable {
+    let id: String
+    let eventID: String
+    let title: String
+    let detail: String
+    let state: CaptureAuditOutcomeState
+    let timestampLabel: String
+    let artifactLabel: String
+    let recallLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-audit-outcome-\(id)"
     }
 }
 
@@ -568,6 +674,12 @@ struct CaptureShellExperience {
     let approvalParticipants: [CaptureApprovalParticipant]
     let approvalAdminRequests: [CaptureApprovalAdminRequest]
     let approvalOutcomes: [CaptureApprovalOutcome]
+    let auditEvents: [CaptureAuditEvent]
+    let auditEvidenceGroups: [CaptureAuditEvidenceGroup]
+    let auditRemediations: [CaptureAuditRemediation]
+    let auditOutcomes: [CaptureAuditOutcome]
+    let auditGovernanceBoundaryLabel: String
+    let auditRecallPolicyLabel: String
     let remotePresence: [CaptureRemotePresence]
     let remoteCommandRequests: [CaptureRemoteCommandRequest]
     let remoteCommandOutcomes: [CaptureRemoteCommandOutcome]
@@ -971,6 +1083,151 @@ struct CaptureShellExperience {
                     artifactLabel: "Queued approvals discarded"
                 ),
             ],
+            auditEvents: [
+                CaptureAuditEvent(
+                    id: "audit-breach-approval-reset",
+                    title: "Approval reset after repeated pause escalation",
+                    detail: "Two elevated pause requests arrived after the local actor reset the remote queue. Capture held the requests, cleared their execution path, and preserved the review trail locally.",
+                    eventKind: .breach,
+                    severity: .breach,
+                    closureState: .remediating,
+                    eventWindowLabel: "Now",
+                    evidenceSummary: "Approval reset trail + queued command transcript",
+                    recallLabel: "Keep recall available until the next coached session begins"
+                ),
+                CaptureAuditEvent(
+                    id: "audit-exception-handoff-drop",
+                    title: "Coach handoff exception remained local",
+                    detail: "The bounded coach packet failed final handoff when the remote link degraded, but the packet stayed in local export and the actor-visible state did not widen silently.",
+                    eventKind: .exception,
+                    severity: .exception,
+                    closureState: .open,
+                    eventWindowLabel: "6m ago",
+                    evidenceSummary: "Export retry trace + packet inventory",
+                    recallLabel: "Recall from Export before any retry or cleanup"
+                ),
+                CaptureAuditEvent(
+                    id: "audit-recovery-preview-cleanup",
+                    title: "Preview cleanup ledger preserved",
+                    detail: "A disposable preview artifact was removed after recovery without mutating the preferred take or the restored owner note path.",
+                    eventKind: .recovery,
+                    severity: .notice,
+                    closureState: .closed,
+                    eventWindowLabel: "11m ago",
+                    evidenceSummary: "Cleanup decision + preserved master reference",
+                    recallLabel: "Recall the cleanup snapshot from the local audit ledger"
+                ),
+            ],
+            auditEvidenceGroups: [
+                CaptureAuditEvidenceGroup(
+                    id: "audit-group-approval-ledger",
+                    eventID: "audit-breach-approval-reset",
+                    title: "Approval reset ledger",
+                    detail: "Local approval-reset decisions, revocation timing, and fresh-grant requirements remain grouped before any remote window can reopen.",
+                    artifactLabel: "Reset reason + actor-visible reset marker",
+                    badge: "Trust trail",
+                    symbolName: "checkmark.shield"
+                ),
+                CaptureAuditEvidenceGroup(
+                    id: "audit-group-queued-requests",
+                    eventID: "audit-breach-approval-reset",
+                    title: "Queued command transcript",
+                    detail: "Elevated pause and note-jump requests remain visible as denied or cleared requests rather than disappearing after the reset.",
+                    artifactLabel: "3 queued requests · 1 denial note",
+                    badge: "Request trail",
+                    symbolName: "list.bullet.rectangle"
+                ),
+                CaptureAuditEvidenceGroup(
+                    id: "audit-group-session-status",
+                    eventID: "audit-breach-approval-reset",
+                    title: "Status-rail snapshots",
+                    detail: "The shell keeps the local-only trust posture and pending-confirmation badges grouped as one actor-readable audit path.",
+                    artifactLabel: "Status rail snapshots",
+                    badge: "Visible truth",
+                    symbolName: "rectangle.stack.badge.person.crop"
+                ),
+                CaptureAuditEvidenceGroup(
+                    id: "audit-group-export-packet",
+                    eventID: "audit-exception-handoff-drop",
+                    title: "Export packet inventory",
+                    detail: "The failed coach handoff bundle remains listed with note sidecar, preferred take choice, and retry-needed state.",
+                    artifactLabel: "Preferred take + note sidecar",
+                    badge: "Packet",
+                    symbolName: "shippingbox"
+                ),
+                CaptureAuditEvidenceGroup(
+                    id: "audit-group-cleanup-proof",
+                    eventID: "audit-recovery-preview-cleanup",
+                    title: "Cleanup proof",
+                    detail: "Preview removal is grouped with the preserved master reference and the last local decision that authorized cleanup.",
+                    artifactLabel: "Preview cleanup marker",
+                    badge: "Cleanup",
+                    symbolName: "trash"
+                ),
+            ],
+            auditRemediations: [
+                CaptureAuditRemediation(
+                    id: "audit-remediate-require-fresh-grant",
+                    eventID: "audit-breach-approval-reset",
+                    title: "Require a fresh grant before elevated control returns",
+                    detail: "Remote coach presence can stay visible, but elevated pause and note-jump power stays closed until the actor grants a new local window.",
+                    state: .active,
+                    ownerLabel: "Local actor authority",
+                    nextStepLabel: "Re-enter Approval for a deliberate fresh grant"
+                ),
+                CaptureAuditRemediation(
+                    id: "audit-remediate-retry-export",
+                    eventID: "audit-exception-handoff-drop",
+                    title: "Retry coach packet from bounded Export",
+                    detail: "Keep the failed handoff in local export and require an explicit retry instead of promoting it into remote orchestration.",
+                    state: .queued,
+                    ownerLabel: "Export retry path",
+                    nextStepLabel: "Return to Export when the actor is ready"
+                ),
+                CaptureAuditRemediation(
+                    id: "audit-remediate-close-cleanup",
+                    eventID: "audit-recovery-preview-cleanup",
+                    title: "Close cleanup review after recall window ends",
+                    detail: "The cleanup path stays visible until the local recall window expires, then the closure can remain as recorded history only.",
+                    state: .closed,
+                    ownerLabel: "Recovery ledger",
+                    nextStepLabel: "Closure complete"
+                ),
+            ],
+            auditOutcomes: [
+                CaptureAuditOutcome(
+                    id: "audit-outcome-reset-recorded",
+                    eventID: "audit-breach-approval-reset",
+                    title: "Approval reset recorded locally",
+                    detail: "The trust posture, cleared queue, and fresh-grant requirement were written into the audit shell without reopening remote control.",
+                    state: .recorded,
+                    timestampLabel: "Now",
+                    artifactLabel: "Reset snapshot",
+                    recallLabel: "Recall from the audit ledger before the next grant"
+                ),
+                CaptureAuditOutcome(
+                    id: "audit-outcome-handoff-recall",
+                    eventID: "audit-exception-handoff-drop",
+                    title: "Coach packet held for recall",
+                    detail: "The failed handoff remains recoverable from local export with the audit trail linked back to the exception review.",
+                    state: .recalled,
+                    timestampLabel: "5m ago",
+                    artifactLabel: "Coach packet staged locally",
+                    recallLabel: "Recall path returns to Export"
+                ),
+                CaptureAuditOutcome(
+                    id: "audit-outcome-cleanup-closed",
+                    eventID: "audit-recovery-preview-cleanup",
+                    title: "Preview cleanup closure kept on-device",
+                    detail: "The cleanup decision stayed visible after recovery and was closed without mutating the master take or owner note.",
+                    state: .closed,
+                    timestampLabel: "11m ago",
+                    artifactLabel: "Cleanup closure marker",
+                    recallLabel: "Recall available from local history only"
+                ),
+            ],
+            auditGovernanceBoundaryLabel: "Audit explains local trust, evidence, and closure state without widening into cross-device governance.",
+            auditRecallPolicyLabel: "Recall stays local-first: evidence can route back to Recovery or Export, but never silently reopens remote authority.",
             remotePresence: [
                 CaptureRemotePresence(
                     id: "coach-zoe",
@@ -1398,6 +1655,10 @@ struct CaptureShellExperience {
         approvalAdminRequests.first?.id
     }
 
+    var defaultAuditEventID: String? {
+        auditEvents.first?.id
+    }
+
     var defaultRecoveryCandidateID: String? {
         recoveryCandidates.first?.id
     }
@@ -1436,6 +1697,26 @@ struct CaptureShellExperience {
     func approvalAdminRequest(with id: String?) -> CaptureApprovalAdminRequest? {
         guard let id else { return nil }
         return approvalAdminRequests.first(where: { $0.id == id })
+    }
+
+    func auditEvent(with id: String?) -> CaptureAuditEvent? {
+        guard let id else { return nil }
+        return auditEvents.first(where: { $0.id == id })
+    }
+
+    func auditEvidenceGroups(for eventID: String?) -> [CaptureAuditEvidenceGroup] {
+        guard let eventID else { return [] }
+        return auditEvidenceGroups.filter { $0.eventID == eventID }
+    }
+
+    func auditRemediations(for eventID: String?) -> [CaptureAuditRemediation] {
+        guard let eventID else { return [] }
+        return auditRemediations.filter { $0.eventID == eventID }
+    }
+
+    func auditOutcomes(for eventID: String?) -> [CaptureAuditOutcome] {
+        guard let eventID else { return [] }
+        return auditOutcomes.filter { $0.eventID == eventID }
     }
 
     func recoveryCandidate(with id: String?) -> CaptureRecoveryCandidate? {
@@ -1544,6 +1825,25 @@ struct CaptureShellExperience {
                     summary: "Elevated requests stop in this shell for local review, while recent admin outcomes remain visible after the decision.",
                     bulletPoints: approvalAdminRequests.map { "\($0.title): \($0.decisionLabel)" },
                     footer: approvalResetPolicyLabel
+                ),
+            ]
+        case .audit:
+            [
+                CaptureShellPanel(
+                    id: "panel-audit-ledger",
+                    eyebrow: "Audit Ledger",
+                    title: "Recovery evidence and trust exceptions stay explicit",
+                    summary: "Audit groups the local ledger, breach review, and exception state so the actor can see what happened before any next action resumes authority.",
+                    bulletPoints: auditEvents.map { "\($0.title): \($0.closureState.rawValue) · \($0.evidenceSummary)" },
+                    footer: auditGovernanceBoundaryLabel
+                ),
+                CaptureShellPanel(
+                    id: "panel-audit-remediation",
+                    eyebrow: "Remediation",
+                    title: "Evidence, closure, and recall paths stay bounded",
+                    summary: "The audit shell keeps remediation and recall local-first so recovery stays explanatory instead of becoming silent cleanup or cross-product governance.",
+                    bulletPoints: auditRemediations.map { "\($0.title): \($0.state.rawValue)" },
+                    footer: auditRecallPolicyLabel
                 ),
             ]
         case .remote:
@@ -1716,6 +2016,12 @@ struct CaptureShellExperience {
                 CaptureShellMetric(id: "metric-approval-active", title: "Active", value: "\(approvalParticipants.filter { $0.state != .revoked && $0.state != .pending }.count) live", symbolName: "checkmark.shield"),
                 CaptureShellMetric(id: "metric-approval-expiring", title: "Expiring", value: "\(approvalParticipants.filter { $0.state == .expiring }.count) soon", symbolName: "clock.badge.exclamationmark"),
                 CaptureShellMetric(id: "metric-approval-outcomes", title: "Recent Actions", value: "\(approvalOutcomes.count)", symbolName: "checkmark.message"),
+            ]
+        case .audit:
+            [
+                CaptureShellMetric(id: "metric-audit-events", title: "Ledger", value: "\(auditEvents.count) events", symbolName: "list.bullet.rectangle"),
+                CaptureShellMetric(id: "metric-audit-breaches", title: "Critical", value: "\(auditEvents.filter { $0.severity == .breach }.count) breach", symbolName: "shield"),
+                CaptureShellMetric(id: "metric-audit-remediation", title: "Remediation", value: "\(auditRemediations.filter { $0.state != .closed }.count) active", symbolName: "wrench.and.screwdriver"),
             ]
         case .remote:
             [

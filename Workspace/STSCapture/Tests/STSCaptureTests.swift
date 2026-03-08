@@ -6,13 +6,14 @@ final class STSCaptureTests: XCTestCase {
     func testFrozenModeSetMatchesPhase3Contract() {
         XCTAssertEqual(
             CaptureShellMode.allCases.map(\.rawValue),
-            ["home", "recovery", "session", "approval", "remote", "capture", "review", "export", "library", "settings"]
+            ["home", "recovery", "session", "approval", "audit", "remote", "capture", "review", "export", "library", "settings"]
         )
 
         XCTAssertEqual(CaptureShellMode.home.nextMode, .recovery)
         XCTAssertEqual(CaptureShellMode.recovery.nextMode, .session)
         XCTAssertEqual(CaptureShellMode.session.nextMode, .approval)
-        XCTAssertEqual(CaptureShellMode.approval.nextMode, .remote)
+        XCTAssertEqual(CaptureShellMode.approval.nextMode, .audit)
+        XCTAssertEqual(CaptureShellMode.audit.nextMode, .remote)
         XCTAssertEqual(CaptureShellMode.remote.nextMode, .capture)
         XCTAssertEqual(CaptureShellMode.capture.nextMode, .review)
         XCTAssertEqual(CaptureShellMode.review.nextMode, .export)
@@ -124,6 +125,41 @@ final class STSCaptureTests: XCTestCase {
         )
         XCTAssertEqual(experience.approvalParticipant(with: "approval-zoe-pending")?.nextActionLabel, "Grant or deny coaching window")
         XCTAssertEqual(experience.approvalAdminRequest(with: "approval-grant-zoe")?.requestedDurationLabel, "Grant for current session")
+    }
+
+    func testAuditShellSeedsLedgerEvidenceRemediationAndOutcomes() {
+        let experience = CaptureShellExperience.preview
+
+        XCTAssertEqual(experience.defaultAuditEventID, "audit-breach-approval-reset")
+        XCTAssertEqual(
+            experience.auditEvents.map(\.id),
+            ["audit-breach-approval-reset", "audit-exception-handoff-drop", "audit-recovery-preview-cleanup"]
+        )
+        XCTAssertEqual(
+            experience.auditEvents.map(\.eventKind),
+            [.breach, .exception, .recovery]
+        )
+        XCTAssertEqual(
+            experience.auditEvents.map(\.severity),
+            [.breach, .exception, .notice]
+        )
+        XCTAssertEqual(
+            experience.auditEvents.map(\.closureState),
+            [.remediating, .open, .closed]
+        )
+        XCTAssertEqual(
+            experience.auditEvidenceGroups(for: "audit-breach-approval-reset").map(\.id),
+            ["audit-group-approval-ledger", "audit-group-queued-requests", "audit-group-session-status"]
+        )
+        XCTAssertEqual(
+            experience.auditRemediations(for: "audit-breach-approval-reset").map(\.state),
+            [.active]
+        )
+        XCTAssertEqual(
+            experience.auditOutcomes(for: "audit-exception-handoff-drop").map(\.state),
+            [.recalled]
+        )
+        XCTAssertEqual(experience.auditEvent(with: "audit-recovery-preview-cleanup")?.recallLabel, "Recall the cleanup snapshot from the local audit ledger")
     }
 
     func testRemoteShellSeedsPresenceQueueAndConfirmationState() {
@@ -273,6 +309,27 @@ final class STSCaptureTests: XCTestCase {
         XCTAssertEqual(approvalMetrics[0].value, "2 live")
         XCTAssertEqual(approvalMetrics[1].value, "1 soon")
         XCTAssertEqual(approvalMetrics[2].value, "3")
+    }
+
+    func testAuditModePanelsAndMetricsReflectRecoveryEvidenceAndClosureTruth() {
+        let experience = CaptureShellExperience.preview
+
+        let auditPanels = experience.panels(for: .audit)
+        XCTAssertEqual(
+            auditPanels.map(\.id),
+            ["panel-audit-ledger", "panel-audit-remediation"]
+        )
+        XCTAssertTrue(auditPanels[0].bulletPoints.contains("Approval reset after repeated pause escalation: Remediating · Approval reset trail + queued command transcript"))
+        XCTAssertEqual(auditPanels[1].footer, "Recall stays local-first: evidence can route back to Recovery or Export, but never silently reopens remote authority.")
+
+        let auditMetrics = experience.statusMetrics(for: .audit)
+        XCTAssertEqual(
+            auditMetrics.map(\.id),
+            ["metric-audit-events", "metric-audit-breaches", "metric-audit-remediation"]
+        )
+        XCTAssertEqual(auditMetrics[0].value, "3 events")
+        XCTAssertEqual(auditMetrics[1].value, "1 breach")
+        XCTAssertEqual(auditMetrics[2].value, "2 active")
     }
 
     func testExportModePanelsAndMetricsReflectExplicitOutputTruth() {

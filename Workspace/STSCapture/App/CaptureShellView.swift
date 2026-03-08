@@ -11,6 +11,7 @@ struct CaptureShellView: View {
     @State private var selectedJoinRequestID = CaptureShellExperience.preview.defaultJoinRequestID
     @State private var selectedApprovalParticipantID = CaptureShellExperience.preview.defaultApprovalParticipantID
     @State private var selectedApprovalAdminRequestID = CaptureShellExperience.preview.defaultApprovalAdminRequestID
+    @State private var selectedAuditEventID = CaptureShellExperience.preview.defaultAuditEventID
     @State private var selectedRemoteRequestID = CaptureShellExperience.preview.defaultRemoteRequestID
     @State private var selectedReviewTakeID = CaptureShellExperience.preview.defaultReviewTakeID
     @State private var selectedReviewCompareTakeID = CaptureShellExperience.preview.defaultReviewCompareTakeID
@@ -40,6 +41,10 @@ struct CaptureShellView: View {
 
     private var selectedApprovalAdminRequest: CaptureApprovalAdminRequest? {
         experience.approvalAdminRequest(with: selectedApprovalAdminRequestID) ?? experience.approvalAdminRequests.first
+    }
+
+    private var selectedAuditEvent: CaptureAuditEvent? {
+        experience.auditEvent(with: selectedAuditEventID) ?? experience.auditEvents.first
     }
 
     private var selectedRemoteRequest: CaptureRemoteCommandRequest? {
@@ -88,6 +93,8 @@ struct CaptureShellView: View {
             case .approval:
                 selectedApprovalParticipantID = experience.defaultApprovalParticipantID
                 selectedApprovalAdminRequestID = experience.defaultApprovalAdminRequestID
+            case .audit:
+                selectedAuditEventID = experience.defaultAuditEventID
             case .remote:
                 selectedJoinRequestID = experience.defaultJoinRequestID
                 selectedRemoteRequestID = experience.defaultRemoteRequestID
@@ -266,6 +273,12 @@ struct CaptureShellView: View {
                 selectedRequestID: $selectedApprovalAdminRequestID,
                 selectedRequest: selectedApprovalAdminRequest
             )
+        case .audit:
+            CaptureRecoveryAuditShellCanvas(
+                experience: experience,
+                selectedEventID: $selectedAuditEventID,
+                selectedEvent: selectedAuditEvent
+            )
         case .remote:
             CaptureRemoteControlShellCanvas(
                 experience: experience,
@@ -419,6 +432,11 @@ struct CaptureShellView: View {
                 selectedParticipant: selectedApprovalParticipant,
                 selectedRequest: selectedApprovalAdminRequest
             )
+        case .audit:
+            CaptureRecoveryAuditInspectorPane(
+                experience: experience,
+                selectedEvent: selectedAuditEvent
+            )
         case .remote:
             CaptureRemoteControlInspectorPane(
                 experience: experience,
@@ -494,7 +512,8 @@ struct CaptureShellView: View {
         case .home: "Open Recovery"
         case .recovery: "Open Session"
         case .session: "Open Approval"
-        case .approval: "Open Remote"
+        case .approval: "Open Audit"
+        case .audit: "Open Remote"
         case .remote: "Go Live"
         case .capture: "Move to Review"
         case .review: "Open Export"
@@ -514,6 +533,8 @@ struct CaptureShellView: View {
             "Prepare scripts, permissions, and join approvals before the actor steps in"
         case .approval:
             "Grant, renew, or revoke remote authority without losing local control"
+        case .audit:
+            "Review local trust events, evidence groups, and closure state before authority continues"
         case .remote:
             "Review presence, queued requests, and trust gates before remote intent can touch capture truth"
         case .capture:
@@ -539,6 +560,8 @@ struct CaptureShellView: View {
             "Session prep keeps project truth, docs, and live-coach setup together for both iPhone and iPad."
         case .approval:
             "Approval admin keeps pending grants, expiring windows, revokes, and local reset consequences visible before remote intent moves deeper into the session."
+        case .audit:
+            "Audit turns recovery evidence, breach review, and remediation into one local-first shell instead of scattering that truth across recovery, approval, and export."
         case .remote:
             "Remote control is request-based: presence can connect, commands can queue, and elevated actions still wait for local approval."
         case .capture:

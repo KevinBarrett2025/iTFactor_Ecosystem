@@ -1,7 +1,7 @@
 import XCTest
 
 final class STSCaptureUITests: XCTestCase {
-    func testShellLaunchesIntoHomeAndCanSwitchAcrossRecoverySessionApprovalRemoteReviewAndExportShells() {
+    func testShellLaunchesIntoHomeAndCanSwitchAcrossRecoverySessionApprovalAuditRemoteReviewAndExportShells() {
         let app = XCUIApplication()
         app.launch()
 
@@ -41,6 +41,18 @@ final class STSCaptureUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Renew director review window"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.staticTexts["Recent admin actions and local resets stay visible"].waitForExistence(timeout: 2))
+
+        let auditButton = app.buttons["stscapture-mode-audit-button"]
+        XCTAssertTrue(auditButton.waitForExistence(timeout: 2))
+        auditButton.tap()
+
+        XCTAssertTrue(app.staticTexts["Audit"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Recovery evidence and trust exceptions stay visible before work continues"].waitForExistence(timeout: 2))
+
+        app.swipeUp()
+
+        XCTAssertTrue(app.staticTexts["Choose the recovery or trust event to inspect"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Recorded outcomes and recall paths stay visible after remediation"].waitForExistence(timeout: 2))
 
         let remoteButton = app.buttons["stscapture-mode-remote-button"]
         XCTAssertTrue(remoteButton.waitForExistence(timeout: 2))
