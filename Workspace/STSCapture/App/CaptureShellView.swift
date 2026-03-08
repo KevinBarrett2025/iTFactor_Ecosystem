@@ -1,16 +1,686 @@
 import SwiftUI
 
+import STSPlatformAdapters
+import STSUIFoundation
+
 struct CaptureShellView: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var selectedMode: CaptureShellMode = .home
+
+    private let experience = CaptureShellExperience.preview
+
+    private var isRegularWidth: Bool {
+        horizontalSizeClass == .regular
+    }
+
     var body: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "record.circle")
-                .font(.system(size: 44))
-            Text("STSCapture Shell")
-                .font(.title2.bold())
-            Text("Phase 1 workspace bootstrap placeholder")
-                .foregroundStyle(.secondary)
+        ZStack {
+            CaptureBackgroundView()
+
+            if isRegularWidth {
+                regularWidthShell
+            } else {
+                compactShell
+            }
         }
-        .padding(32)
-        .accessibilityIdentifier("stscapture-shell")
+        .tint(experience.primaryStyle.backgroundColor.swiftUIColor)
+        .animation(.spring(response: 0.34, dampingFraction: 0.84), value: selectedMode)
+        .accessibilityIdentifier("stscapture-root-shell")
+    }
+
+    private var compactShell: some View {
+        VStack(spacing: 18) {
+            shellHeader
+            contentScrollView
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 20)
+        .safeAreaInset(edge: .bottom) {
+            compactModeBar
+        }
+        .accessibilityIdentifier("stscapture-layout-compact")
+    }
+
+    private var regularWidthShell: some View {
+        HStack(alignment: .top, spacing: 20) {
+            regularModeRail
+                .frame(width: 236)
+
+            VStack(spacing: 18) {
+                shellHeader
+                contentScrollView
+            }
+            .frame(maxWidth: .infinity, alignment: .top)
+
+            inspectorColumn
+                .frame(width: 310)
+        }
+        .padding(24)
+        .accessibilityIdentifier("stscapture-layout-regular")
+    }
+
+    private var shellHeader: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .top, spacing: 16) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(selectedMode.title)
+                        .font(experience.primaryStyle.typography.swiftUIFont)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(experience.primaryStyle.foregroundColor.swiftUIColor)
+
+                    Text(selectedMode.subtitle)
+                        .font(experience.cardStyle.typography.swiftUIFont)
+                        .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.8))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: 12)
+
+                VStack(alignment: .trailing, spacing: 10) {
+                    CaptureMetricBadge(
+                        title: "Project",
+                        value: experience.projectTitle,
+                        symbolName: "folder.fill"
+                    )
+                    CaptureMetricBadge(
+                        title: "Session",
+                        value: experience.sessionTitle,
+                        symbolName: "rectangle.stack.badge.person.crop"
+                    )
+                }
+            }
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(experience.statusMetrics(for: selectedMode)) { metric in
+                        CaptureMetricPill(metric: metric, style: experience.chipStyle)
+                    }
+                }
+            }
+
+            HStack(spacing: 12) {
+                CaptureActionButton(
+                    title: actionTitle(for: selectedMode),
+                    subtitle: "Advance shell context",
+                    style: experience.primaryStyle
+                ) {
+                    selectedMode = selectedMode.nextMode
+                }
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Package seams")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.75))
+                    Text("UIFoundation \(experience.versionMarker.contractVersion.rawValue) + \(experience.importRequest.source.kind.rawValue.replacingOccurrences(of: "_", with: " "))")
+                        .font(.subheadline)
+                        .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(experience.cardStyle.backgroundColor.swiftUIColor.opacity(0.7))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .stroke(experience.cardStyle.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                        )
+                )
+            }
+        }
+        .padding(22)
+        .background(
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .fill(experience.cardStyle.backgroundColor.swiftUIColor.opacity(0.88))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        .stroke(experience.cardStyle.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .overlay(alignment: .topTrailing) {
+            Circle()
+                .fill(experience.primaryStyle.backgroundColor.swiftUIColor.opacity(0.16))
+                .frame(width: 120, height: 120)
+                .offset(x: 34, y: -48)
+                .allowsHitTesting(false)
+        }
+        .accessibilityIdentifier("stscapture-shell-header")
+    }
+
+    private var contentScrollView: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                modeHeroSurface
+                ForEach(experience.panels(for: selectedMode)) { panel in
+                    CapturePanelCard(panel: panel, style: experience.cardStyle)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 12)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(selectedMode.accessibilityIdentifier)
+        }
+    }
+
+    private var modeHeroSurface: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .top, spacing: 16) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .fill(experience.primaryStyle.backgroundColor.swiftUIColor.opacity(0.14))
+                        .frame(width: 72, height: 72)
+
+                    Image(systemName: selectedMode.symbolName)
+                        .font(.system(size: 30, weight: .semibold))
+                        .foregroundStyle(experience.primaryStyle.backgroundColor.swiftUIColor)
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(heroTitle(for: selectedMode))
+                        .font(experience.cardStyle.typography.swiftUIFont.weight(.semibold))
+                        .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+
+                    Text(heroSummary(for: selectedMode))
+                        .font(.subheadline)
+                        .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.8))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            HStack(spacing: 12) {
+                CaptureInspectorTile(
+                    title: "Live coach",
+                    detail: experience.liveCoachConnected ? "Connected" : "Solo authority",
+                    symbolName: "wave.3.right.circle.fill"
+                )
+                CaptureInspectorTile(
+                    title: "Connection",
+                    detail: experience.connectionQualityLabel,
+                    symbolName: "dot.radiowaves.left.and.right"
+                )
+                CaptureInspectorTile(
+                    title: "Watch",
+                    detail: experience.watchRemoteStatus,
+                    symbolName: "applewatch"
+                )
+            }
+        }
+        .padding(22)
+        .background(
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .fill(experience.primaryStyle.backgroundColor.swiftUIColor.opacity(0.1))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 26, style: .continuous)
+                        .stroke(experience.primaryStyle.backgroundColor.swiftUIColor.opacity(0.22), lineWidth: 1)
+                )
+        )
+    }
+
+    private var regularModeRail: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Authority Modes")
+                .font(.headline)
+                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+
+            ForEach(CaptureShellMode.allCases) { mode in
+                modeButton(for: mode, vertical: true)
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(18)
+        .background(
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(experience.cardStyle.backgroundColor.swiftUIColor.opacity(0.88))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .stroke(experience.cardStyle.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+    }
+
+    private var compactModeBar: some View {
+        VStack(spacing: 12) {
+            Divider()
+                .overlay(experience.cardStyle.borderColor?.swiftUIColor.opacity(0.7) ?? .clear)
+
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
+                ForEach(CaptureShellMode.allCases) { mode in
+                    modeButton(for: mode, vertical: false)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 8)
+        }
+        .padding(.top, 8)
+        .background(.ultraThinMaterial)
+    }
+
+    private var inspectorColumn: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            CaptureInspectorCard(title: "Recent Work", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(experience.recentWork) { item in
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                Text(item.title)
+                                    .font(.subheadline.weight(.semibold))
+                                Spacer(minLength: 8)
+                                Text(item.status)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(experience.primaryStyle.backgroundColor.swiftUIColor)
+                            }
+
+                            Text(item.detail)
+                                .font(.footnote)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.76))
+                        }
+                    }
+                }
+            }
+
+            CaptureInspectorCard(title: "Trust + Packages", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Import policy",
+                        detail: experience.accessPolicy.isSatisfied ? "Ready for intake" : "Needs review",
+                        symbolName: "checkmark.shield"
+                    )
+                    CaptureInspectorTile(
+                        title: "Required capabilities",
+                        detail: "\(experience.accessPolicy.requiredCapabilities.count)",
+                        symbolName: "square.stack.3d.up"
+                    )
+                    CaptureInspectorTile(
+                        title: "Shell revision",
+                        detail: experience.versionMarker.designLanguageRevision ?? "capture-shell",
+                        symbolName: "paintpalette"
+                    )
+                }
+            }
+
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func actionTitle(for mode: CaptureShellMode) -> String {
+        switch mode {
+        case .home: "Open Session"
+        case .session: "Go Live"
+        case .capture: "Move to Review"
+        case .review: "Browse Library"
+        case .library: "Open Settings"
+        case .settings: "Back Home"
+        }
+    }
+
+    private func heroTitle(for mode: CaptureShellMode) -> String {
+        switch mode {
+        case .home:
+            "One authority app, six clear zones"
+        case .session:
+            "Prepare scripts, permissions, and join approvals before the actor steps in"
+        case .capture:
+            "Maintain the most reliable surface in the ecosystem"
+        case .review:
+            "Review takes and trigger transformations without widening into desktop editing"
+        case .library:
+            "Keep broader project context accessible while protecting capture focus"
+        case .settings:
+            "Make trust, permissions, and recording state explicit"
+        }
+    }
+
+    private func heroSummary(for mode: CaptureShellMode) -> String {
+        switch mode {
+        case .home:
+            "The root shell now orients recent work, live session entry, and package-backed readiness instead of rendering placeholder copy."
+        case .session:
+            "Session prep keeps project truth, docs, and live-coach setup together for both iPhone and iPad."
+        case .capture:
+            "Capture keeps prompt truth, remote connection clarity, and record confidence visible while preserving actor focus."
+        case .review:
+            "Review is immediate and actor-safe: takes, SmartFill, PiP, and lightweight export seams without becoming the Mac app."
+        case .library:
+            "Library broadens context across scripts, notes, and takes without erasing the app’s authority posture."
+        case .settings:
+            "Settings surfaces privacy, trust, storage, and teleprompter defaults so live state never feels hidden."
+        }
+    }
+
+    @ViewBuilder
+    private func modeButton(for mode: CaptureShellMode, vertical: Bool) -> some View {
+        let isSelected = mode == selectedMode
+        let foreground = isSelected ? experience.primaryStyle.foregroundColor.swiftUIColor : experience.chipStyle.foregroundColor.swiftUIColor
+        let background = isSelected ? experience.primaryStyle.backgroundColor.swiftUIColor : experience.chipStyle.backgroundColor.swiftUIColor.opacity(0.96)
+        let border = isSelected ? experience.primaryStyle.backgroundColor.swiftUIColor : (experience.chipStyle.borderColor?.swiftUIColor ?? .clear)
+
+        Button {
+            selectedMode = mode
+        } label: {
+            Group {
+                if vertical {
+                    HStack(spacing: 12) {
+                        Image(systemName: mode.symbolName)
+                            .font(.system(size: 16, weight: .semibold))
+                            .frame(width: 22)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(mode.title)
+                                .font(.subheadline.weight(.semibold))
+                            Text(mode.subtitle)
+                                .font(.caption)
+                                .lineLimit(2)
+                                .foregroundStyle(foreground.opacity(0.78))
+                        }
+
+                        Spacer(minLength: 8)
+                    }
+                } else {
+                    VStack(spacing: 6) {
+                        Image(systemName: mode.symbolName)
+                            .font(.system(size: 15, weight: .semibold))
+                        Text(mode.title)
+                            .font(.footnote.weight(.semibold))
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .foregroundStyle(foreground)
+            .padding(.horizontal, vertical ? 14 : 10)
+            .padding(.vertical, vertical ? 14 : 12)
+            .background(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(background)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .stroke(border, lineWidth: 1)
+                    )
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(mode.actionIdentifier)
+    }
+}
+
+private struct CaptureBackgroundView: View {
+    var body: some View {
+        ZStack {
+            LinearGradient(
+                colors: [
+                    ColorToken.surfaceCanvas.swiftUIColor,
+                    ColorToken.surfaceCanvas.swiftUIColor.opacity(0.96),
+                    ColorToken.brandPrimary.swiftUIColor.opacity(0.18),
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
+
+            Circle()
+                .fill(ColorToken.brandPrimary.swiftUIColor.opacity(0.12))
+                .frame(width: 320, height: 320)
+                .offset(x: 160, y: -260)
+                .blur(radius: 20)
+
+            Circle()
+                .fill(ColorToken.strokeSubtle.swiftUIColor.opacity(0.25))
+                .frame(width: 260, height: 260)
+                .offset(x: -180, y: 250)
+                .blur(radius: 16)
+        }
+    }
+}
+
+private struct CaptureMetricBadge: View {
+    let title: String
+    let value: String
+    let symbolName: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbolName)
+                .font(.caption.weight(.semibold))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title.uppercased())
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(ColorToken.contentPrimary.swiftUIColor.opacity(0.65))
+                Text(value)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(ColorToken.contentPrimary.swiftUIColor)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(
+            Capsule()
+                .fill(ColorToken.surfaceCanvas.swiftUIColor.opacity(0.7))
+                .overlay(
+                    Capsule()
+                        .stroke(ColorToken.strokeSubtle.swiftUIColor.opacity(0.8), lineWidth: 1)
+                )
+        )
+    }
+}
+
+private struct CaptureMetricPill: View {
+    let metric: CaptureShellMetric
+    let style: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: metric.symbolName)
+                .font(.caption.weight(.semibold))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(metric.title)
+                    .font(.caption2.weight(.bold))
+                Text(metric.value)
+                    .font(.footnote.weight(.semibold))
+            }
+        }
+        .foregroundStyle(style.foregroundColor.swiftUIColor)
+        .padding(.horizontal, style.horizontalPadding.cgFloat)
+        .padding(.vertical, style.verticalPadding.cgFloat)
+        .background(
+            Capsule()
+                .fill(style.backgroundColor.swiftUIColor)
+                .overlay(
+                    Capsule()
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+    }
+}
+
+private struct CaptureActionButton: View {
+    let title: String
+    let subtitle: String
+    let style: PlatformPrimitiveStyle
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(style.typography.swiftUIFont)
+                    .fontWeight(.semibold)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.84))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(style.foregroundColor.swiftUIColor)
+            .padding(.horizontal, style.horizontalPadding.cgFloat)
+            .padding(.vertical, style.verticalPadding.cgFloat + 6)
+            .background(
+                RoundedRectangle(cornerRadius: style.cornerRadius.cgFloat + 6, style: .continuous)
+                    .fill(style.backgroundColor.swiftUIColor)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct CapturePanelCard: View {
+    let panel: CaptureShellPanel
+    let style: PlatformPrimitiveStyle
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(panel.eyebrow.uppercased())
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(ColorToken.brandPrimary.swiftUIColor)
+
+                Text(panel.title)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+
+                Text(panel.summary)
+                    .font(.body)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.8))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(panel.bulletPoints, id: \.self) { point in
+                    HStack(alignment: .top, spacing: 10) {
+                        Circle()
+                            .fill(ColorToken.brandPrimary.swiftUIColor)
+                            .frame(width: 7, height: 7)
+                            .padding(.top, 6)
+                        Text(point)
+                            .font(.subheadline)
+                            .foregroundStyle(style.foregroundColor.swiftUIColor)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+
+            if let footer = panel.footer {
+                Text(footer)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.7))
+            }
+        }
+        .padding(style.horizontalPadding.cgFloat + 6)
+        .background(
+            RoundedRectangle(cornerRadius: style.cornerRadius.cgFloat + 10, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.92))
+                .overlay(
+                    RoundedRectangle(cornerRadius: style.cornerRadius.cgFloat + 10, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+    }
+}
+
+private struct CaptureInspectorCard<Content: View>: View {
+    let title: String
+    let style: PlatformPrimitiveStyle
+    let content: Content
+
+    init(title: String, style: PlatformPrimitiveStyle, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.style = style
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(style.foregroundColor.swiftUIColor)
+
+            content
+        }
+        .padding(style.horizontalPadding.cgFloat + 4)
+        .background(
+            RoundedRectangle(cornerRadius: style.cornerRadius.cgFloat + 8, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.9))
+                .overlay(
+                    RoundedRectangle(cornerRadius: style.cornerRadius.cgFloat + 8, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+    }
+}
+
+private struct CaptureInspectorTile: View {
+    let title: String
+    let detail: String
+    let symbolName: String
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            Image(systemName: symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18)
+                .foregroundStyle(ColorToken.brandPrimary.swiftUIColor)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(ColorToken.contentPrimary.swiftUIColor.opacity(0.7))
+                Text(detail)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(ColorToken.contentPrimary.swiftUIColor)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(ColorToken.surfaceCanvas.swiftUIColor.opacity(0.6))
+        )
+    }
+}
+
+private extension ColorToken {
+    var swiftUIColor: Color {
+        let stripped = hexRGBA.replacingOccurrences(of: "#", with: "")
+        let value = UInt64(stripped, radix: 16) ?? 0
+        let red = Double((value >> 24) & 0xFF) / 255.0
+        let green = Double((value >> 16) & 0xFF) / 255.0
+        let blue = Double((value >> 8) & 0xFF) / 255.0
+        let alpha = Double(value & 0xFF) / 255.0
+        return Color(.sRGB, red: red, green: green, blue: blue, opacity: alpha)
+    }
+}
+
+private extension TypographyToken {
+    var swiftUIFont: Font {
+        Font.custom(familyName, size: CGFloat(pointSize), relativeTo: relativeTextStyle)
+            .weight(weight.swiftUIFontWeight)
+    }
+
+    private var relativeTextStyle: Font.TextStyle {
+        switch role {
+        case .display: .largeTitle
+        case .title: .title2
+        case .body: .body
+        case .label: .headline
+        case .caption: .caption
+        }
+    }
+}
+
+private extension SpacingToken {
+    var cgFloat: CGFloat {
+        CGFloat(points)
+    }
+}
+
+private extension TypographyWeight {
+    var swiftUIFontWeight: Font.Weight {
+        switch self {
+        case .light: .light
+        case .regular: .regular
+        case .medium: .medium
+        case .semibold: .semibold
+        case .bold: .bold
+        }
     }
 }
