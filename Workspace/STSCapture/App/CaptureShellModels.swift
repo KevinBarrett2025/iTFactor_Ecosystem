@@ -6,6 +6,7 @@ import STSUIFoundation
 enum CaptureShellMode: String, CaseIterable, Identifiable {
     case home = "home"
     case session = "session"
+    case remote = "remote"
     case capture = "capture"
     case review = "review"
     case library = "library"
@@ -17,6 +18,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         switch self {
         case .home: "Home"
         case .session: "Session"
+        case .remote: "Remote"
         case .capture: "Capture"
         case .review: "Review"
         case .library: "Library"
@@ -30,6 +32,8 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
             "Resume recent work and orient the next authority session."
         case .session:
             "Prepare project context, documents, and live-coach readiness."
+        case .remote:
+            "Review remote presence, approvals, and request-based control before commands apply locally."
         case .capture:
             "Hold the actor-safe authority surface for recording and prompt truth."
         case .review:
@@ -45,6 +49,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         switch self {
         case .home: "house"
         case .session: "person.2.wave.2"
+        case .remote: "dot.radiowaves.left.and.right"
         case .capture: "record.circle"
         case .review: "play.square.stack"
         case .library: "books.vertical"
@@ -63,7 +68,8 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
     var nextMode: CaptureShellMode {
         switch self {
         case .home: .session
-        case .session: .capture
+        case .session: .remote
+        case .remote: .capture
         case .capture: .review
         case .review: .library
         case .library: .settings
@@ -154,6 +160,91 @@ struct CaptureJoinRequest: Identifiable, Hashable {
 
     var accessibilityIdentifier: String {
         "stscapture-session-\(id)"
+    }
+}
+
+enum CaptureRemotePresenceState: String, Hashable {
+    case connected = "Connected"
+    case awaitingApproval = "Awaiting approval"
+    case limitedAuthority = "Limited authority"
+
+    var symbolName: String {
+        switch self {
+        case .connected: "dot.radiowaves.left.and.right"
+        case .awaitingApproval: "person.badge.clock"
+        case .limitedAuthority: "lock.shield"
+        }
+    }
+}
+
+struct CaptureRemotePresence: Identifiable, Hashable {
+    let id: String
+    let displayName: String
+    let role: String
+    let connectionLabel: String
+    let authorityScope: String
+    let detail: String
+    let state: CaptureRemotePresenceState
+
+    var accessibilityIdentifier: String {
+        "stscapture-remote-presence-\(id)"
+    }
+}
+
+enum CaptureRemoteRequestTrustLevel: String, Hashable {
+    case advisory = "Advisory"
+    case guarded = "Guarded"
+    case elevated = "Elevated"
+
+    var requiresLocalConfirmation: Bool {
+        self == .elevated
+    }
+}
+
+enum CaptureRemoteRequestStatus: String, Hashable {
+    case waiting = "Waiting"
+    case heldForConfirmation = "Held for local confirm"
+    case ready = "Ready after review"
+}
+
+struct CaptureRemoteCommandRequest: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let requestedBy: String
+    let commandLabel: String
+    let trustLevel: CaptureRemoteRequestTrustLevel
+    let status: CaptureRemoteRequestStatus
+    let confirmationTitle: String?
+    let confirmationDetail: String?
+    let impactLabel: String?
+    let responseWindowLabel: String?
+
+    var requiresLocalConfirmation: Bool {
+        trustLevel.requiresLocalConfirmation
+    }
+
+    var accessibilityIdentifier: String {
+        "stscapture-remote-request-\(id)"
+    }
+}
+
+enum CaptureRemoteOutcomeStatus: String, Hashable {
+    case applied = "Applied"
+    case declined = "Declined"
+    case queued = "Queued"
+}
+
+struct CaptureRemoteCommandOutcome: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let status: CaptureRemoteOutcomeStatus
+    let trustLevel: CaptureRemoteRequestTrustLevel
+    let timestampLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-remote-outcome-\(id)"
     }
 }
 
@@ -255,6 +346,11 @@ struct CaptureShellExperience {
     let sessionPrepChecklist: [CaptureSessionPrepItem]
     let joinRequests: [CaptureJoinRequest]
     let sessionDocuments: [CaptureSessionDocument]
+    let remotePresence: [CaptureRemotePresence]
+    let remoteCommandRequests: [CaptureRemoteCommandRequest]
+    let remoteCommandOutcomes: [CaptureRemoteCommandOutcome]
+    let remoteTrustStateLabel: String
+    let remoteApprovalPolicyLabel: String
     let reviewTakes: [CaptureReviewTake]
 
     static let preview: CaptureShellExperience = {
@@ -449,6 +545,95 @@ struct CaptureShellExperience {
                     kindLabel: "Context"
                 ),
             ],
+            remotePresence: [
+                CaptureRemotePresence(
+                    id: "coach-zoe",
+                    displayName: "Zoe Chen",
+                    role: "Remote coach",
+                    connectionLabel: "Stable low-latency audio",
+                    authorityScope: "Pause/resume and note jumps when locally approved",
+                    detail: "Presence is live, but any request that mutates capture truth still stops for local confirmation.",
+                    state: .awaitingApproval
+                ),
+                CaptureRemotePresence(
+                    id: "reader-ipad",
+                    displayName: "Reader iPad",
+                    role: "Local support",
+                    connectionLabel: "Nearby Wi-Fi relay",
+                    authorityScope: "Sides follow mode only",
+                    detail: "Approved as a limited support surface without authority to change recording state.",
+                    state: .limitedAuthority
+                ),
+            ],
+            remoteCommandRequests: [
+                CaptureRemoteCommandRequest(
+                    id: "pause-note-jump",
+                    title: "Pause after beat two",
+                    detail: "Stop the active take at the next beat marker and reveal the coach note overlay for the pickup line.",
+                    requestedBy: "Zoe Chen",
+                    commandLabel: "Pause + note jump",
+                    trustLevel: .elevated,
+                    status: .heldForConfirmation,
+                    confirmationTitle: "Approve pause and note jump?",
+                    confirmationDetail: "This request changes live capture state and temporarily surfaces the coach note overlay. The local device must approve it explicitly.",
+                    impactLabel: "Live capture state will pause locally",
+                    responseWindowLabel: "15s local decision window"
+                ),
+                CaptureRemoteCommandRequest(
+                    id: "prompt-slowdown",
+                    title: "Slow prompt 8%",
+                    detail: "Ease teleprompter speed for the pickup line while keeping the local override visible.",
+                    requestedBy: "Reader iPad",
+                    commandLabel: "Teleprompter speed",
+                    trustLevel: .guarded,
+                    status: .ready,
+                    confirmationTitle: nil,
+                    confirmationDetail: nil,
+                    impactLabel: nil,
+                    responseWindowLabel: nil
+                ),
+                CaptureRemoteCommandRequest(
+                    id: "mark-alternate",
+                    title: "Mark current take as alternate",
+                    detail: "Queue an alternate marker for the current pass without interrupting recording or replacing owner keep state.",
+                    requestedBy: "Zoe Chen",
+                    commandLabel: "Take marker",
+                    trustLevel: .advisory,
+                    status: .waiting,
+                    confirmationTitle: nil,
+                    confirmationDetail: nil,
+                    impactLabel: nil,
+                    responseWindowLabel: nil
+                ),
+            ],
+            remoteCommandOutcomes: [
+                CaptureRemoteCommandOutcome(
+                    id: "reader-audio-approved",
+                    title: "Reader audio joined",
+                    detail: "Limited support audio was approved locally before the actor re-entered the scene.",
+                    status: .applied,
+                    trustLevel: .guarded,
+                    timestampLabel: "14s ago"
+                ),
+                CaptureRemoteCommandOutcome(
+                    id: "pause-request-denied",
+                    title: "Pause request denied",
+                    detail: "Owner kept recording live and sent a retry note instead of handing off capture authority.",
+                    status: .declined,
+                    trustLevel: .elevated,
+                    timestampLabel: "1m ago"
+                ),
+                CaptureRemoteCommandOutcome(
+                    id: "prompt-preview-queued",
+                    title: "Prompt speed preview queued",
+                    detail: "The guarded teleprompter change is staged for the next local review cycle.",
+                    status: .queued,
+                    trustLevel: .guarded,
+                    timestampLabel: "Now"
+                ),
+            ],
+            remoteTrustStateLabel: "Local authority enforced",
+            remoteApprovalPolicyLabel: "Join approvals can open presence, but elevated commands still require per-request confirmation.",
             reviewTakes: [
                 CaptureReviewTake(
                     id: "take-callback-a",
@@ -697,6 +882,10 @@ struct CaptureShellExperience {
         reviewTakes.first?.id
     }
 
+    var defaultRemoteRequestID: String? {
+        remoteCommandRequests.first?.id
+    }
+
     var defaultReviewCompareTakeID: String? {
         defaultReviewCompareTakeID(for: defaultReviewTakeID)
     }
@@ -704,6 +893,11 @@ struct CaptureShellExperience {
     func reviewTake(with id: String?) -> CaptureReviewTake? {
         guard let id else { return nil }
         return reviewTakes.first(where: { $0.id == id })
+    }
+
+    func remoteCommandRequest(with id: String?) -> CaptureRemoteCommandRequest? {
+        guard let id else { return nil }
+        return remoteCommandRequests.first(where: { $0.id == id })
     }
 
     func defaultReviewCompareTakeID(for takeID: String?) -> String? {
@@ -764,6 +958,25 @@ struct CaptureShellExperience {
                         "Live reader setup can be prepared before remote approval opens",
                     ],
                     footer: "Document law: simpler overlays on iPhone, richer docked context on iPad."
+                ),
+            ]
+        case .remote:
+            [
+                CaptureShellPanel(
+                    id: "panel-remote-presence",
+                    eyebrow: "Presence",
+                    title: "Remote participation stays visible without silent takeover",
+                    summary: "Remote coach and reader presence can connect early, but the local device remains the authority surface for capture truth.",
+                    bulletPoints: remotePresence.map { "\($0.displayName): \($0.authorityScope)" },
+                    footer: remoteApprovalPolicyLabel
+                ),
+                CaptureShellPanel(
+                    id: "panel-remote-queue",
+                    eyebrow: "Requests",
+                    title: "Command requests stay queued until local review is complete",
+                    summary: "The shell distinguishes advisory, guarded, and elevated requests so the actor never loses track of control boundaries.",
+                    bulletPoints: remoteCommandRequests.map { "\($0.commandLabel): \($0.status.rawValue)" },
+                    footer: "Trust posture: \(remoteTrustStateLabel)"
                 ),
             ]
         case .capture:
@@ -886,6 +1099,12 @@ struct CaptureShellExperience {
                 CaptureShellMetric(id: "metric-session-project", title: "Project", value: projectTitle, symbolName: "folder"),
                 CaptureShellMetric(id: "metric-session-policy", title: "Import", value: importRequest.source.kind.rawValue, symbolName: "square.and.arrow.down"),
                 CaptureShellMetric(id: "metric-session-pending", title: "Approvals", value: "\(pendingJoinRequests) waiting", symbolName: "person.crop.circle.badge.questionmark"),
+            ]
+        case .remote:
+            [
+                CaptureShellMetric(id: "metric-remote-presence", title: "Presence", value: "\(remotePresence.count) visible", symbolName: "dot.radiowaves.left.and.right"),
+                CaptureShellMetric(id: "metric-remote-requests", title: "Requests", value: "\(remoteCommandRequests.count) queued", symbolName: "list.bullet.rectangle"),
+                CaptureShellMetric(id: "metric-remote-trust", title: "Trust", value: remoteTrustStateLabel, symbolName: "checkmark.shield"),
             ]
         case .capture:
             [

@@ -283,6 +283,285 @@ struct CaptureSessionShellCanvas: View {
     }
 }
 
+struct CaptureRemoteControlShellCanvas: View {
+    let experience: CaptureShellExperience
+    @Binding var selectedJoinRequestID: String?
+    let selectedJoinRequest: CaptureJoinRequest?
+    @Binding var selectedRemoteRequestID: String?
+    let selectedRemoteRequest: CaptureRemoteCommandRequest?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            CaptureCanvasCard(
+                eyebrow: "Presence",
+                title: "Remote presence stays visible before any command can land",
+                summary: "Coach and support surfaces can connect early, but the local device remains the authority for capture truth and final approval.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(experience.remotePresence) { presence in
+                        CaptureRemotePresenceRow(
+                            presence: presence,
+                            style: experience.cardStyle,
+                            chipStyle: experience.chipStyle
+                        )
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-remote-presence-shell")
+
+            CaptureCanvasCard(
+                eyebrow: "Approval",
+                title: "Join approval and authority escalation stay deliberate",
+                summary: "Presence does not equal control. The remote shell keeps requested scope and escalation policy visible before anything changes locally.",
+                style: experience.cardStyle
+            ) {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(experience.joinRequests) { request in
+                        let isSelected = request.id == selectedJoinRequest?.id
+
+                        Button {
+                            selectedJoinRequestID = request.id
+                        } label: {
+                            HStack(alignment: .top, spacing: 12) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(request.displayName)
+                                        .font(.headline)
+                                        .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+                                    Text("\(request.role) · \(request.requestedScope)")
+                                        .font(.subheadline)
+                                        .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.76))
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+
+                                Spacer(minLength: 8)
+
+                                CaptureShellChip(
+                                    text: request.status,
+                                    foreground: experience.primaryStyle.foregroundColor.swiftUIColor,
+                                    background: experience.primaryStyle.backgroundColor.swiftUIColor
+                                )
+                            }
+                            .padding(16)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(
+                                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                    .fill(isSelected ? experience.primaryStyle.backgroundColor.swiftUIColor.opacity(0.12) : experience.cardStyle.backgroundColor.swiftUIColor.opacity(0.54))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                            .stroke(
+                                                isSelected ? experience.primaryStyle.backgroundColor.swiftUIColor : (experience.cardStyle.borderColor?.swiftUIColor ?? .clear),
+                                                lineWidth: 1
+                                            )
+                                    )
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("stscapture-remote-approval-\(request.id)")
+                    }
+
+                    if let selectedJoinRequest {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Escalation law")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(experience.primaryStyle.backgroundColor.swiftUIColor)
+
+                            Text(selectedJoinRequest.displayName)
+                                .font(.headline)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+
+                            Text(selectedJoinRequest.requestedScope)
+                                .font(.subheadline)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.78))
+                                .fixedSize(horizontal: false, vertical: true)
+
+                            HStack(spacing: 8) {
+                                CaptureShellChip(
+                                    text: selectedJoinRequest.status,
+                                    foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                    background: experience.chipStyle.backgroundColor.swiftUIColor
+                                )
+                                CaptureShellChip(
+                                    text: experience.remoteTrustStateLabel,
+                                    foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                    background: experience.chipStyle.backgroundColor.swiftUIColor
+                                )
+                            }
+
+                            Text(experience.remoteApprovalPolicyLabel)
+                                .font(.footnote)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.72))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .fill(experience.cardStyle.backgroundColor.swiftUIColor.opacity(0.54))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                        .stroke(experience.cardStyle.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                                )
+                        )
+                        .accessibilityIdentifier("stscapture-remote-escalation-law")
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-remote-approval-shell")
+
+            CaptureCanvasCard(
+                eyebrow: "Request Queue",
+                title: "Remote commands queue up as requests, not silent actions",
+                summary: "The local shell distinguishes advisory, guarded, and elevated intent before any request can change prompt, take, or recording state.",
+                style: experience.cardStyle
+            ) {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(experience.remoteCommandRequests) { request in
+                        let isSelected = request.id == selectedRemoteRequest?.id
+
+                        Button {
+                            selectedRemoteRequestID = request.id
+                        } label: {
+                            HStack(alignment: .top, spacing: 12) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(request.title)
+                                        .font(.headline)
+                                        .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+                                    Text(request.detail)
+                                        .font(.subheadline)
+                                        .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.76))
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+
+                                Spacer(minLength: 8)
+
+                                VStack(alignment: .trailing, spacing: 6) {
+                                    CaptureShellChip(
+                                        text: request.trustLevel.rawValue,
+                                        foreground: .white,
+                                        background: request.trustLevel.tintColor
+                                    )
+                                    Text(request.status.rawValue)
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(request.status.tintColor)
+                                }
+                            }
+                            .padding(16)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(
+                                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                    .fill(isSelected ? experience.primaryStyle.backgroundColor.swiftUIColor.opacity(0.12) : experience.cardStyle.backgroundColor.swiftUIColor.opacity(0.54))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                            .stroke(
+                                                isSelected ? experience.primaryStyle.backgroundColor.swiftUIColor : (experience.cardStyle.borderColor?.swiftUIColor ?? .clear),
+                                                lineWidth: 1
+                                            )
+                                    )
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier(request.accessibilityIdentifier)
+                    }
+
+                    if let selectedRemoteRequest {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Selected request")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(experience.primaryStyle.backgroundColor.swiftUIColor)
+
+                            Text(selectedRemoteRequest.requestedBy)
+                                .font(.headline)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+
+                            HStack(spacing: 8) {
+                                CaptureShellChip(
+                                    text: selectedRemoteRequest.commandLabel,
+                                    foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                    background: experience.chipStyle.backgroundColor.swiftUIColor
+                                )
+                                CaptureShellChip(
+                                    text: selectedRemoteRequest.status.rawValue,
+                                    foreground: .white,
+                                    background: selectedRemoteRequest.status.tintColor
+                                )
+                            }
+                        }
+                        .padding(16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .fill(experience.cardStyle.backgroundColor.swiftUIColor.opacity(0.54))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                        .stroke(experience.cardStyle.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                                )
+                        )
+                        .accessibilityIdentifier("stscapture-remote-request-detail")
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-remote-request-queue")
+
+            if let selectedRemoteRequest, selectedRemoteRequest.requiresLocalConfirmation {
+                CaptureCanvasCard(
+                    eyebrow: "Local Confirmation",
+                    title: selectedRemoteRequest.confirmationTitle ?? "Local approval required",
+                    summary: selectedRemoteRequest.confirmationDetail ?? "This request needs an explicit local decision before it can affect capture.",
+                    style: experience.cardStyle
+                ) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 8) {
+                            CaptureShellChip(
+                                text: selectedRemoteRequest.trustLevel.rawValue,
+                                foreground: .white,
+                                background: selectedRemoteRequest.trustLevel.tintColor
+                            )
+                            if let impactLabel = selectedRemoteRequest.impactLabel {
+                                CaptureShellChip(
+                                    text: impactLabel,
+                                    foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                    background: experience.chipStyle.backgroundColor.swiftUIColor
+                                )
+                            }
+                        }
+
+                        if let responseWindowLabel = selectedRemoteRequest.responseWindowLabel {
+                            Text(responseWindowLabel)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(experience.primaryStyle.backgroundColor.swiftUIColor)
+                        }
+
+                        Text("Only the local device can approve elevated requests that alter capture truth, pause state, or owner-visible overlays.")
+                            .font(.footnote)
+                            .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.76))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .accessibilityIdentifier("stscapture-remote-confirmation-shell")
+            }
+
+            CaptureCanvasCard(
+                eyebrow: "Outcomes",
+                title: "Recent remote outcomes and trust posture stay visible",
+                summary: "Even after a request resolves, the shell keeps recent outcomes visible so the actor can see what happened and why.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(experience.remoteCommandOutcomes) { outcome in
+                        CaptureRemoteOutcomeRow(
+                            outcome: outcome,
+                            style: experience.cardStyle,
+                            chipStyle: experience.chipStyle
+                        )
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-remote-outcome-shell")
+        }
+    }
+}
+
 struct CaptureReviewShellCanvas: View {
     let experience: CaptureShellExperience
     @Binding var selectedTakeID: String?
@@ -686,6 +965,79 @@ struct CaptureSessionInspectorPane: View {
     }
 }
 
+struct CaptureRemoteControlInspectorPane: View {
+    let experience: CaptureShellExperience
+    let selectedJoinRequest: CaptureJoinRequest?
+    let selectedRemoteRequest: CaptureRemoteCommandRequest?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            CaptureInspectorCard(title: "Selected Request", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Command",
+                        detail: selectedRemoteRequest?.commandLabel ?? "No request selected",
+                        symbolName: "command"
+                    )
+                    CaptureInspectorTile(
+                        title: "Requested by",
+                        detail: selectedRemoteRequest?.requestedBy ?? "Remote coach",
+                        symbolName: "person.badge.plus"
+                    )
+                    CaptureInspectorTile(
+                        title: "Trust",
+                        detail: selectedRemoteRequest?.trustLevel.rawValue ?? experience.remoteTrustStateLabel,
+                        symbolName: "checkmark.shield"
+                    )
+                }
+            }
+
+            CaptureInspectorCard(title: "Boundary", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Join focus",
+                        detail: selectedJoinRequest?.displayName ?? "No approval selected",
+                        symbolName: "person.crop.circle.badge.questionmark"
+                    )
+                    CaptureInspectorTile(
+                        title: "Policy",
+                        detail: experience.remoteTrustStateLabel,
+                        symbolName: "lock.shield"
+                    )
+                    CaptureInspectorTile(
+                        title: "Connection",
+                        detail: experience.connectionQualityLabel,
+                        symbolName: "dot.radiowaves.left.and.right"
+                    )
+                }
+            }
+
+            CaptureInspectorCard(title: "Recent Outcomes", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Visible presence",
+                        detail: "\(experience.remotePresence.count) surfaces",
+                        symbolName: "wave.3.right.circle"
+                    )
+                    CaptureInspectorTile(
+                        title: "Queued requests",
+                        detail: "\(experience.remoteCommandRequests.count)",
+                        symbolName: "list.bullet.rectangle"
+                    )
+                    CaptureInspectorTile(
+                        title: "Latest outcome",
+                        detail: experience.remoteCommandOutcomes.first?.status.rawValue ?? "Queued",
+                        symbolName: "checkmark.message"
+                    )
+                }
+            }
+
+            Spacer(minLength: 0)
+        }
+        .accessibilityIdentifier("stscapture-remote-inspector")
+    }
+}
+
 struct CaptureReviewInspectorPane: View {
     let experience: CaptureShellExperience
     let selectedTake: CaptureReviewTake?
@@ -764,6 +1116,59 @@ struct CaptureReviewInspectorPane: View {
     }
 }
 
+private struct CaptureRemotePresenceRow: View {
+    let presence: CaptureRemotePresence
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: presence.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(presence.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(presence.displayName)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text("\(presence.role) · \(presence.connectionLabel)")
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                Text(presence.detail)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: presence.state.rawValue,
+                    foreground: .white,
+                    background: presence.state.tintColor
+                )
+                Text(presence.authorityScope)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+                    .multilineTextAlignment(.trailing)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(presence.accessibilityIdentifier)
+    }
+}
+
 private struct CaptureReviewLinkedItemRow: View {
     let item: CaptureReviewLink
     let style: PlatformPrimitiveStyle
@@ -810,6 +1215,60 @@ private struct CaptureReviewLinkedItemRow: View {
                 )
         )
         .accessibilityIdentifier(item.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureRemoteOutcomeRow: View {
+    let outcome: CaptureRemoteCommandOutcome
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "checkmark.message")
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(outcome.status.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(outcome.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(outcome.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: outcome.status.rawValue,
+                    foreground: .white,
+                    background: outcome.status.tintColor
+                )
+                CaptureShellChip(
+                    text: outcome.trustLevel.rawValue,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+                Text(outcome.timestampLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(outcome.accessibilityIdentifier)
     }
 }
 
@@ -1010,6 +1469,58 @@ private extension CapturePrepState {
             .orange
         case .attention:
             .red
+        }
+    }
+}
+
+private extension CaptureRemotePresenceState {
+    var tintColor: Color {
+        switch self {
+        case .connected:
+            ColorToken.brandPrimary.swiftUIColor
+        case .awaitingApproval:
+            .orange
+        case .limitedAuthority:
+            .purple
+        }
+    }
+}
+
+private extension CaptureRemoteRequestTrustLevel {
+    var tintColor: Color {
+        switch self {
+        case .advisory:
+            ColorToken.brandPrimary.swiftUIColor
+        case .guarded:
+            .orange
+        case .elevated:
+            .red
+        }
+    }
+}
+
+private extension CaptureRemoteRequestStatus {
+    var tintColor: Color {
+        switch self {
+        case .waiting:
+            ColorToken.brandPrimary.swiftUIColor
+        case .heldForConfirmation:
+            .red
+        case .ready:
+            .orange
+        }
+    }
+}
+
+private extension CaptureRemoteOutcomeStatus {
+    var tintColor: Color {
+        switch self {
+        case .applied:
+            ColorToken.brandPrimary.swiftUIColor
+        case .declined:
+            .red
+        case .queued:
+            .orange
         }
     }
 }

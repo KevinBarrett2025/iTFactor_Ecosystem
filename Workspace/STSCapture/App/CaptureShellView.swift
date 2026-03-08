@@ -8,6 +8,7 @@ struct CaptureShellView: View {
     @State private var selectedMode: CaptureShellMode = .home
     @State private var selectedRecentWorkID = CaptureShellExperience.preview.defaultRecentWorkID
     @State private var selectedJoinRequestID = CaptureShellExperience.preview.defaultJoinRequestID
+    @State private var selectedRemoteRequestID = CaptureShellExperience.preview.defaultRemoteRequestID
     @State private var selectedReviewTakeID = CaptureShellExperience.preview.defaultReviewTakeID
     @State private var selectedReviewCompareTakeID = CaptureShellExperience.preview.defaultReviewCompareTakeID
 
@@ -23,6 +24,10 @@ struct CaptureShellView: View {
 
     private var selectedJoinRequest: CaptureJoinRequest? {
         experience.joinRequests.first(where: { $0.id == selectedJoinRequestID }) ?? experience.joinRequests.first
+    }
+
+    private var selectedRemoteRequest: CaptureRemoteCommandRequest? {
+        experience.remoteCommandRequest(with: selectedRemoteRequestID) ?? experience.remoteCommandRequests.first
     }
 
     private var selectedReviewTake: CaptureReviewTake? {
@@ -58,6 +63,9 @@ struct CaptureShellView: View {
                 selectedRecentWorkID = experience.defaultRecentWorkID
             case .session:
                 selectedJoinRequestID = experience.defaultJoinRequestID
+            case .remote:
+                selectedJoinRequestID = experience.defaultJoinRequestID
+                selectedRemoteRequestID = experience.defaultRemoteRequestID
             case .review:
                 selectedReviewTakeID = experience.defaultReviewTakeID
                 selectedReviewCompareTakeID = experience.defaultReviewCompareTakeID
@@ -217,6 +225,14 @@ struct CaptureShellView: View {
                 selectedJoinRequestID: $selectedJoinRequestID,
                 selectedJoinRequest: selectedJoinRequest
             )
+        case .remote:
+            CaptureRemoteControlShellCanvas(
+                experience: experience,
+                selectedJoinRequestID: $selectedJoinRequestID,
+                selectedJoinRequest: selectedJoinRequest,
+                selectedRemoteRequestID: $selectedRemoteRequestID,
+                selectedRemoteRequest: selectedRemoteRequest
+            )
         case .review:
             CaptureReviewShellCanvas(
                 experience: experience,
@@ -344,6 +360,12 @@ struct CaptureShellView: View {
                 experience: experience,
                 selectedJoinRequest: selectedJoinRequest
             )
+        case .remote:
+            CaptureRemoteControlInspectorPane(
+                experience: experience,
+                selectedJoinRequest: selectedJoinRequest,
+                selectedRemoteRequest: selectedRemoteRequest
+            )
         case .review:
             CaptureReviewInspectorPane(
                 experience: experience,
@@ -405,7 +427,8 @@ struct CaptureShellView: View {
     private func actionTitle(for mode: CaptureShellMode) -> String {
         switch mode {
         case .home: "Open Session"
-        case .session: "Go Live"
+        case .session: "Open Remote"
+        case .remote: "Go Live"
         case .capture: "Move to Review"
         case .review: "Browse Library"
         case .library: "Open Settings"
@@ -416,9 +439,11 @@ struct CaptureShellView: View {
     private func heroTitle(for mode: CaptureShellMode) -> String {
         switch mode {
         case .home:
-            "One authority app, six clear zones"
+            "One authority app, seven clear zones"
         case .session:
             "Prepare scripts, permissions, and join approvals before the actor steps in"
+        case .remote:
+            "Review presence, queued requests, and trust gates before remote intent can touch capture truth"
         case .capture:
             "Maintain the most reliable surface in the ecosystem"
         case .review:
@@ -436,6 +461,8 @@ struct CaptureShellView: View {
             "The root shell now orients recent work, live session entry, and package-backed readiness instead of rendering placeholder copy."
         case .session:
             "Session prep keeps project truth, docs, and live-coach setup together for both iPhone and iPad."
+        case .remote:
+            "Remote control is request-based: presence can connect, commands can queue, and elevated actions still wait for local approval."
         case .capture:
             "Capture keeps prompt truth, remote connection clarity, and record confidence visible while preserving actor focus."
         case .review:

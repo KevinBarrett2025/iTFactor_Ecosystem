@@ -1,7 +1,7 @@
 import XCTest
 
 final class STSCaptureUITests: XCTestCase {
-    func testShellLaunchesIntoHomeAndCanSwitchAcrossSessionAndReviewShells() {
+    func testShellLaunchesIntoHomeAndCanSwitchAcrossSessionRemoteAndReviewShells() {
         let app = XCUIApplication()
         app.launch()
 
@@ -15,6 +15,17 @@ final class STSCaptureUITests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Session"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.staticTexts["Prepare project context, documents, and live-coach readiness."].waitForExistence(timeout: 2))
+
+        let remoteButton = app.buttons["stscapture-mode-remote-button"]
+        XCTAssertTrue(remoteButton.waitForExistence(timeout: 2))
+        remoteButton.tap()
+
+        XCTAssertTrue(app.staticTexts["Remote presence stays visible before any command can land"].waitForExistence(timeout: 2))
+
+        app.swipeUp()
+
+        XCTAssertTrue(app.staticTexts["Remote commands queue up as requests, not silent actions"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Approve pause and note jump?"].waitForExistence(timeout: 2))
 
         let reviewButton = app.buttons["stscapture-mode-review-button"]
         XCTAssertTrue(reviewButton.waitForExistence(timeout: 2))

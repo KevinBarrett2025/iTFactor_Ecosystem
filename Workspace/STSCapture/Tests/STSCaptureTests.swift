@@ -6,11 +6,12 @@ final class STSCaptureTests: XCTestCase {
     func testFrozenModeSetMatchesPhase3Contract() {
         XCTAssertEqual(
             CaptureShellMode.allCases.map(\.rawValue),
-            ["home", "session", "capture", "review", "library", "settings"]
+            ["home", "session", "remote", "capture", "review", "library", "settings"]
         )
 
         XCTAssertEqual(CaptureShellMode.home.nextMode, .session)
-        XCTAssertEqual(CaptureShellMode.session.nextMode, .capture)
+        XCTAssertEqual(CaptureShellMode.session.nextMode, .remote)
+        XCTAssertEqual(CaptureShellMode.remote.nextMode, .capture)
         XCTAssertEqual(CaptureShellMode.capture.nextMode, .review)
         XCTAssertEqual(CaptureShellMode.review.nextMode, .library)
         XCTAssertEqual(CaptureShellMode.library.nextMode, .settings)
@@ -62,6 +63,39 @@ final class STSCaptureTests: XCTestCase {
         )
     }
 
+    func testRemoteShellSeedsPresenceQueueAndConfirmationState() {
+        let experience = CaptureShellExperience.preview
+
+        XCTAssertEqual(
+            experience.remotePresence.map(\.id),
+            ["coach-zoe", "reader-ipad"]
+        )
+        XCTAssertEqual(
+            experience.remotePresence.map(\.state),
+            [.awaitingApproval, .limitedAuthority]
+        )
+        XCTAssertEqual(experience.defaultRemoteRequestID, "pause-note-jump")
+        XCTAssertEqual(
+            experience.remoteCommandRequests.map(\.id),
+            ["pause-note-jump", "prompt-slowdown", "mark-alternate"]
+        )
+        XCTAssertEqual(
+            experience.remoteCommandRequests.map(\.trustLevel),
+            [.elevated, .guarded, .advisory]
+        )
+        XCTAssertEqual(
+            experience.remoteCommandRequests.map(\.status),
+            [.heldForConfirmation, .ready, .waiting]
+        )
+        XCTAssertTrue(experience.remoteCommandRequests[0].requiresLocalConfirmation)
+        XCTAssertEqual(experience.remoteCommandRequests[0].confirmationTitle, "Approve pause and note jump?")
+        XCTAssertEqual(experience.remoteTrustStateLabel, "Local authority enforced")
+        XCTAssertEqual(
+            experience.remoteCommandOutcomes.map(\.status),
+            [.applied, .declined, .queued]
+        )
+    }
+
     func testReviewShellSeedsTakeListAndDetailOrdering() {
         let experience = CaptureShellExperience.preview
 
@@ -110,6 +144,27 @@ final class STSCaptureTests: XCTestCase {
         XCTAssertEqual(captureMetrics[0].value, "Ready to roll")
         XCTAssertEqual(captureMetrics[1].value, "Connected")
         XCTAssertEqual(captureMetrics[2].value, "Tracked with local override")
+    }
+
+    func testRemoteModePanelsAndMetricsReflectQueuedRequestLaw() {
+        let experience = CaptureShellExperience.preview
+
+        let remotePanels = experience.panels(for: .remote)
+        XCTAssertEqual(
+            remotePanels.map(\.id),
+            ["panel-remote-presence", "panel-remote-queue"]
+        )
+        XCTAssertTrue(remotePanels[0].bulletPoints.contains("Zoe Chen: Pause/resume and note jumps when locally approved"))
+        XCTAssertEqual(remotePanels[1].footer, "Trust posture: Local authority enforced")
+
+        let remoteMetrics = experience.statusMetrics(for: .remote)
+        XCTAssertEqual(
+            remoteMetrics.map(\.id),
+            ["metric-remote-presence", "metric-remote-requests", "metric-remote-trust"]
+        )
+        XCTAssertEqual(remoteMetrics[0].value, "2 visible")
+        XCTAssertEqual(remoteMetrics[1].value, "3 queued")
+        XCTAssertEqual(remoteMetrics[2].value, "Local authority enforced")
     }
 
     func testReviewModeMetricsReflectCompareFeedbackAndTakeCount() {
