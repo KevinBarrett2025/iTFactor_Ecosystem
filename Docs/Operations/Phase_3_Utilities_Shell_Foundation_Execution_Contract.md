@@ -1,14 +1,14 @@
 # Phase 3 Utilities Shell Foundation Execution Contract
 
-Date: 2026-03-07
-Status: Prepublished
-Scope: First free-builder follow-on for the `STSUtilities` project family after
-the Phase 3 Capture or Director shell-foundation lane releases
+Date: 2026-03-08
+Status: Active
+Scope: Current Contractor follow-on for the `STSUtilities` project family after
+the committed Phase 3 Capture shell-foundation baseline `af8d55b` released
 
 ## Purpose
 
-This document prepublishes the first utility-project lane so neither builder
-has to stop once one of the active app-shell lanes releases first.
+This document activates the first utility-project lane so Contractor can move
+immediately after the committed Capture shell-foundation baseline releases.
 
 It translates the frozen workspace bootstrap utility shell into a concrete
 builder handoff for:
@@ -31,16 +31,23 @@ Read this with:
 - `Architect`
   - planning authority
   - technical thread ID remains `codex-planner`
-- `Contractor` or `Apprentice`
-  - whichever builder becomes free first may claim this lane once Architect
-    confirms the current active shell lane release in coordination
+- `Contractor`
+  - current claimant after the committed Capture shell-foundation baseline
+    `af8d55b`
+- `Apprentice`
+  - may claim this lane only if Contractor does not and the lane remains
+    unclaimed after a same-task-key Architect reply
 
 ## Active Coordination Posture
 
-- do not claim this lane while both `lane/phase3-capture-shell-foundation` and
-  `lane/phase3-director-shell-foundation` are still active
-- the first free builder may claim this lane as soon as one of those active
-  lanes releases and the lane is unclaimed
+- Contractor should claim this lane immediately after reading the Architect
+  reply on the same task key used to release
+  `lane/phase3-capture-shell-foundation`
+- Apprentice stays on `lane/phase3-director-shell-foundation` while this lane
+  is active
+- if Contractor does not claim this lane, the first free builder may do so as
+  soon as the lane is unclaimed and Architect has confirmed the handoff in
+  coordination
 - keep polling `./Tools/codex_coordination/coord.sh events 15` before each new
   work segment, after posting blockers, and after release notes
 
@@ -53,6 +60,7 @@ This lane assumes the following committed baselines already exist:
 - `STSPlatformAdapters` source baseline: `9fe1041`
 - `STSUIFoundation` source baseline:
   `7f059b32303f52c7fa2ba6a72411343c1c67c8f5`
+- `STSCapture` shell-foundation baseline: `af8d55b`
 
 Important rules:
 

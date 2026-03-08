@@ -79,14 +79,13 @@ integration sequence.
   `7f059b32303f52c7fa2ba6a72411343c1c67c8f5`; lane released
 - `lane/phase2-ui-foundation-contract-tests`: complete at
   `aefc228ac56c7847c595e48577eac0a2bd53cbbb`; lane released
-- `lane/phase3-capture-shell-foundation`: opened as the current Contractor
-  follow-on lane on top of the committed workspace-bootstrap shell baseline
-  `e4e6dea172f1aac1dccbe1387414061926e46671` and the completed Phase 2 package
-  source chain through `9fe1041` and `7f059b3`
+- `lane/phase3-capture-shell-foundation`: complete at `af8d55b`; lane
+  released
 - `lane/phase3-director-shell-foundation`: opened as the current Apprentice
   follow-on lane on the same post-package shell base
-- `lane/phase3-utilities-shell-foundation`: prepublished as the next idle-safe
-  first-free-builder lane after either active shell lane releases
+- `lane/phase3-utilities-shell-foundation`: opened as the current Contractor
+  follow-on lane after the committed Capture shell-foundation baseline
+  `af8d55b` released while Director shell foundation remains active
 - `lane/phase3-capture-session-shell`: prepublished future Capture-project
   follow-on after the committed capture shell-foundation baseline exists
 - `lane/phase3-director-live-workspace-shell`: prepublished future
@@ -101,9 +100,10 @@ integration sequence.
   complete; SmartFill source is now complete; Vision source is now complete;
   the audio fallback source and test lanes are now complete; platform-adapters
   source and tests are now complete; UIFoundation source and tests are now
-  complete; and the active non-overlapping builder lanes have now moved into
-  Phase 3 Capture and Director shell foundation with Utilities prepublished as
-  the next free-builder follow-on
+  complete; Capture shell foundation is now complete at `af8d55b`; Director
+  shell foundation remains active for Apprentice; and Utilities shell
+  foundation is now the active Contractor follow-on with narrower Capture,
+  Director, and Utilities follow-ons prepublished behind it
 
 ### `lane/planning-authority`
 
@@ -288,33 +288,29 @@ durable handoff path.
 Not active yet:
 
 1. the main builder, now referred to as the `Contractor`, claims
-   `lane/phase3-capture-shell-foundation`
+   `lane/phase3-utilities-shell-foundation`
 2. the parallel helper builder, now referred to as the `Apprentice`, claims
    `lane/phase3-director-shell-foundation`
 3. both lanes poll coordination and post blocker notes with stable task keys
-4. the first free builder claims `lane/phase3-utilities-shell-foundation`
-   after either active shell lane releases, as long as the lane is still
-   unclaimed
+4. after the active Utilities or Director lane releases, the first free
+   builder claims the highest-priority reserved narrower follow-on that has a
+   committed activation baseline and no overlap
 
 The current Contractor lane sequence is:
 
-- `lane/phase3-capture-shell-foundation`
-- `lane/phase3-utilities-shell-foundation` if Apprentice still owns Director
-  when Capture releases and no narrower follow-on canon is published yet
+- `lane/phase3-utilities-shell-foundation`
 - `lane/phase3-capture-session-shell` after the committed capture
-  shell-foundation baseline exists and Utilities is not the higher-priority
-  free-builder lane
+  shell-foundation baseline `af8d55b` exists and Utilities is no longer the
+  higher-priority active lane
 - future Capture-specific or shared-shell follow-ons as Architect publishes
   them
 
 The current Apprentice lane sequence is:
 
 - `lane/phase3-director-shell-foundation`
-- `lane/phase3-utilities-shell-foundation` if Contractor still owns Capture
-  when Director releases and no narrower follow-on canon is published yet
 - `lane/phase3-director-live-workspace-shell` after the committed Director
-  shell-foundation baseline exists and Utilities is not the higher-priority
-  free-builder lane
+  shell-foundation baseline exists and Utilities is no longer the higher-
+  priority active lane
 - future Director, Editor, or admin-shell follow-ons as Architect publishes
   them
 

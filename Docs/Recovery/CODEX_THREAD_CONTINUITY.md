@@ -1,18 +1,18 @@
 # CODEX Thread Continuity
 
-## Repo Bootstrap Snapshot (2026-03-07)
+## Repo Bootstrap Snapshot (2026-03-08)
 
 - Repo Root: `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem`
 - Status: Phase 0 planning canon active; Phase 1 foundation is complete; Phase
   2 package contract lanes are complete through platform-adapters and
-  UIFoundation source/tests; the active builder lanes have now moved into
-  `lane/phase3-capture-shell-foundation` for Contractor and
-  `lane/phase3-director-shell-foundation` for Apprentice; the next prepublished
-  free-builder follow-on is `lane/phase3-utilities-shell-foundation`; the next
-  reserved narrower follow-ons are `lane/phase3-capture-session-shell`,
+  UIFoundation source/tests; `lane/phase3-capture-shell-foundation` is complete
+  at `af8d55b`; the active builder lanes are now
+  `lane/phase3-utilities-shell-foundation` for Contractor and
+  `lane/phase3-director-shell-foundation` for Apprentice; the next reserved
+  narrower follow-ons are `lane/phase3-capture-session-shell`,
   `lane/phase3-director-live-workspace-shell`, and
   `lane/phase3-utilities-ingest-shell`; the Planner lane is continuing the
-  next Editor breadcrumb follow-ons from released staging commit `d9a541e`; and
+  next Editor breadcrumb follow-ons from released staging commit `90404e6`; and
   auto-advance canon remains in force for builders and Planner.
 - Canonical Planning Root: `Plan_Documents/`
 - Coordination Store: `Tools/codex_coordination/codex_coordination.sqlite`
@@ -23,15 +23,16 @@
 ## Current Planner Thread Anchor
 
 - Branch: `main`
-- Latest builder-facing Architect publication before this docs run: `a3361ea`
+- Latest builder-facing Architect publication before this docs run: `0d813dd`
 - Worktree State at start: clean
 - Active role label: `Architect`
 - Active thread: `codex-planner`
 - Active claim: `lane/planning-authority`
-- Current objective: keep the active Capture and Director shell lanes moving,
-  keep Utilities and the next narrower shell follow-ons prepublished ahead of
-  the builders, and keep Planner moving on the Editor breadcrumb queue from
-  released staging commit `d9a541e`.
+- Current objective: activate Utilities as the next Contractor lane after the
+  committed Capture shell-foundation release, keep Director shell foundation
+  moving for Apprentice, keep the narrower shell follow-ons prepublished ahead
+  of the builders, and keep Planner moving on the Editor breadcrumb queue from
+  released staging commit `90404e6`.
 
 ## Canonical Docs
 
@@ -207,17 +208,18 @@
   - released after committed test baseline
     `aefc228ac56c7847c595e48577eac0a2bd53cbbb`
 - `gm/phase3-capture-shell-foundation`
-  - active `STSCapture` shell-foundation lane for Contractor on the
+  - completed `STSCapture` shell-foundation lane for Contractor on the
     workspace-bootstrap shell baseline plus the completed Phase 2 package
     source chain
   - worktree: `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem.worktrees/phase3-capture-shell-foundation`
+  - released after committed source baseline `af8d55b`
 - `gm/phase3-director-shell-foundation`
   - active `STSDirector` shell-foundation lane for Apprentice on the same
     post-package shell base
   - worktree: `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem.worktrees/phase3-director-shell-foundation`
 - `gm/phase3-utilities-shell-foundation`
-  - prepublished `STSUtilities` shell-foundation lane for the first free
-    builder after Capture or Director releases
+  - active `STSUtilities` shell-foundation lane for Contractor after committed
+    Capture shell-foundation baseline `af8d55b`
   - worktree: `/Users/kevinbarrett/Dev/iT_Factor_MacOS_Ecosystem.worktrees/phase3-utilities-shell-foundation`
 - `gm/phase3-capture-session-shell`
   - reserved narrower `STSCapture` follow-on after the committed Capture
@@ -288,10 +290,9 @@ Completed Phase 2 outputs now at stable checkpoints with PASS gates:
 Current execution picture:
 
 - `Planner next -> continue the Editor breadcrumb queue from released staging
-  commit `d9a541e` on the planning-documents lane`
-- `Contractor next -> lane/phase3-capture-shell-foundation`
+  commit `90404e6` on the planning-documents lane`
+- `Contractor next -> lane/phase3-utilities-shell-foundation`
 - `Apprentice next -> lane/phase3-director-shell-foundation`
-- `First free builder follow-on -> lane/phase3-utilities-shell-foundation`
 - `Reserved narrower follow-ons -> lane/phase3-capture-session-shell`,
   `lane/phase3-director-live-workspace-shell`, and
   `lane/phase3-utilities-ingest-shell`
@@ -312,11 +313,11 @@ Architect has now published:
 
 Current planning handoff:
 
-- Planner latest released staging commit is `d9a541e`
-- next breadcrumb queue remains inherited-protection release or anchor-family
-  audit, compare-workset templates or archaeology snapshot evidence, and
-  package-ledger conflict reconciliation or successor-family branching
-  follow-ons
+- Planner latest released staging commit is `90404e6`
+- next breadcrumb queue remains anchor-family merge or cross-project archive
+  lineage follow-ons, workset snapshot diffing or shared-review evidence
+  packaging, and branched-successor convergence or package-family deprecation
+  policy gaps
 
 Next planned Architect work:
 
