@@ -6,11 +6,26 @@ import STSUIFoundation
 struct CaptureShellView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var selectedMode: CaptureShellMode = .home
+    @State private var selectedRecentWorkID = CaptureShellExperience.preview.defaultRecentWorkID
+    @State private var selectedJoinRequestID = CaptureShellExperience.preview.defaultJoinRequestID
+    @State private var selectedReviewTakeID = CaptureShellExperience.preview.defaultReviewTakeID
 
     private let experience = CaptureShellExperience.preview
 
     private var isRegularWidth: Bool {
         horizontalSizeClass == .regular
+    }
+
+    private var selectedRecentWork: CaptureRecentWorkItem? {
+        experience.recentWork.first(where: { $0.id == selectedRecentWorkID }) ?? experience.recentWork.first
+    }
+
+    private var selectedJoinRequest: CaptureJoinRequest? {
+        experience.joinRequests.first(where: { $0.id == selectedJoinRequestID }) ?? experience.joinRequests.first
+    }
+
+    private var selectedReviewTake: CaptureReviewTake? {
+        experience.reviewTakes.first(where: { $0.id == selectedReviewTakeID }) ?? experience.reviewTakes.first
     }
 
     var body: some View {
@@ -25,6 +40,18 @@ struct CaptureShellView: View {
         }
         .tint(experience.primaryStyle.backgroundColor.swiftUIColor)
         .animation(.spring(response: 0.34, dampingFraction: 0.84), value: selectedMode)
+        .onChange(of: selectedMode) { _, newMode in
+            switch newMode {
+            case .home:
+                selectedRecentWorkID = experience.defaultRecentWorkID
+            case .session:
+                selectedJoinRequestID = experience.defaultJoinRequestID
+            case .review:
+                selectedReviewTakeID = experience.defaultReviewTakeID
+            default:
+                break
+            }
+        }
         .accessibilityIdentifier("stscapture-root-shell")
     }
 
@@ -149,16 +176,46 @@ struct CaptureShellView: View {
 
     private var contentScrollView: some View {
         ScrollView {
+            modeContent
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 12)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(selectedMode.accessibilityIdentifier)
+        }
+    }
+
+    @ViewBuilder
+    private var modeContent: some View {
+        switch selectedMode {
+        case .home:
+            CaptureHomeShellCanvas(
+                experience: experience,
+                selectedRecentWorkID: $selectedRecentWorkID,
+                selectedRecentWork: selectedRecentWork
+            ) { mode in
+                selectedMode = mode
+            }
+        case .session:
+            CaptureSessionShellCanvas(
+                experience: experience,
+                selectedJoinRequestID: $selectedJoinRequestID,
+                selectedJoinRequest: selectedJoinRequest
+            )
+        case .review:
+            CaptureReviewShellCanvas(
+                experience: experience,
+                selectedTakeID: $selectedReviewTakeID,
+                selectedTake: selectedReviewTake
+            ) {
+                selectedMode = .session
+            }
+        default:
             VStack(alignment: .leading, spacing: 16) {
                 modeHeroSurface
                 ForEach(experience.panels(for: selectedMode)) { panel in
                     CapturePanelCard(panel: panel, style: experience.cardStyle)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.bottom, 12)
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier(selectedMode.accessibilityIdentifier)
         }
     }
 
@@ -256,7 +313,30 @@ struct CaptureShellView: View {
         .background(.ultraThinMaterial)
     }
 
+    @ViewBuilder
     private var inspectorColumn: some View {
+        switch selectedMode {
+        case .home:
+            CaptureHomeInspectorPane(
+                experience: experience,
+                selectedRecentWork: selectedRecentWork
+            )
+        case .session:
+            CaptureSessionInspectorPane(
+                experience: experience,
+                selectedJoinRequest: selectedJoinRequest
+            )
+        case .review:
+            CaptureReviewInspectorPane(
+                experience: experience,
+                selectedTake: selectedReviewTake
+            )
+        default:
+            genericInspectorColumn
+        }
+    }
+
+    private var genericInspectorColumn: some View {
         VStack(alignment: .leading, spacing: 16) {
             CaptureInspectorCard(title: "Recent Work", style: experience.cardStyle) {
                 VStack(alignment: .leading, spacing: 12) {
@@ -522,7 +602,7 @@ private struct CaptureActionButton: View {
     }
 }
 
-private struct CapturePanelCard: View {
+struct CapturePanelCard: View {
     let panel: CaptureShellPanel
     let style: PlatformPrimitiveStyle
 
@@ -576,7 +656,7 @@ private struct CapturePanelCard: View {
     }
 }
 
-private struct CaptureInspectorCard<Content: View>: View {
+struct CaptureInspectorCard<Content: View>: View {
     let title: String
     let style: PlatformPrimitiveStyle
     let content: Content
@@ -607,7 +687,7 @@ private struct CaptureInspectorCard<Content: View>: View {
     }
 }
 
-private struct CaptureInspectorTile: View {
+struct CaptureInspectorTile: View {
     let title: String
     let detail: String
     let symbolName: String
@@ -638,7 +718,7 @@ private struct CaptureInspectorTile: View {
     }
 }
 
-private extension ColorToken {
+extension ColorToken {
     var swiftUIColor: Color {
         let stripped = hexRGBA.replacingOccurrences(of: "#", with: "")
         let value = UInt64(stripped, radix: 16) ?? 0
@@ -650,7 +730,7 @@ private extension ColorToken {
     }
 }
 
-private extension TypographyToken {
+extension TypographyToken {
     var swiftUIFont: Font {
         Font.custom(familyName, size: CGFloat(pointSize), relativeTo: relativeTextStyle)
             .weight(weight.swiftUIFontWeight)
@@ -667,13 +747,13 @@ private extension TypographyToken {
     }
 }
 
-private extension SpacingToken {
+extension SpacingToken {
     var cgFloat: CGFloat {
         CGFloat(points)
     }
 }
 
-private extension TypographyWeight {
+extension TypographyWeight {
     var swiftUIFontWeight: Font.Weight {
         switch self {
         case .light: .light

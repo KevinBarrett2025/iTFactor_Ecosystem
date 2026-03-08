@@ -93,6 +93,93 @@ struct CaptureRecentWorkItem: Identifiable, Hashable {
     let title: String
     let detail: String
     let status: String
+    let resumeMode: CaptureShellMode
+
+    var accessibilityIdentifier: String {
+        "stscapture-recent-work-\(id)"
+    }
+}
+
+struct CaptureModeEntryCard: Identifiable, Hashable {
+    let id: String
+    let mode: CaptureShellMode
+    let title: String
+    let summary: String
+    let badge: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-home-entry-\(id)"
+    }
+}
+
+enum CapturePrepState: String, Hashable {
+    case ready = "ready"
+    case pending = "pending"
+    case attention = "attention"
+
+    var title: String {
+        switch self {
+        case .ready: "Ready"
+        case .pending: "Pending"
+        case .attention: "Attention"
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .ready: "checkmark.circle.fill"
+        case .pending: "clock.fill"
+        case .attention: "exclamationmark.triangle.fill"
+        }
+    }
+}
+
+struct CaptureSessionPrepItem: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let state: CapturePrepState
+
+    var accessibilityIdentifier: String {
+        "stscapture-session-prep-\(id)"
+    }
+}
+
+struct CaptureJoinRequest: Identifiable, Hashable {
+    let id: String
+    let displayName: String
+    let role: String
+    let requestedScope: String
+    let status: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-session-\(id)"
+    }
+}
+
+struct CaptureSessionDocument: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let kindLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-session-document-\(id)"
+    }
+}
+
+struct CaptureReviewTake: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let durationLabel: String
+    let status: String
+    let focusPoints: [String]
+    let quickActions: [String]
+
+    var accessibilityIdentifier: String {
+        "stscapture-review-take-\(id)"
+    }
 }
 
 struct CaptureShellExperience {
@@ -112,7 +199,12 @@ struct CaptureShellExperience {
     let joinCode: String
     let pendingJoinRequests: Int
     let freeStorageLabel: String
+    let modeEntryCards: [CaptureModeEntryCard]
     let recentWork: [CaptureRecentWorkItem]
+    let sessionPrepChecklist: [CaptureSessionPrepItem]
+    let joinRequests: [CaptureJoinRequest]
+    let sessionDocuments: [CaptureSessionDocument]
+    let reviewTakes: [CaptureReviewTake]
 
     static let preview: CaptureShellExperience = {
         let now = Date(timeIntervalSince1970: 1_700_000_000)
@@ -198,28 +290,169 @@ struct CaptureShellExperience {
             joinCode: "ARK-241",
             pendingJoinRequests: 1,
             freeStorageLabel: "46 GB local free",
+            modeEntryCards: [
+                CaptureModeEntryCard(
+                    id: "entry-session",
+                    mode: .session,
+                    title: "Prepare Session",
+                    summary: "Choose the active project, confirm documents, and stage live-coach approvals before recording.",
+                    badge: "1 approval waiting"
+                ),
+                CaptureModeEntryCard(
+                    id: "entry-capture",
+                    mode: .capture,
+                    title: "Open Capture HUD",
+                    summary: "Jump back into the authority recording surface with prompt, signal, and record truth intact.",
+                    badge: "Record ready"
+                ),
+                CaptureModeEntryCard(
+                    id: "entry-review",
+                    mode: .review,
+                    title: "Review Latest Takes",
+                    summary: "Inspect recent variants and launch actor-safe follow-on actions without widening into desktop editing.",
+                    badge: "3 takes staged"
+                ),
+            ],
             recentWork: [
                 CaptureRecentWorkItem(
                     id: "recent-work-1",
                     title: "Kitchen monologue",
                     detail: "2 preferred takes · SmartFill queued",
-                    status: "Review"
+                    status: "Review",
+                    resumeMode: .review
                 ),
                 CaptureRecentWorkItem(
                     id: "recent-work-2",
                     title: "Commercial slate",
                     detail: "Portrait framing locked · teleprompter notes saved",
-                    status: "Ready"
+                    status: "Ready",
+                    resumeMode: .session
                 ),
                 CaptureRecentWorkItem(
                     id: "recent-work-3",
                     title: "Coach sync rehearsal",
                     detail: "Remote reader approved · PiP source archived",
-                    status: "Session"
+                    status: "Session",
+                    resumeMode: .session
+                ),
+            ],
+            sessionPrepChecklist: [
+                CaptureSessionPrepItem(
+                    id: "project-context",
+                    title: "Project and session truth confirmed",
+                    detail: "Autumn Recall · Callback Session remains the active authority context.",
+                    state: .ready
+                ),
+                CaptureSessionPrepItem(
+                    id: "documents",
+                    title: "Sides and coaching notes loaded",
+                    detail: "Focused overlays are staged for iPhone while richer docked context stays available for iPad.",
+                    state: .ready
+                ),
+                CaptureSessionPrepItem(
+                    id: "teleprompter",
+                    title: "Teleprompter defaults reviewed",
+                    detail: "Tracked mode is active with a local override fallback before remote requests arrive.",
+                    state: .pending
+                ),
+                CaptureSessionPrepItem(
+                    id: "approval",
+                    title: "Remote join approval pending",
+                    detail: "One live coach request still needs explicit acceptance before the session goes live.",
+                    state: .attention
+                ),
+            ],
+            joinRequests: [
+                CaptureJoinRequest(
+                    id: "join-coach-zoe",
+                    displayName: "Zoe Chen",
+                    role: "Remote coach",
+                    requestedScope: "Reader audio, note jumps, pause/resume requests",
+                    status: "Awaiting approval"
+                ),
+                CaptureJoinRequest(
+                    id: "join-reader-ipad",
+                    displayName: "Reader iPad",
+                    role: "Local support",
+                    requestedScope: "Sides follow-along only",
+                    status: "Approved"
+                ),
+            ],
+            sessionDocuments: [
+                CaptureSessionDocument(
+                    id: "document-sides",
+                    title: "Sides",
+                    detail: "Focused actor overlay with anchor-safe jumps.",
+                    kindLabel: "Primary"
+                ),
+                CaptureSessionDocument(
+                    id: "document-notes",
+                    title: "Coach notes",
+                    detail: "Performance cues and marks stay adjacent to live authority state.",
+                    kindLabel: "Reference"
+                ),
+                CaptureSessionDocument(
+                    id: "document-breakdown",
+                    title: "Beat breakdown",
+                    detail: "Context card for scene targets, coverage, and intent.",
+                    kindLabel: "Context"
+                ),
+            ],
+            reviewTakes: [
+                CaptureReviewTake(
+                    id: "take-callback-a",
+                    title: "Callback A",
+                    detail: "Preferred framing with clean slate and stable prompt timing.",
+                    durationLabel: "00:42",
+                    status: "Preferred",
+                    focusPoints: [
+                        "Marked for director review",
+                        "SmartFill variant queued",
+                        "Re-enter Session if another coached pass is needed",
+                    ],
+                    quickActions: ["SmartFill", "PiP", "Export"]
+                ),
+                CaptureReviewTake(
+                    id: "take-callback-b",
+                    title: "Callback B",
+                    detail: "Stronger eyeline but one late prompt pause to review.",
+                    durationLabel: "00:39",
+                    status: "Compare",
+                    focusPoints: [
+                        "Useful as an alternate emotional read",
+                        "Prompt timing needs one pass check",
+                        "Safe for lightweight trim only",
+                    ],
+                    quickActions: ["Compare", "Mark", "Return to Session"]
+                ),
+                CaptureReviewTake(
+                    id: "take-closeup-pip",
+                    title: "Close-up PiP source",
+                    detail: "Secondary source captured for PiP composition and export follow-on.",
+                    durationLabel: "00:18",
+                    status: "Utility-ready",
+                    focusPoints: [
+                        "PiP source is available without leaving Capture",
+                        "Keep transformations routed through shared contracts",
+                        "No desktop editing depth in this lane",
+                    ],
+                    quickActions: ["PiP", "Share", "Archive"]
                 ),
             ]
         )
     }()
+
+    var defaultRecentWorkID: String? {
+        recentWork.first?.id
+    }
+
+    var defaultJoinRequestID: String? {
+        joinRequests.first?.id
+    }
+
+    var defaultReviewTakeID: String? {
+        reviewTakes.first?.id
+    }
 
     func panels(for mode: CaptureShellMode) -> [CaptureShellPanel] {
         switch mode {

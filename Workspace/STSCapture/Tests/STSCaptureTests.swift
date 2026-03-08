@@ -29,6 +29,51 @@ final class STSCaptureTests: XCTestCase {
         XCTAssertEqual(experience.accessPolicy.requiredCapabilities.count, 3)
     }
 
+    func testHomeShellSeedsEntryCardsAndResumeTargets() {
+        let experience = CaptureShellExperience.preview
+
+        XCTAssertEqual(
+            experience.modeEntryCards.map(\.id),
+            ["entry-session", "entry-capture", "entry-review"]
+        )
+        XCTAssertEqual(experience.modeEntryCards.map(\.mode), [.session, .capture, .review])
+        XCTAssertEqual(experience.defaultRecentWorkID, "recent-work-1")
+        XCTAssertEqual(experience.recentWork.map(\.resumeMode), [.review, .session, .session])
+    }
+
+    func testSessionShellSeedsPrepChecklistJoinRequestsAndDocuments() {
+        let experience = CaptureShellExperience.preview
+
+        XCTAssertEqual(
+            experience.sessionPrepChecklist.map(\.id),
+            ["project-context", "documents", "teleprompter", "approval"]
+        )
+        XCTAssertEqual(
+            experience.sessionPrepChecklist.map(\.state),
+            [.ready, .ready, .pending, .attention]
+        )
+        XCTAssertEqual(
+            experience.joinRequests.map(\.id),
+            ["join-coach-zoe", "join-reader-ipad"]
+        )
+        XCTAssertEqual(
+            experience.sessionDocuments.map(\.id),
+            ["document-sides", "document-notes", "document-breakdown"]
+        )
+    }
+
+    func testReviewShellSeedsTakeListAndDetailOrdering() {
+        let experience = CaptureShellExperience.preview
+
+        XCTAssertEqual(experience.defaultReviewTakeID, "take-callback-a")
+        XCTAssertEqual(
+            experience.reviewTakes.map(\.id),
+            ["take-callback-a", "take-callback-b", "take-closeup-pip"]
+        )
+        XCTAssertEqual(experience.reviewTakes[0].quickActions, ["SmartFill", "PiP", "Export"])
+        XCTAssertTrue(experience.reviewTakes[1].focusPoints.contains("Prompt timing needs one pass check"))
+    }
+
     func testCaptureModePanelsAndMetricsReflectAuthorityHudShell() {
         let experience = CaptureShellExperience.preview
 
