@@ -1,7 +1,7 @@
 import XCTest
 
 final class STSCaptureUITests: XCTestCase {
-    func testShellLaunchesIntoHomeAndCanSwitchAcrossRecoverySessionApprovalAuditRemoteReviewAndExportShells() {
+    func testShellLaunchesIntoHomeAndCanSwitchAcrossRecoverySessionApprovalAuditRemoteReviewExportAndAppealShells() {
         let app = XCUIApplication()
         app.launch()
 
@@ -90,5 +90,24 @@ final class STSCaptureUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Archive receipts and acknowledgements stay attached to the handoff bundle"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.staticTexts["Archive handoff history keeps custody and provenance on one trail"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.staticTexts["Retry and withheld handoff state stays explicit until archive transfer completes"].waitForExistence(timeout: 2))
+
+        let appealButton = app.buttons["stscapture-mode-appeal-button"]
+        XCTAssertTrue(appealButton.waitForExistence(timeout: 2))
+        appealButton.tap()
+
+        XCTAssertTrue(app.staticTexts["Appeal"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Challenge governance receipts, route relief evidence, and keep denial or reinstatement history explicit."].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Choose the governance appeal and challenged receipt to inspect"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Governance appeals keep receipt challenges, relief, and bounded outcomes visible"].waitForExistence(timeout: 2))
+
+        app.swipeUp()
+
+        XCTAssertTrue(app.staticTexts["Receipt challenge and requested relief stay explicit on the same appeal"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Appeal evidence stays routed through bounded approval, audit, export, or archive paths"].waitForExistence(timeout: 2))
+
+        app.swipeUp()
+
+        XCTAssertTrue(app.staticTexts["Denial and reinstatement outcomes stay bounded and local-first"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Governance-appeal history keeps denial, relief, and reinstatement on one trail"].waitForExistence(timeout: 2))
     }
 }

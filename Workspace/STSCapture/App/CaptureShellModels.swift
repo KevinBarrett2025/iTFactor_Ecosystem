@@ -13,6 +13,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
     case capture = "capture"
     case review = "review"
     case export = "export"
+    case appeal = "appeal"
     case library = "library"
     case settings = "settings"
 
@@ -29,6 +30,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         case .capture: "Capture"
         case .review: "Review"
         case .export: "Export"
+        case .appeal: "Appeal"
         case .library: "Library"
         case .settings: "Settings"
         }
@@ -54,6 +56,8 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
             "Inspect takes and launch lightweight post-capture actions."
         case .export:
             "Package archive proof bundles, confirm downstream receipts, and keep handoff history local-first."
+        case .appeal:
+            "Challenge governance receipts, route relief evidence, and keep denial or reinstatement history explicit."
         case .library:
             "Browse scripts, references, and media context without leaving the authority app."
         case .settings:
@@ -72,6 +76,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         case .capture: "record.circle"
         case .review: "play.square.stack"
         case .export: "square.and.arrow.up"
+        case .appeal: "arrow.uturn.backward.circle"
         case .library: "books.vertical"
         case .settings: "slider.horizontal.3"
         }
@@ -95,7 +100,8 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         case .remote: .capture
         case .capture: .review
         case .review: .export
-        case .export: .library
+        case .export: .appeal
+        case .appeal: .library
         case .library: .settings
         case .settings: .home
     }
@@ -834,6 +840,111 @@ struct CaptureArchiveHandoffHistoryEntry: Identifiable, Hashable {
     }
 }
 
+enum CaptureGovernanceAppealState: String, Hashable {
+    case receiptChallenged = "Receipt challenged"
+    case reliefReview = "Relief under review"
+    case reinstatedWithBounds = "Reinstated with bounds"
+}
+
+struct CaptureGovernanceAppeal: Identifiable, Hashable {
+    let id: String
+    let disputeID: String
+    let bundleID: String
+    let title: String
+    let detail: String
+    let remotePartyLabel: String
+    let challengedReceiptLabel: String
+    let requestedReliefLabel: String
+    let state: CaptureGovernanceAppealState
+
+    var accessibilityIdentifier: String {
+        "stscapture-governance-appeal-\(id)"
+    }
+}
+
+enum CaptureGovernanceReliefState: String, Hashable {
+    case pendingReview = "Pending relief review"
+    case corridorOffered = "Relief corridor offered"
+    case deniedLocally = "Relief denied locally"
+}
+
+struct CaptureGovernanceAppealReliefRequest: Identifiable, Hashable {
+    let id: String
+    let appealID: String
+    let title: String
+    let detail: String
+    let state: CaptureGovernanceReliefState
+    let challengeLabel: String
+    let requestedByLabel: String
+    let nextStepLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-governance-appeal-relief-\(id)"
+    }
+}
+
+enum CaptureGovernanceEvidenceRouteState: String, Hashable {
+    case sealedForAppeal = "Sealed for appeal"
+    case routedToReview = "Routed to review"
+    case retainedLocally = "Retained locally"
+}
+
+struct CaptureGovernanceAppealEvidenceRoute: Identifiable, Hashable {
+    let id: String
+    let appealID: String
+    let title: String
+    let detail: String
+    let state: CaptureGovernanceEvidenceRouteState
+    let evidenceLabel: String
+    let routeLabel: String
+    let destinationLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-governance-appeal-route-\(id)"
+    }
+}
+
+enum CaptureGovernanceAppealDecisionState: String, Hashable {
+    case heldAtBoundary = "Held at boundary"
+    case deniedLocally = "Denied locally"
+    case reinstatedWithLimits = "Reinstated with limits"
+}
+
+struct CaptureGovernanceAppealDecision: Identifiable, Hashable {
+    let id: String
+    let appealID: String
+    let title: String
+    let detail: String
+    let state: CaptureGovernanceAppealDecisionState
+    let ownerLabel: String
+    let effectLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-governance-appeal-decision-\(id)"
+    }
+}
+
+enum CaptureGovernanceAppealHistoryState: String, Hashable {
+    case filedLocally = "Filed locally"
+    case reliefRecorded = "Relief recorded"
+    case reinstatementLogged = "Reinstatement logged"
+}
+
+struct CaptureGovernanceAppealHistoryEntry: Identifiable, Hashable {
+    let id: String
+    let appealID: String
+    let title: String
+    let detail: String
+    let state: CaptureGovernanceAppealHistoryState
+    let timestampLabel: String
+    let actorLabel: String
+    let artifactLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-governance-appeal-history-\(id)"
+    }
+}
+
 struct CaptureAuditProvenanceSeal: Identifiable, Hashable {
     let id: String
     let bundleID: String
@@ -907,6 +1018,14 @@ struct CaptureShellExperience {
     let archiveHandoffHistory: [CaptureArchiveHandoffHistoryEntry]
     let archiveHandoffBoundaryLabel: String
     let archiveReceiptPolicyLabel: String
+    let governanceAppeals: [CaptureGovernanceAppeal]
+    let governanceAppealReliefRequests: [CaptureGovernanceAppealReliefRequest]
+    let governanceAppealEvidenceRoutes: [CaptureGovernanceAppealEvidenceRoute]
+    let governanceAppealDecisions: [CaptureGovernanceAppealDecision]
+    let governanceAppealHistory: [CaptureGovernanceAppealHistoryEntry]
+    let governanceAppealBoundaryLabel: String
+    let governanceAppealRoutingPolicyLabel: String
+    let governanceAppealReinstatementPolicyLabel: String
 
     static let preview: CaptureShellExperience = {
         let now = Date(timeIntervalSince1970: 1_700_000_000)
@@ -2173,7 +2292,170 @@ struct CaptureShellExperience {
                 ),
             ],
             archiveHandoffBoundaryLabel: "Archive handoff keeps downstream custody visible without widening into cloud upload or archive-center behavior.",
-            archiveReceiptPolicyLabel: "Archive receipts, acknowledgements, and retry history stay attached to the same bundle trail so downstream custody never feels implied."
+            archiveReceiptPolicyLabel: "Archive receipts, acknowledgements, and retry history stay attached to the same bundle trail so downstream custody never feels implied.",
+            governanceAppeals: [
+                CaptureGovernanceAppeal(
+                    id: "appeal-coach-retry-ack",
+                    disputeID: "remote-dispute-coach-handoff",
+                    bundleID: "audit-export-coach-handoff",
+                    title: "Retry-only receipt challenge stays bound to archive handoff",
+                    detail: "Zoe challenged the withheld retry receipt and asked for a governance appeal that could reopen coach transport beyond the bounded export lane.",
+                    remotePartyLabel: "Zoe Chen · remote coach",
+                    challengedReceiptLabel: "GOV-241-retry-ack.pending",
+                    requestedReliefLabel: "Acknowledge retry-only handoff without reopening live authority",
+                    state: .receiptChallenged
+                ),
+                CaptureGovernanceAppeal(
+                    id: "appeal-approval-reset-relief",
+                    disputeID: "remote-dispute-approval-reset",
+                    bundleID: "audit-export-approval-reset",
+                    title: "Fresh-grant denial appeal requests limited relief",
+                    detail: "The remote coach asked for note-review relief after the approval reset kept elevated pause control revoked.",
+                    remotePartyLabel: "Zoe Chen · remote coach",
+                    challengedReceiptLabel: "GOV-241-reset-override.notice",
+                    requestedReliefLabel: "Offer limited note-review relief while elevated control stays revoked",
+                    state: .reliefReview
+                ),
+                CaptureGovernanceAppeal(
+                    id: "appeal-cleanup-reinstatement",
+                    disputeID: "remote-dispute-cleanup-closure",
+                    bundleID: "audit-export-cleanup-closure",
+                    title: "Cleanup closure appeal narrows reinstatement to summary access",
+                    detail: "Mason asked whether the bounded cleanup summary could be reinstated for reference without reopening the sealed packet.",
+                    remotePartyLabel: "Mason Park · director reviewer",
+                    challengedReceiptLabel: "GOV-241-cleanup-ack.receipt",
+                    requestedReliefLabel: "Reinstate summary-only access and keep the sealed packet closed",
+                    state: .reinstatedWithBounds
+                ),
+            ],
+            governanceAppealReliefRequests: [
+                CaptureGovernanceAppealReliefRequest(
+                    id: "appeal-relief-coach-retry",
+                    appealID: "appeal-coach-retry-ack",
+                    title: "Challenge the pending retry receipt before relief is issued",
+                    detail: "The coach can contest the pending acknowledgement, but any relief stays limited to the retry corridor and never reopens live control.",
+                    state: .pendingReview,
+                    challengeLabel: "Receipt challenge targets the retry-only governance receipt",
+                    requestedByLabel: "Requested by Zoe Chen",
+                    nextStepLabel: "Keep transport sealed until the retry-only acknowledgement lands"
+                ),
+                CaptureGovernanceAppealReliefRequest(
+                    id: "appeal-relief-approval-reset",
+                    appealID: "appeal-approval-reset-relief",
+                    title: "Offer a note-review relief corridor without elevated control",
+                    detail: "Limited relief can restore review visibility, but the approval reset still blocks pause and note-jump authority until a fresh local grant exists.",
+                    state: .corridorOffered,
+                    challengeLabel: "Override notice challenged as overly broad for note review",
+                    requestedByLabel: "Requested by Zoe Chen",
+                    nextStepLabel: "If relief is granted, keep it scoped to note review only"
+                ),
+                CaptureGovernanceAppealReliefRequest(
+                    id: "appeal-relief-cleanup-summary",
+                    appealID: "appeal-cleanup-reinstatement",
+                    title: "Reopen request denied; summary-only relief remains available",
+                    detail: "The appeal can preserve a summary reference, but the sealed cleanup packet stays closed unless a new local share is issued.",
+                    state: .deniedLocally,
+                    challengeLabel: "Reopen request challenged against final closure receipt",
+                    requestedByLabel: "Requested by Mason Park",
+                    nextStepLabel: "Use the reinstated summary route instead of reopening the packet"
+                ),
+            ],
+            governanceAppealEvidenceRoutes: [
+                CaptureGovernanceAppealEvidenceRoute(
+                    id: "appeal-route-coach-retry",
+                    appealID: "appeal-coach-retry-ack",
+                    title: "Retry corridor evidence packet stays on the archive path",
+                    detail: "The disputed retry proof keeps the failed handoff trace, note sidecar, and archive route manifest attached before any relief response is sent.",
+                    state: .sealedForAppeal,
+                    evidenceLabel: "coach_retry_trace.json + archive/coach_retry_route.json",
+                    routeLabel: "Route through Export and archive handoff only",
+                    destinationLabel: "Bounded coach handoff corridor"
+                ),
+                CaptureGovernanceAppealEvidenceRoute(
+                    id: "appeal-route-approval-reset",
+                    appealID: "appeal-approval-reset-relief",
+                    title: "Reset-ledger evidence routes through approval and audit",
+                    detail: "The relief review can inspect the reset ledger and denied-request transcript, but routing stays inside Approval and Audit until a fresh grant exists.",
+                    state: .routedToReview,
+                    evidenceLabel: "approval_reset_packet.zip + trust_snapshot_approval_reset.json",
+                    routeLabel: "Route through Approval remediation review",
+                    destinationLabel: "Approval boundary review"
+                ),
+                CaptureGovernanceAppealEvidenceRoute(
+                    id: "appeal-route-cleanup-summary",
+                    appealID: "appeal-cleanup-reinstatement",
+                    title: "Closure summary evidence remains local while reinstated reference routes outward",
+                    detail: "Only the bounded summary and acknowledgement can route outward; the sealed cleanup packet and preserved master stay local.",
+                    state: .retainedLocally,
+                    evidenceLabel: "cleanup_summary.pdf + cleanup_ack_receipt.json",
+                    routeLabel: "Route the summary only",
+                    destinationLabel: "Actor summary archive"
+                ),
+            ],
+            governanceAppealDecisions: [
+                CaptureGovernanceAppealDecision(
+                    id: "appeal-decision-coach-retry",
+                    appealID: "appeal-coach-retry-ack",
+                    title: "Deny any live-control reopening while the receipt challenge is open",
+                    detail: "The appeal can proceed, but no reinstatement is available for live coach control or silent transport.",
+                    state: .heldAtBoundary,
+                    ownerLabel: "Local actor authority",
+                    effectLabel: "Retry-only corridor stays sealed until acknowledgement lands"
+                ),
+                CaptureGovernanceAppealDecision(
+                    id: "appeal-decision-approval-reset",
+                    appealID: "appeal-approval-reset-relief",
+                    title: "Deny elevated control reinstatement and offer limited review relief",
+                    detail: "The actor denied reinstating elevated pause control, but the relief corridor can reopen read-only note review after the appeal is logged.",
+                    state: .deniedLocally,
+                    ownerLabel: "Approval boundary",
+                    effectLabel: "Elevated control stays revoked; limited review may return separately"
+                ),
+                CaptureGovernanceAppealDecision(
+                    id: "appeal-decision-cleanup-summary",
+                    appealID: "appeal-cleanup-reinstatement",
+                    title: "Reinstate summary access without reopening the closure packet",
+                    detail: "The appeal restored access to the bounded summary only, keeping the sealed cleanup packet and preserved master outside the relief corridor.",
+                    state: .reinstatedWithLimits,
+                    ownerLabel: "Audit export boundary",
+                    effectLabel: "Summary access reinstated; full packet remains sealed"
+                ),
+            ],
+            governanceAppealHistory: [
+                CaptureGovernanceAppealHistoryEntry(
+                    id: "appeal-history-coach-retry",
+                    appealID: "appeal-coach-retry-ack",
+                    title: "Retry receipt challenge filed on the same governance trail",
+                    detail: "The actor logged the challenge against the pending retry acknowledgement and attached the appeal to the bounded handoff packet.",
+                    state: .filedLocally,
+                    timestampLabel: "Now",
+                    actorLabel: "Actor preserved the appeal on the coach retry trail",
+                    artifactLabel: "appeal_retry_challenge.json"
+                ),
+                CaptureGovernanceAppealHistoryEntry(
+                    id: "appeal-history-approval-reset",
+                    appealID: "appeal-approval-reset-relief",
+                    title: "Limited relief corridor recorded after denial",
+                    detail: "The appeal history records that elevated control stayed denied while a scoped note-review relief corridor remained available.",
+                    state: .reliefRecorded,
+                    timestampLabel: "2m ago",
+                    actorLabel: "Actor recorded denial plus bounded relief",
+                    artifactLabel: "appeal_relief_corridor.json"
+                ),
+                CaptureGovernanceAppealHistoryEntry(
+                    id: "appeal-history-cleanup-summary",
+                    appealID: "appeal-cleanup-reinstatement",
+                    title: "Summary-only reinstatement logged against final closure",
+                    detail: "The appeal trail shows that summary access was reinstated without reopening the sealed cleanup packet or the preserved master reference.",
+                    state: .reinstatementLogged,
+                    timestampLabel: "9m ago",
+                    actorLabel: "Actor reinstated summary access only",
+                    artifactLabel: "appeal_summary_reinstatement.json"
+                ),
+            ],
+            governanceAppealBoundaryLabel: "Appeals can challenge receipts and request relief, but they never bypass local denial or reopen sealed authority paths implicitly.",
+            governanceAppealRoutingPolicyLabel: "Appeal evidence stays attached to the same audit, export, and archive trails so routing remains explicit.",
+            governanceAppealReinstatementPolicyLabel: "Denial, bounded relief, and reinstatement history stay on one appeal trail so reopened access never looks automatic."
         )
     }()
 
@@ -2219,6 +2501,10 @@ struct CaptureShellExperience {
 
     var defaultAuditExportBundleID: String? {
         auditExportBundles.first?.id
+    }
+
+    var defaultGovernanceAppealID: String? {
+        governanceAppeals.first?.id
     }
 
     var defaultReviewCompareTakeID: String? {
@@ -2298,6 +2584,31 @@ struct CaptureShellExperience {
     func auditExportBundle(with id: String?) -> CaptureAuditExportBundle? {
         guard let id else { return nil }
         return auditExportBundles.first(where: { $0.id == id })
+    }
+
+    func governanceAppeal(with id: String?) -> CaptureGovernanceAppeal? {
+        guard let id else { return nil }
+        return governanceAppeals.first(where: { $0.id == id })
+    }
+
+    func governanceAppealReliefRequests(for appealID: String?) -> [CaptureGovernanceAppealReliefRequest] {
+        guard let appealID else { return [] }
+        return governanceAppealReliefRequests.filter { $0.appealID == appealID }
+    }
+
+    func governanceAppealEvidenceRoutes(for appealID: String?) -> [CaptureGovernanceAppealEvidenceRoute] {
+        guard let appealID else { return [] }
+        return governanceAppealEvidenceRoutes.filter { $0.appealID == appealID }
+    }
+
+    func governanceAppealDecisions(for appealID: String?) -> [CaptureGovernanceAppealDecision] {
+        guard let appealID else { return [] }
+        return governanceAppealDecisions.filter { $0.appealID == appealID }
+    }
+
+    func governanceAppealHistory(for appealID: String?) -> [CaptureGovernanceAppealHistoryEntry] {
+        guard let appealID else { return [] }
+        return governanceAppealHistory.filter { $0.appealID == appealID }
     }
 
     func auditExportBundleReceipts(for bundleID: String?) -> [CaptureAuditExportReceipt] {
@@ -2534,6 +2845,25 @@ struct CaptureShellExperience {
                     footer: archiveReceiptPolicyLabel
                 ),
             ]
+        case .appeal:
+            [
+                CaptureShellPanel(
+                    id: "panel-appeal-summary",
+                    eyebrow: "Governance Appeal",
+                    title: "Receipt challenges and requested relief stay explicit before any appeal outcome",
+                    summary: "The appeal shell keeps challenged receipts, requested relief, and bounded appeal posture visible so a denial or reinstatement never feels implied.",
+                    bulletPoints: governanceAppeals.map { "\($0.title): \($0.state.rawValue) · \($0.requestedReliefLabel)" },
+                    footer: governanceAppealBoundaryLabel
+                ),
+                CaptureShellPanel(
+                    id: "panel-appeal-history",
+                    eyebrow: "Appeal Trail",
+                    title: "Denial, reinstatement, and routing history stay on the same appeal trail",
+                    summary: "Evidence routing, relief corridors, denials, and reinstatements remain attached to one governance-appeal record instead of scattering across other shells.",
+                    bulletPoints: governanceAppealHistory.map { "\($0.title): \($0.state.rawValue)" },
+                    footer: governanceAppealReinstatementPolicyLabel
+                ),
+            ]
         case .library:
             [
                 CaptureShellPanel(
@@ -2642,6 +2972,12 @@ struct CaptureShellExperience {
                 CaptureShellMetric(id: "metric-export-handoffs", title: "Handoffs", value: "\(auditExportBundles.count) staged", symbolName: "shippingbox"),
                 CaptureShellMetric(id: "metric-export-archive-receipts", title: "Archive Receipts", value: "\(archiveHandoffAcknowledgements.filter { $0.state == .pendingArchiveReceipt }.count) pending", symbolName: "checkmark.message"),
                 CaptureShellMetric(id: "metric-export-archive-history", title: "History", value: "\(archiveHandoffHistory.count) recorded", symbolName: "clock.arrow.trianglehead.counterclockwise.rotate.90"),
+            ]
+        case .appeal:
+            [
+                CaptureShellMetric(id: "metric-appeal-open", title: "Appeals", value: "\(governanceAppeals.count) tracked", symbolName: "arrow.uturn.backward.circle"),
+                CaptureShellMetric(id: "metric-appeal-relief", title: "Relief", value: "\(governanceAppealReliefRequests.filter { $0.state == .pendingReview }.count) pending", symbolName: "checkmark.message"),
+                CaptureShellMetric(id: "metric-appeal-history", title: "History", value: "\(governanceAppealHistory.count) recorded", symbolName: "clock.arrow.trianglehead.counterclockwise.rotate.90"),
             ]
         case .library:
             [

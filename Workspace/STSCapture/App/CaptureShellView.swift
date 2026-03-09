@@ -18,6 +18,7 @@ struct CaptureShellView: View {
     @State private var selectedReviewCompareTakeID = CaptureShellExperience.preview.defaultReviewCompareTakeID
     @State private var selectedAuditExportBundleID = CaptureShellExperience.preview.defaultAuditExportBundleID
     @State private var selectedExportProfileID = CaptureShellExperience.preview.defaultExportProfileID
+    @State private var selectedGovernanceAppealID = CaptureShellExperience.preview.defaultGovernanceAppealID
 
     private let experience = CaptureShellExperience.preview
 
@@ -69,6 +70,10 @@ struct CaptureShellView: View {
         experience.auditExportBundle(with: selectedAuditExportBundleID) ?? experience.auditExportBundles.first
     }
 
+    private var selectedGovernanceAppeal: CaptureGovernanceAppeal? {
+        experience.governanceAppeal(with: selectedGovernanceAppealID) ?? experience.governanceAppeals.first
+    }
+
     private var selectedReviewCompareTake: CaptureReviewTake? {
         let fallbackID = experience.defaultReviewCompareTakeID(for: selectedReviewTake?.id)
         let compareID = selectedReviewCompareTakeID ?? fallbackID
@@ -115,6 +120,8 @@ struct CaptureShellView: View {
             case .export:
                 selectedAuditExportBundleID = experience.defaultAuditExportBundleID
                 selectedExportProfileID = experience.defaultExportProfileID
+            case .appeal:
+                selectedGovernanceAppealID = experience.defaultGovernanceAppealID
             default:
                 break
             }
@@ -325,6 +332,12 @@ struct CaptureShellView: View {
                 selectedProfile: selectedExportProfile,
                 selectedTake: selectedReviewTake ?? experience.reviewTakes.first
             )
+        case .appeal:
+            CaptureGovernanceAppealShellCanvas(
+                experience: experience,
+                selectedAppealID: $selectedGovernanceAppealID,
+                selectedAppeal: selectedGovernanceAppeal
+            )
         default:
             VStack(alignment: .leading, spacing: 16) {
                 modeHeroSurface
@@ -478,6 +491,11 @@ struct CaptureShellView: View {
                 selectedProfile: selectedExportProfile,
                 selectedTake: selectedReviewTake ?? experience.reviewTakes.first
             )
+        case .appeal:
+            CaptureGovernanceAppealInspectorPane(
+                experience: experience,
+                selectedAppeal: selectedGovernanceAppeal
+            )
         default:
             genericInspectorColumn
         }
@@ -540,7 +558,8 @@ struct CaptureShellView: View {
         case .remote: "Go Live"
         case .capture: "Move to Review"
         case .review: "Open Export"
-        case .export: "Browse Library"
+        case .export: "Open Appeal"
+        case .appeal: "Browse Library"
         case .library: "Open Settings"
         case .settings: "Back Home"
         }
@@ -549,7 +568,7 @@ struct CaptureShellView: View {
     private func heroTitle(for mode: CaptureShellMode) -> String {
         switch mode {
         case .home:
-            "One authority app, ten clear zones"
+            "One authority app, twelve clear zones"
         case .recovery:
             "Make interrupted local work legible before anything resumes or disappears"
         case .session:
@@ -566,6 +585,8 @@ struct CaptureShellView: View {
             "Review takes and trigger transformations without widening into desktop editing"
         case .export:
             "Keep archive handoff bundles, receipts, and custody history visible before proof transfers"
+        case .appeal:
+            "Challenge governance receipts, route relief evidence, and keep denial or reinstatement explicit"
         case .library:
             "Keep broader project context accessible while protecting capture focus"
         case .settings:
@@ -593,6 +614,8 @@ struct CaptureShellView: View {
             "Review is immediate and actor-safe: takes, SmartFill, PiP, and lightweight export seams without becoming the Mac app."
         case .export:
             "Archive handoff clarifies bundle selection, downstream receipt state, retry boundaries, and custody history without widening into cloud upload or another product surface."
+        case .appeal:
+            "Appeal keeps receipt challenges, relief corridors, evidence routing, denials, and bounded reinstatements on one local-first trail instead of smearing them across remote and export."
         case .library:
             "Library broadens context across scripts, notes, and takes without erasing the app’s authority posture."
         case .settings:

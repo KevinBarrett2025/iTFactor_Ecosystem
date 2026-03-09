@@ -1537,6 +1537,222 @@ struct CaptureExportShellCanvas: View {
     }
 }
 
+struct CaptureGovernanceAppealShellCanvas: View {
+    let experience: CaptureShellExperience
+    @Binding var selectedAppealID: String?
+    let selectedAppeal: CaptureGovernanceAppeal?
+
+    private var reliefRequests: [CaptureGovernanceAppealReliefRequest] {
+        experience.governanceAppealReliefRequests(for: selectedAppeal?.id)
+    }
+
+    private var evidenceRoutes: [CaptureGovernanceAppealEvidenceRoute] {
+        experience.governanceAppealEvidenceRoutes(for: selectedAppeal?.id)
+    }
+
+    private var decisions: [CaptureGovernanceAppealDecision] {
+        experience.governanceAppealDecisions(for: selectedAppeal?.id)
+    }
+
+    private var history: [CaptureGovernanceAppealHistoryEntry] {
+        experience.governanceAppealHistory(for: selectedAppeal?.id)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            CaptureCanvasCard(
+                eyebrow: "Governance Appeal",
+                title: "Governance appeals keep receipt challenges, relief, and bounded outcomes visible",
+                summary: "The governance-appeal shell keeps the challenged receipt, requested relief, evidence route, and the current denial or reinstatement posture visible before any boundary changes are implied.",
+                style: experience.cardStyle
+            ) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 12) {
+                        CaptureStatusMetric(
+                            title: "Appeals",
+                            value: "\(experience.governanceAppeals.count) tracked",
+                            symbolName: "arrow.uturn.backward.circle"
+                        )
+                        CaptureStatusMetric(
+                            title: "Relief",
+                            value: "\(experience.governanceAppealReliefRequests.filter { $0.state == .pendingReview }.count) pending",
+                            symbolName: "checkmark.message.fill"
+                        )
+                    }
+
+                    HStack(spacing: 12) {
+                        CaptureStatusMetric(
+                            title: "History",
+                            value: "\(experience.governanceAppealHistory.count) recorded",
+                            symbolName: "clock.arrow.trianglehead.counterclockwise.rotate.90"
+                        )
+                        CaptureStatusMetric(
+                            title: "Selected",
+                            value: selectedAppeal?.state.rawValue ?? "No appeal selected",
+                            symbolName: selectedAppeal?.state.symbolName ?? "arrow.uturn.backward.circle"
+                        )
+                    }
+
+                    if let selectedAppeal {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(selectedAppeal.title)
+                                .font(.headline)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+
+                            Text(selectedAppeal.detail)
+                                .font(.subheadline)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.78))
+                                .fixedSize(horizontal: false, vertical: true)
+
+                            Text(experience.governanceAppealBoundaryLabel)
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(experience.primaryStyle.backgroundColor.swiftUIColor)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-appeal-summary-shell")
+
+            CaptureCanvasCard(
+                eyebrow: "Appeal Queue",
+                title: "Choose the governance appeal and challenged receipt to inspect",
+                summary: "Selection keeps receipt challenge posture, requested relief, and the downstream evidence route tied to one appeal before denial or reinstatement is considered.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(experience.governanceAppeals) { appeal in
+                        let isSelected = appeal.id == selectedAppeal?.id
+
+                        Button {
+                            selectedAppealID = appeal.id
+                        } label: {
+                            CaptureGovernanceAppealRow(
+                                appeal: appeal,
+                                isSelected: isSelected,
+                                style: experience.cardStyle,
+                                chipStyle: experience.chipStyle,
+                                primaryStyle: experience.primaryStyle
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier(appeal.accessibilityIdentifier)
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-appeal-queue-shell")
+
+            if let selectedAppeal {
+                CaptureCanvasCard(
+                    eyebrow: "Receipt Challenge + Relief",
+                    title: "Receipt challenge and requested relief stay explicit on the same appeal",
+                    summary: selectedAppeal.detail,
+                    style: experience.cardStyle
+                ) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 8) {
+                            CaptureShellChip(
+                                text: selectedAppeal.state.rawValue,
+                                foreground: .white,
+                                background: selectedAppeal.state.tintColor
+                            )
+                            CaptureShellChip(
+                                text: selectedAppeal.remotePartyLabel,
+                                foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                background: experience.chipStyle.backgroundColor.swiftUIColor
+                            )
+                        }
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(selectedAppeal.challengedReceiptLabel)
+                                .font(.headline)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+
+                            Text(selectedAppeal.requestedReliefLabel)
+                                .font(.subheadline)
+                                .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.78))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        ForEach(reliefRequests) { request in
+                            CaptureGovernanceAppealReliefRow(
+                                request: request,
+                                style: experience.cardStyle,
+                                chipStyle: experience.chipStyle
+                            )
+                        }
+                    }
+                }
+                .accessibilityIdentifier("stscapture-appeal-relief-shell")
+            }
+
+            CaptureCanvasCard(
+                eyebrow: "Evidence + Routing",
+                title: "Appeal evidence stays routed through bounded approval, audit, export, or archive paths",
+                summary: "Evidence routing keeps the appeal attached to the same audit, export, or archive trail instead of reopening authority through a hidden side path.",
+                style: experience.cardStyle
+            ) {
+                VStack(spacing: 12) {
+                    ForEach(evidenceRoutes) { route in
+                        CaptureGovernanceAppealEvidenceRouteRow(
+                            route: route,
+                            style: experience.cardStyle,
+                            chipStyle: experience.chipStyle
+                        )
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-appeal-routing-shell")
+
+            CaptureCanvasCard(
+                eyebrow: "Denial + Reinstatement",
+                title: "Denial and reinstatement outcomes stay bounded and local-first",
+                summary: "Appeal decisions can deny reopening, hold a boundary, or reinstate a narrow relief corridor, but they never silently widen into restored remote authority.",
+                style: experience.cardStyle
+            ) {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(decisions) { decision in
+                        CaptureGovernanceAppealDecisionRow(
+                            decision: decision,
+                            style: experience.cardStyle,
+                            chipStyle: experience.chipStyle
+                        )
+                    }
+
+                    Text(experience.governanceAppealReinstatementPolicyLabel)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(experience.primaryStyle.backgroundColor.swiftUIColor)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .accessibilityIdentifier("stscapture-appeal-decision-shell")
+
+            CaptureCanvasCard(
+                eyebrow: "Appeal History",
+                title: "Governance-appeal history keeps denial, relief, and reinstatement on one trail",
+                summary: "The appeal trail records filed challenges, offered relief, and bounded reinstatements so reopened access never appears automatic or detached from the challenged receipt.",
+                style: experience.cardStyle
+            ) {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(history) { entry in
+                        CaptureGovernanceAppealHistoryRow(
+                            entry: entry,
+                            style: experience.cardStyle,
+                            chipStyle: experience.chipStyle
+                        )
+                    }
+
+                    Text(experience.governanceAppealRoutingPolicyLabel)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(experience.primaryStyle.backgroundColor.swiftUIColor)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .accessibilityIdentifier("stscapture-appeal-history-shell")
+        }
+    }
+}
+
 struct CaptureReviewShellCanvas: View {
     let experience: CaptureShellExperience
     @Binding var selectedTakeID: String?
@@ -2416,6 +2632,374 @@ struct CaptureExportInspectorPane: View {
             Spacer(minLength: 0)
         }
         .accessibilityIdentifier("stscapture-export-inspector")
+    }
+}
+
+struct CaptureGovernanceAppealInspectorPane: View {
+    let experience: CaptureShellExperience
+    let selectedAppeal: CaptureGovernanceAppeal?
+
+    private var selectedRelief: CaptureGovernanceAppealReliefRequest? {
+        experience.governanceAppealReliefRequests(for: selectedAppeal?.id).first
+    }
+
+    private var selectedRoute: CaptureGovernanceAppealEvidenceRoute? {
+        experience.governanceAppealEvidenceRoutes(for: selectedAppeal?.id).first
+    }
+
+    private var selectedDecision: CaptureGovernanceAppealDecision? {
+        experience.governanceAppealDecisions(for: selectedAppeal?.id).first
+    }
+
+    private var selectedHistory: CaptureGovernanceAppealHistoryEntry? {
+        experience.governanceAppealHistory(for: selectedAppeal?.id).first
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            CaptureInspectorCard(title: "Selected Appeal", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Appeal",
+                        detail: selectedAppeal?.title ?? "No appeal selected",
+                        symbolName: selectedAppeal?.state.symbolName ?? "arrow.uturn.backward.circle"
+                    )
+                    CaptureInspectorTile(
+                        title: "Receipt",
+                        detail: selectedAppeal?.challengedReceiptLabel ?? "No challenged receipt selected",
+                        symbolName: "checkmark.message"
+                    )
+                    CaptureInspectorTile(
+                        title: "Requested relief",
+                        detail: selectedAppeal?.requestedReliefLabel ?? "No relief requested",
+                        symbolName: "hand.raised.circle"
+                    )
+                }
+            }
+
+            CaptureInspectorCard(title: "Relief + Routing", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Relief state",
+                        detail: selectedRelief?.state.rawValue ?? "No relief recorded",
+                        symbolName: selectedRelief?.state.symbolName ?? "clock.badge.questionmark"
+                    )
+                    CaptureInspectorTile(
+                        title: "Route",
+                        detail: selectedRoute?.routeLabel ?? "No appeal route selected",
+                        symbolName: selectedRoute?.state.symbolName ?? "arrow.triangle.branch"
+                    )
+                    CaptureInspectorTile(
+                        title: "Destination",
+                        detail: selectedRoute?.destinationLabel ?? "No bounded destination recorded",
+                        symbolName: "shippingbox"
+                    )
+                }
+            }
+
+            CaptureInspectorCard(title: "Outcome Trail", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "Decision",
+                        detail: selectedDecision?.state.rawValue ?? "No decision recorded",
+                        symbolName: selectedDecision?.state.symbolName ?? "xmark.shield"
+                    )
+                    CaptureInspectorTile(
+                        title: "History",
+                        detail: selectedHistory?.state.rawValue ?? "No history recorded",
+                        symbolName: selectedHistory?.state.symbolName ?? "list.bullet.clipboard"
+                    )
+                    CaptureInspectorTile(
+                        title: "Policy",
+                        detail: experience.governanceAppealBoundaryLabel,
+                        symbolName: "lock.shield"
+                    )
+                }
+            }
+
+            Spacer(minLength: 0)
+        }
+        .accessibilityIdentifier("stscapture-appeal-inspector")
+    }
+}
+
+private struct CaptureGovernanceAppealRow: View {
+    let appeal: CaptureGovernanceAppeal
+    let isSelected: Bool
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+    let primaryStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: appeal.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(appeal.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(appeal.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(appeal.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(appeal.challengedReceiptLabel)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: appeal.state.rawValue,
+                    foreground: .white,
+                    background: appeal.state.tintColor
+                )
+                CaptureShellChip(
+                    text: appeal.remotePartyLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(isSelected ? primaryStyle.backgroundColor.swiftUIColor.opacity(0.12) : style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(isSelected ? primaryStyle.backgroundColor.swiftUIColor : (style.borderColor?.swiftUIColor ?? .clear), lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(appeal.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureGovernanceAppealReliefRow: View {
+    let request: CaptureGovernanceAppealReliefRequest
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: request.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(request.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(request.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(request.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(request.nextStepLabel)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: request.state.rawValue,
+                    foreground: .white,
+                    background: request.state.tintColor
+                )
+                CaptureShellChip(
+                    text: request.requestedByLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(request.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureGovernanceAppealEvidenceRouteRow: View {
+    let route: CaptureGovernanceAppealEvidenceRoute
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: route.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(route.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(route.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(route.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(route.routeLabel)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: route.state.rawValue,
+                    foreground: .white,
+                    background: route.state.tintColor
+                )
+                CaptureShellChip(
+                    text: route.destinationLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(route.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureGovernanceAppealDecisionRow: View {
+    let decision: CaptureGovernanceAppealDecision
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: decision.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(decision.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(decision.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(decision.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(decision.effectLabel)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: decision.state.rawValue,
+                    foreground: .white,
+                    background: decision.state.tintColor
+                )
+                CaptureShellChip(
+                    text: decision.ownerLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(decision.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureGovernanceAppealHistoryRow: View {
+    let entry: CaptureGovernanceAppealHistoryEntry
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: entry.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(entry.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(entry.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(entry.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(entry.actorLabel)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: entry.state.rawValue,
+                    foreground: .white,
+                    background: entry.state.tintColor
+                )
+                Text(entry.timestampLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+                CaptureShellChip(
+                    text: entry.artifactLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(entry.accessibilityIdentifier)
     }
 }
 
@@ -4315,6 +4899,126 @@ private extension CaptureRemoteDecisionHistoryState {
             ColorToken.brandPrimary.swiftUIColor
         case .revocationRecorded:
             .red
+        }
+    }
+}
+
+private extension CaptureGovernanceAppealState {
+    var symbolName: String {
+        switch self {
+        case .receiptChallenged:
+            "exclamationmark.bubble"
+        case .reliefReview:
+            "arrow.triangle.branch"
+        case .reinstatedWithBounds:
+            "checkmark.shield"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .receiptChallenged:
+            .orange
+        case .reliefReview:
+            .blue
+        case .reinstatedWithBounds:
+            ColorToken.brandPrimary.swiftUIColor
+        }
+    }
+}
+
+private extension CaptureGovernanceReliefState {
+    var symbolName: String {
+        switch self {
+        case .pendingReview:
+            "clock.badge.questionmark"
+        case .corridorOffered:
+            "arrow.left.and.right.circle"
+        case .deniedLocally:
+            "xmark.shield"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .pendingReview:
+            .orange
+        case .corridorOffered:
+            .blue
+        case .deniedLocally:
+            .red
+        }
+    }
+}
+
+private extension CaptureGovernanceEvidenceRouteState {
+    var symbolName: String {
+        switch self {
+        case .sealedForAppeal:
+            "lock.doc"
+        case .routedToReview:
+            "arrow.triangle.branch"
+        case .retainedLocally:
+            "archivebox"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .sealedForAppeal:
+            .orange
+        case .routedToReview:
+            .blue
+        case .retainedLocally:
+            .gray
+        }
+    }
+}
+
+private extension CaptureGovernanceAppealDecisionState {
+    var symbolName: String {
+        switch self {
+        case .heldAtBoundary:
+            "hand.raised.circle"
+        case .deniedLocally:
+            "xmark.shield"
+        case .reinstatedWithLimits:
+            "checkmark.shield"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .heldAtBoundary:
+            .orange
+        case .deniedLocally:
+            .red
+        case .reinstatedWithLimits:
+            ColorToken.brandPrimary.swiftUIColor
+        }
+    }
+}
+
+private extension CaptureGovernanceAppealHistoryState {
+    var symbolName: String {
+        switch self {
+        case .filedLocally:
+            "list.bullet.clipboard"
+        case .reliefRecorded:
+            "checkmark.message"
+        case .reinstatementLogged:
+            "arrow.uturn.backward.circle"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .filedLocally:
+            .blue
+        case .reliefRecorded:
+            .orange
+        case .reinstatementLogged:
+            ColorToken.brandPrimary.swiftUIColor
         }
     }
 }

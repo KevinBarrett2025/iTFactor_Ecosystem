@@ -6,7 +6,7 @@ final class STSCaptureTests: XCTestCase {
     func testFrozenModeSetMatchesPhase3Contract() {
         XCTAssertEqual(
             CaptureShellMode.allCases.map(\.rawValue),
-            ["home", "recovery", "session", "approval", "audit", "remote", "capture", "review", "export", "library", "settings"]
+            ["home", "recovery", "session", "approval", "audit", "remote", "capture", "review", "export", "appeal", "library", "settings"]
         )
 
         XCTAssertEqual(CaptureShellMode.home.nextMode, .recovery)
@@ -17,7 +17,8 @@ final class STSCaptureTests: XCTestCase {
         XCTAssertEqual(CaptureShellMode.remote.nextMode, .capture)
         XCTAssertEqual(CaptureShellMode.capture.nextMode, .review)
         XCTAssertEqual(CaptureShellMode.review.nextMode, .export)
-        XCTAssertEqual(CaptureShellMode.export.nextMode, .library)
+        XCTAssertEqual(CaptureShellMode.export.nextMode, .appeal)
+        XCTAssertEqual(CaptureShellMode.appeal.nextMode, .library)
         XCTAssertEqual(CaptureShellMode.library.nextMode, .settings)
         XCTAssertEqual(CaptureShellMode.settings.nextMode, .home)
     }
@@ -312,6 +313,52 @@ final class STSCaptureTests: XCTestCase {
         )
     }
 
+    func testGovernanceAppealShellSeedsReliefRoutingDecisionsAndHistory() {
+        let experience = CaptureShellExperience.preview
+
+        XCTAssertEqual(experience.defaultGovernanceAppealID, "appeal-coach-retry-ack")
+        XCTAssertEqual(
+            experience.governanceAppeals.map(\.id),
+            ["appeal-coach-retry-ack", "appeal-approval-reset-relief", "appeal-cleanup-reinstatement"]
+        )
+        XCTAssertEqual(
+            experience.governanceAppeals.map(\.state),
+            [.receiptChallenged, .reliefReview, .reinstatedWithBounds]
+        )
+        XCTAssertEqual(
+            experience.governanceAppealReliefRequests(for: "appeal-coach-retry-ack").map(\.state),
+            [.pendingReview]
+        )
+        XCTAssertEqual(
+            experience.governanceAppealEvidenceRoutes(for: "appeal-approval-reset-relief").map(\.state),
+            [.routedToReview]
+        )
+        XCTAssertEqual(
+            experience.governanceAppealDecisions(for: "appeal-cleanup-reinstatement").map(\.state),
+            [.reinstatedWithLimits]
+        )
+        XCTAssertEqual(
+            experience.governanceAppealHistory(for: "appeal-approval-reset-relief").map(\.state),
+            [.reliefRecorded]
+        )
+        XCTAssertEqual(
+            experience.governanceAppeal(with: "appeal-coach-retry-ack")?.challengedReceiptLabel,
+            "GOV-241-retry-ack.pending"
+        )
+        XCTAssertEqual(
+            experience.governanceAppealBoundaryLabel,
+            "Appeals can challenge receipts and request relief, but they never bypass local denial or reopen sealed authority paths implicitly."
+        )
+        XCTAssertEqual(
+            experience.governanceAppealRoutingPolicyLabel,
+            "Appeal evidence stays attached to the same audit, export, and archive trails so routing remains explicit."
+        )
+        XCTAssertEqual(
+            experience.governanceAppealReinstatementPolicyLabel,
+            "Denial, bounded relief, and reinstatement history stay on one appeal trail so reopened access never looks automatic."
+        )
+    }
+
     func testReviewShellSeedsTakeListAndDetailOrdering() {
         let experience = CaptureShellExperience.preview
 
@@ -451,6 +498,28 @@ final class STSCaptureTests: XCTestCase {
         XCTAssertEqual(exportMetrics[0].value, "3 staged")
         XCTAssertEqual(exportMetrics[1].value, "1 pending")
         XCTAssertEqual(exportMetrics[2].value, "3 recorded")
+    }
+
+    func testAppealModePanelsAndMetricsReflectReceiptChallengeLaw() {
+        let experience = CaptureShellExperience.preview
+
+        let appealPanels = experience.panels(for: .appeal)
+        XCTAssertEqual(
+            appealPanels.map(\.id),
+            ["panel-appeal-summary", "panel-appeal-history"]
+        )
+        XCTAssertTrue(appealPanels[0].bulletPoints.contains("Retry-only receipt challenge stays bound to archive handoff: Receipt challenged · Acknowledge retry-only handoff without reopening live authority"))
+        XCTAssertEqual(appealPanels[0].footer, "Appeals can challenge receipts and request relief, but they never bypass local denial or reopen sealed authority paths implicitly.")
+        XCTAssertEqual(appealPanels[1].footer, "Denial, bounded relief, and reinstatement history stay on one appeal trail so reopened access never looks automatic.")
+
+        let appealMetrics = experience.statusMetrics(for: .appeal)
+        XCTAssertEqual(
+            appealMetrics.map(\.id),
+            ["metric-appeal-open", "metric-appeal-relief", "metric-appeal-history"]
+        )
+        XCTAssertEqual(appealMetrics[0].value, "3 tracked")
+        XCTAssertEqual(appealMetrics[1].value, "1 pending")
+        XCTAssertEqual(appealMetrics[2].value, "3 recorded")
     }
 
     func testRecoveryModePanelsAndMetricsReflectExplicitLocalRestoreTruth() {
