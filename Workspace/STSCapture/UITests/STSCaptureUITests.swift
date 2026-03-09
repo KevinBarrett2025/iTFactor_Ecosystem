@@ -58,12 +58,16 @@ final class STSCaptureUITests: XCTestCase {
         XCTAssertTrue(remoteButton.waitForExistence(timeout: 2))
         remoteButton.tap()
 
-        XCTAssertTrue(app.staticTexts["Remote presence stays visible before any command can land"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Remote governance keeps presence visible before authority changes"].waitForExistence(timeout: 2))
 
         app.swipeUp()
 
-        XCTAssertTrue(app.staticTexts["Remote commands queue up as requests, not silent actions"].waitForExistence(timeout: 2))
-        XCTAssertTrue(app.staticTexts["Approve pause and note jump?"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Choose the exported-proof or authority dispute to review"].waitForExistence(timeout: 2))
+
+        app.swipeUp()
+
+        XCTAssertTrue(app.staticTexts["Governance receipts and acknowledgements stay tied to the dispute"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Decision history keeps overrides and revocations attached to the same trail"].waitForExistence(timeout: 2))
 
         let reviewButton = app.buttons["stscapture-mode-review-button"]
         XCTAssertTrue(reviewButton.waitForExistence(timeout: 2))

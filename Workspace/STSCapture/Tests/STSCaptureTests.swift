@@ -250,6 +250,44 @@ final class STSCaptureTests: XCTestCase {
         )
     }
 
+    func testRemoteGovernanceShellSeedsDisputesResolutionsReceiptsAndHistory() {
+        let experience = CaptureShellExperience.preview
+
+        XCTAssertEqual(experience.defaultRemoteGovernanceDisputeID, "remote-dispute-coach-handoff")
+        XCTAssertEqual(
+            experience.remoteGovernanceDisputes.map(\.id),
+            ["remote-dispute-coach-handoff", "remote-dispute-approval-reset", "remote-dispute-cleanup-closure"]
+        )
+        XCTAssertEqual(
+            experience.remoteGovernanceDisputes.map(\.state),
+            [.pendingAcknowledgement, .overrideReview, .closedLocally]
+        )
+        XCTAssertEqual(
+            experience.remoteAuthorityResolutions(for: "remote-dispute-approval-reset").map(\.state),
+            [.revokedLocally]
+        )
+        XCTAssertEqual(
+            experience.remoteGovernanceReceipts(for: "remote-dispute-coach-handoff").map(\.state),
+            [.pendingAcknowledgement]
+        )
+        XCTAssertEqual(
+            experience.remoteDecisionHistory(for: "remote-dispute-cleanup-closure").map(\.state),
+            [.acknowledgedRemotely]
+        )
+        XCTAssertEqual(
+            experience.remoteGovernanceDispute(with: "remote-dispute-coach-handoff")?.exportProofLabel,
+            "Coach handoff retry packet"
+        )
+        XCTAssertEqual(
+            experience.remoteGovernanceBoundaryLabel,
+            "Governance receipts can acknowledge remote review, but they never reopen control without a fresh local decision."
+        )
+        XCTAssertEqual(
+            experience.remoteAcknowledgementPolicyLabel,
+            "Acknowledgement, override, and revoke history stays attached to the same dispute trail so exported proof never becomes implicit."
+        )
+    }
+
     func testReviewShellSeedsTakeListAndDetailOrdering() {
         let experience = CaptureShellExperience.preview
 
@@ -300,25 +338,26 @@ final class STSCaptureTests: XCTestCase {
         XCTAssertEqual(captureMetrics[2].value, "Tracked with local override")
     }
 
-    func testRemoteModePanelsAndMetricsReflectQueuedRequestLaw() {
+    func testRemoteModePanelsAndMetricsReflectGovernanceDisputeLaw() {
         let experience = CaptureShellExperience.preview
 
         let remotePanels = experience.panels(for: .remote)
         XCTAssertEqual(
             remotePanels.map(\.id),
-            ["panel-remote-presence", "panel-remote-queue"]
+            ["panel-remote-governance", "panel-remote-history"]
         )
-        XCTAssertTrue(remotePanels[0].bulletPoints.contains("Zoe Chen: Pause/resume and note jumps when locally approved"))
-        XCTAssertEqual(remotePanels[1].footer, "Trust posture: Local authority enforced")
+        XCTAssertTrue(remotePanels[0].bulletPoints.contains("Coach handoff packet disputed after retry hold: Awaiting acknowledgement · Issue retry acknowledgement without reopening remote authority"))
+        XCTAssertEqual(remotePanels[0].footer, "Governance receipts can acknowledge remote review, but they never reopen control without a fresh local decision.")
+        XCTAssertEqual(remotePanels[1].footer, "Acknowledgement, override, and revoke history stays attached to the same dispute trail so exported proof never becomes implicit.")
 
         let remoteMetrics = experience.statusMetrics(for: .remote)
         XCTAssertEqual(
             remoteMetrics.map(\.id),
-            ["metric-remote-presence", "metric-remote-requests", "metric-remote-trust"]
+            ["metric-remote-disputes", "metric-remote-acknowledgements", "metric-remote-history"]
         )
-        XCTAssertEqual(remoteMetrics[0].value, "2 visible")
-        XCTAssertEqual(remoteMetrics[1].value, "3 queued")
-        XCTAssertEqual(remoteMetrics[2].value, "Local authority enforced")
+        XCTAssertEqual(remoteMetrics[0].value, "3 tracked")
+        XCTAssertEqual(remoteMetrics[1].value, "1 pending")
+        XCTAssertEqual(remoteMetrics[2].value, "3 recorded")
     }
 
     func testApprovalModePanelsAndMetricsReflectVisibleAdminLaw() {

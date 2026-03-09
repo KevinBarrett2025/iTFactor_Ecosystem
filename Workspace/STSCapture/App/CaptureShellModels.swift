@@ -47,7 +47,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         case .audit:
             "Review recovery evidence, breaches, and local remediation before authority continues."
         case .remote:
-            "Review remote presence, approvals, and request-based control before commands apply locally."
+            "Review remote disputes, acknowledgements, and local-first authority resolutions before commands can reopen control."
         case .capture:
             "Hold the actor-safe authority surface for recording and prompt truth."
         case .review:
@@ -269,6 +269,88 @@ struct CaptureRemoteCommandOutcome: Identifiable, Hashable {
 
     var accessibilityIdentifier: String {
         "stscapture-remote-outcome-\(id)"
+    }
+}
+
+enum CaptureRemoteGovernanceDisputeState: String, Hashable {
+    case pendingAcknowledgement = "Awaiting acknowledgement"
+    case overrideReview = "Override review"
+    case closedLocally = "Closed locally"
+}
+
+struct CaptureRemoteGovernanceDispute: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let detail: String
+    let remotePartyLabel: String
+    let exportProofLabel: String
+    let requestedResolutionLabel: String
+    let state: CaptureRemoteGovernanceDisputeState
+
+    var accessibilityIdentifier: String {
+        "stscapture-remote-governance-dispute-\(id)"
+    }
+}
+
+enum CaptureRemoteAuthorityResolutionState: String, Hashable {
+    case reviewLocally = "Review locally"
+    case overrideApplied = "Override applied"
+    case revokedLocally = "Revoked locally"
+}
+
+struct CaptureRemoteAuthorityResolution: Identifiable, Hashable {
+    let id: String
+    let disputeID: String
+    let title: String
+    let detail: String
+    let state: CaptureRemoteAuthorityResolutionState
+    let ownerLabel: String
+    let nextStepLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-remote-resolution-\(id)"
+    }
+}
+
+enum CaptureRemoteGovernanceReceiptState: String, Hashable {
+    case pendingAcknowledgement = "Awaiting acknowledgement"
+    case acknowledgedRemotely = "Acknowledged remotely"
+    case overrideNoticeIssued = "Override notice issued"
+}
+
+struct CaptureRemoteGovernanceReceipt: Identifiable, Hashable {
+    let id: String
+    let disputeID: String
+    let title: String
+    let detail: String
+    let state: CaptureRemoteGovernanceReceiptState
+    let timestampLabel: String
+    let receiptLabel: String
+    let acknowledgementLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-remote-governance-receipt-\(id)"
+    }
+}
+
+enum CaptureRemoteDecisionHistoryState: String, Hashable {
+    case loggedLocally = "Logged locally"
+    case acknowledgedRemotely = "Acknowledged remotely"
+    case revocationRecorded = "Revocation recorded"
+}
+
+struct CaptureRemoteDecisionHistoryEntry: Identifiable, Hashable {
+    let id: String
+    let disputeID: String
+    let title: String
+    let detail: String
+    let state: CaptureRemoteDecisionHistoryState
+    let timestampLabel: String
+    let actorLabel: String
+    let artifactLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-remote-decision-history-\(id)"
     }
 }
 
@@ -762,8 +844,14 @@ struct CaptureShellExperience {
     let remotePresence: [CaptureRemotePresence]
     let remoteCommandRequests: [CaptureRemoteCommandRequest]
     let remoteCommandOutcomes: [CaptureRemoteCommandOutcome]
+    let remoteGovernanceDisputes: [CaptureRemoteGovernanceDispute]
+    let remoteAuthorityResolutions: [CaptureRemoteAuthorityResolution]
+    let remoteGovernanceReceipts: [CaptureRemoteGovernanceReceipt]
+    let remoteDecisionHistory: [CaptureRemoteDecisionHistoryEntry]
     let remoteTrustStateLabel: String
     let remoteApprovalPolicyLabel: String
+    let remoteGovernanceBoundaryLabel: String
+    let remoteAcknowledgementPolicyLabel: String
     let approvalResetPolicyLabel: String
     let reviewTakes: [CaptureReviewTake]
     let exportProfiles: [CaptureExportProfile]
@@ -1398,8 +1486,132 @@ struct CaptureShellExperience {
                     timestampLabel: "Now"
                 ),
             ],
+            remoteGovernanceDisputes: [
+                CaptureRemoteGovernanceDispute(
+                    id: "remote-dispute-coach-handoff",
+                    title: "Coach handoff packet disputed after retry hold",
+                    detail: "Zoe requested acknowledgement that the withheld coach packet will only retry through the bounded export path, not through live control.",
+                    remotePartyLabel: "Zoe Chen · remote coach",
+                    exportProofLabel: "Coach handoff retry packet",
+                    requestedResolutionLabel: "Issue retry acknowledgement without reopening remote authority",
+                    state: .pendingAcknowledgement
+                ),
+                CaptureRemoteGovernanceDispute(
+                    id: "remote-dispute-approval-reset",
+                    title: "Fresh-grant override request remains revoked",
+                    detail: "The remote coach challenged the approval reset and asked for elevated pause control to reopen before the next take.",
+                    remotePartyLabel: "Zoe Chen · remote coach",
+                    exportProofLabel: "Approval reset evidence packet",
+                    requestedResolutionLabel: "Keep elevated control revoked until a fresh local grant exists",
+                    state: .overrideReview
+                ),
+                CaptureRemoteGovernanceDispute(
+                    id: "remote-dispute-cleanup-closure",
+                    title: "Cleanup closure summary acknowledged as final",
+                    detail: "The shared cleanup closure summary was reviewed remotely and no further override or resend path is requested.",
+                    remotePartyLabel: "Mason Park · director reviewer",
+                    exportProofLabel: "Cleanup closure packet",
+                    requestedResolutionLabel: "Keep the closure summary recorded as final",
+                    state: .closedLocally
+                ),
+            ],
+            remoteAuthorityResolutions: [
+                CaptureRemoteAuthorityResolution(
+                    id: "remote-resolution-coach-handoff",
+                    disputeID: "remote-dispute-coach-handoff",
+                    title: "Hold retry path inside Export until acknowledgement lands",
+                    detail: "The actor can acknowledge the retry boundary, but the packet cannot re-enter live control or silent transport while the dispute stays open.",
+                    state: .reviewLocally,
+                    ownerLabel: "Local actor authority",
+                    nextStepLabel: "Issue the retry acknowledgement from the governance receipt lane"
+                ),
+                CaptureRemoteAuthorityResolution(
+                    id: "remote-resolution-approval-reset",
+                    disputeID: "remote-dispute-approval-reset",
+                    title: "Keep elevated authority revoked after the reset",
+                    detail: "Remote presence may remain visible, but elevated pause and note-jump control stay closed until a fresh local grant is recorded.",
+                    state: .revokedLocally,
+                    ownerLabel: "Approval boundary",
+                    nextStepLabel: "Fresh local grant required before any elevated request returns"
+                ),
+                CaptureRemoteAuthorityResolution(
+                    id: "remote-resolution-cleanup-closure",
+                    disputeID: "remote-dispute-cleanup-closure",
+                    title: "Accept closure acknowledgement without reopening the packet",
+                    detail: "The shared summary can be acknowledged remotely while the full cleanup packet stays sealed in local history.",
+                    state: .overrideApplied,
+                    ownerLabel: "Audit export boundary",
+                    nextStepLabel: "Keep the packet sealed unless a new local share is issued"
+                ),
+            ],
+            remoteGovernanceReceipts: [
+                CaptureRemoteGovernanceReceipt(
+                    id: "remote-receipt-coach-handoff",
+                    disputeID: "remote-dispute-coach-handoff",
+                    title: "Retry acknowledgement still needs remote confirmation",
+                    detail: "The governance receipt draft exists locally, but it cannot finalize until the remote coach acknowledges the retry-only boundary.",
+                    state: .pendingAcknowledgement,
+                    timestampLabel: "Now",
+                    receiptLabel: "GOV-241-retry-ack.pending",
+                    acknowledgementLabel: "Remote acknowledgement required before retry"
+                ),
+                CaptureRemoteGovernanceReceipt(
+                    id: "remote-receipt-approval-reset",
+                    disputeID: "remote-dispute-approval-reset",
+                    title: "Fresh-grant override notice issued",
+                    detail: "The remote coach received a governance notice that the approval reset remains in effect until a fresh local grant is recorded.",
+                    state: .overrideNoticeIssued,
+                    timestampLabel: "2m ago",
+                    receiptLabel: "GOV-241-reset-override.notice",
+                    acknowledgementLabel: "Override notice issued; fresh grant still required"
+                ),
+                CaptureRemoteGovernanceReceipt(
+                    id: "remote-receipt-cleanup-closure",
+                    disputeID: "remote-dispute-cleanup-closure",
+                    title: "Cleanup closure acknowledgement recorded",
+                    detail: "The remote reviewer acknowledged the bounded closure summary without requesting a reopen or broader transport path.",
+                    state: .acknowledgedRemotely,
+                    timestampLabel: "9m ago",
+                    receiptLabel: "GOV-241-cleanup-ack.receipt",
+                    acknowledgementLabel: "Remote reviewer accepted the final closure summary"
+                ),
+            ],
+            remoteDecisionHistory: [
+                CaptureRemoteDecisionHistoryEntry(
+                    id: "remote-history-coach-handoff",
+                    disputeID: "remote-dispute-coach-handoff",
+                    title: "Retry-only boundary logged for coach packet",
+                    detail: "The actor preserved the retry-only export rule and attached the remote acknowledgement draft to the same dispute trail.",
+                    state: .loggedLocally,
+                    timestampLabel: "Now",
+                    actorLabel: "Actor upheld local export boundary",
+                    artifactLabel: "retry_ack_draft.json"
+                ),
+                CaptureRemoteDecisionHistoryEntry(
+                    id: "remote-history-approval-reset",
+                    disputeID: "remote-dispute-approval-reset",
+                    title: "Approval reset revocation recorded",
+                    detail: "The governance history shows that the approval reset stayed authoritative and no elevated request path reopened.",
+                    state: .revocationRecorded,
+                    timestampLabel: "3m ago",
+                    actorLabel: "Actor kept elevated authority revoked",
+                    artifactLabel: "approval_reset_notice.json"
+                ),
+                CaptureRemoteDecisionHistoryEntry(
+                    id: "remote-history-cleanup-closure",
+                    disputeID: "remote-dispute-cleanup-closure",
+                    title: "Cleanup closure acknowledged without override",
+                    detail: "The remote reviewer accepted the summary receipt and the local packet remained sealed.",
+                    state: .acknowledgedRemotely,
+                    timestampLabel: "9m ago",
+                    actorLabel: "Remote reviewer acknowledged the final summary",
+                    artifactLabel: "cleanup_ack_receipt.json"
+                ),
+            ],
             remoteTrustStateLabel: "Local authority enforced",
             remoteApprovalPolicyLabel: "Join approvals can open presence, but elevated commands still require per-request confirmation.",
+            remoteGovernanceBoundaryLabel: "Governance receipts can acknowledge remote review, but they never reopen control without a fresh local decision.",
+            remoteAcknowledgementPolicyLabel: "Acknowledgement, override, and revoke history stays attached to the same dispute trail so exported proof never becomes implicit.",
             approvalResetPolicyLabel: "Revoking or resetting remote authority clears queued elevated requests locally before any reconnect path begins.",
             reviewTakes: [
                 CaptureReviewTake(
@@ -1885,6 +2097,10 @@ struct CaptureShellExperience {
         remoteCommandRequests.first?.id
     }
 
+    var defaultRemoteGovernanceDisputeID: String? {
+        remoteGovernanceDisputes.first?.id
+    }
+
     var defaultExportProfileID: String? {
         exportProfiles.first?.id
     }
@@ -1905,6 +2121,26 @@ struct CaptureShellExperience {
     func remoteCommandRequest(with id: String?) -> CaptureRemoteCommandRequest? {
         guard let id else { return nil }
         return remoteCommandRequests.first(where: { $0.id == id })
+    }
+
+    func remoteGovernanceDispute(with id: String?) -> CaptureRemoteGovernanceDispute? {
+        guard let id else { return nil }
+        return remoteGovernanceDisputes.first(where: { $0.id == id })
+    }
+
+    func remoteAuthorityResolutions(for disputeID: String?) -> [CaptureRemoteAuthorityResolution] {
+        guard let disputeID else { return [] }
+        return remoteAuthorityResolutions.filter { $0.disputeID == disputeID }
+    }
+
+    func remoteGovernanceReceipts(for disputeID: String?) -> [CaptureRemoteGovernanceReceipt] {
+        guard let disputeID else { return [] }
+        return remoteGovernanceReceipts.filter { $0.disputeID == disputeID }
+    }
+
+    func remoteDecisionHistory(for disputeID: String?) -> [CaptureRemoteDecisionHistoryEntry] {
+        guard let disputeID else { return [] }
+        return remoteDecisionHistory.filter { $0.disputeID == disputeID }
     }
 
     func approvalParticipant(with id: String?) -> CaptureApprovalParticipant? {
@@ -2087,20 +2323,20 @@ struct CaptureShellExperience {
         case .remote:
             [
                 CaptureShellPanel(
-                    id: "panel-remote-presence",
-                    eyebrow: "Presence",
-                    title: "Remote participation stays visible without silent takeover",
-                    summary: "Remote coach and reader presence can connect early, but the local device remains the authority surface for capture truth.",
-                    bulletPoints: remotePresence.map { "\($0.displayName): \($0.authorityScope)" },
-                    footer: remoteApprovalPolicyLabel
+                    id: "panel-remote-governance",
+                    eyebrow: "Governance",
+                    title: "Remote disputes and exported-proof decisions stay explicit",
+                    summary: "The remote shell keeps exported-proof disputes, override review, and revoke posture visible so authority never drifts into implicit remote control.",
+                    bulletPoints: remoteGovernanceDisputes.map { "\($0.title): \($0.state.rawValue) · \($0.requestedResolutionLabel)" },
+                    footer: remoteGovernanceBoundaryLabel
                 ),
                 CaptureShellPanel(
-                    id: "panel-remote-queue",
-                    eyebrow: "Requests",
-                    title: "Command requests stay queued until local review is complete",
-                    summary: "The shell distinguishes advisory, guarded, and elevated requests so the actor never loses track of control boundaries.",
-                    bulletPoints: remoteCommandRequests.map { "\($0.commandLabel): \($0.status.rawValue)" },
-                    footer: "Trust posture: \(remoteTrustStateLabel)"
+                    id: "panel-remote-history",
+                    eyebrow: "Decision History",
+                    title: "Acknowledgements, overrides, and revocations stay tied to the same dispute trail",
+                    summary: "The remote shell keeps the local history of governance receipts and decisions visible after exported proof is challenged or acknowledged.",
+                    bulletPoints: remoteDecisionHistory.map { "\($0.title): \($0.state.rawValue)" },
+                    footer: remoteAcknowledgementPolicyLabel
                 ),
             ]
         case .capture:
@@ -2263,9 +2499,9 @@ struct CaptureShellExperience {
             ]
         case .remote:
             [
-                CaptureShellMetric(id: "metric-remote-presence", title: "Presence", value: "\(remotePresence.count) visible", symbolName: "dot.radiowaves.left.and.right"),
-                CaptureShellMetric(id: "metric-remote-requests", title: "Requests", value: "\(remoteCommandRequests.count) queued", symbolName: "list.bullet.rectangle"),
-                CaptureShellMetric(id: "metric-remote-trust", title: "Trust", value: remoteTrustStateLabel, symbolName: "checkmark.shield"),
+                CaptureShellMetric(id: "metric-remote-disputes", title: "Disputes", value: "\(remoteGovernanceDisputes.count) tracked", symbolName: "exclamationmark.bubble"),
+                CaptureShellMetric(id: "metric-remote-acknowledgements", title: "Acks", value: "\(remoteGovernanceReceipts.filter { $0.state == .pendingAcknowledgement }.count) pending", symbolName: "checkmark.message"),
+                CaptureShellMetric(id: "metric-remote-history", title: "History", value: "\(remoteDecisionHistory.count) recorded", symbolName: "clock.arrow.trianglehead.counterclockwise.rotate.90"),
             ]
         case .capture:
             [

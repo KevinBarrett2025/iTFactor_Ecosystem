@@ -671,13 +671,27 @@ struct CaptureRemoteControlShellCanvas: View {
     let selectedJoinRequest: CaptureJoinRequest?
     @Binding var selectedRemoteRequestID: String?
     let selectedRemoteRequest: CaptureRemoteCommandRequest?
+    @Binding var selectedGovernanceDisputeID: String?
+    let selectedGovernanceDispute: CaptureRemoteGovernanceDispute?
+
+    private var selectedResolutions: [CaptureRemoteAuthorityResolution] {
+        experience.remoteAuthorityResolutions(for: selectedGovernanceDispute?.id)
+    }
+
+    private var selectedReceipts: [CaptureRemoteGovernanceReceipt] {
+        experience.remoteGovernanceReceipts(for: selectedGovernanceDispute?.id)
+    }
+
+    private var selectedHistory: [CaptureRemoteDecisionHistoryEntry] {
+        experience.remoteDecisionHistory(for: selectedGovernanceDispute?.id)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             CaptureCanvasCard(
                 eyebrow: "Presence",
-                title: "Remote presence stays visible before any command can land",
-                summary: "Coach and support surfaces can connect early, but the local device remains the authority for capture truth and final approval.",
+                title: "Remote governance keeps presence visible before authority changes",
+                summary: "Coach and support surfaces can connect early, but the local device still owns capture truth, dispute review, and every exported-proof acknowledgement.",
                 style: experience.cardStyle
             ) {
                 VStack(spacing: 12) {
@@ -694,8 +708,8 @@ struct CaptureRemoteControlShellCanvas: View {
 
             CaptureCanvasCard(
                 eyebrow: "Approval",
-                title: "Join approval and authority escalation stay deliberate",
-                summary: "Presence does not equal control. The remote shell keeps requested scope and escalation policy visible before anything changes locally.",
+                title: "Join approval and escalation still stop at local governance",
+                summary: "Presence does not equal control. Requested scope, dispute boundaries, and revocation posture stay visible before anything changes locally.",
                 style: experience.cardStyle
             ) {
                 VStack(alignment: .leading, spacing: 12) {
@@ -793,8 +807,8 @@ struct CaptureRemoteControlShellCanvas: View {
 
             CaptureCanvasCard(
                 eyebrow: "Request Queue",
-                title: "Remote commands queue up as requests, not silent actions",
-                summary: "The local shell distinguishes advisory, guarded, and elevated intent before any request can change prompt, take, or recording state.",
+                title: "Remote intent stays queued beside the governance trail",
+                summary: "The shell still distinguishes advisory, guarded, and elevated intent before any request can change prompt, take, or recording state.",
                 style: experience.cardStyle
             ) {
                 VStack(alignment: .leading, spacing: 12) {
@@ -924,9 +938,163 @@ struct CaptureRemoteControlShellCanvas: View {
             }
 
             CaptureCanvasCard(
+                eyebrow: "Governance Summary",
+                title: "Choose the exported-proof or authority dispute to review",
+                summary: "Disputes stay attached to the exact packet, reset notice, or closure summary that triggered them, so acknowledgements and overrides remain explicit.",
+                style: experience.cardStyle
+            ) {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(spacing: 12) {
+                        CaptureStatusMetric(
+                            title: "Disputes",
+                            value: "\(experience.remoteGovernanceDisputes.count)",
+                            symbolName: "exclamationmark.bubble"
+                        )
+                        CaptureStatusMetric(
+                            title: "Pending Acks",
+                            value: "\(experience.remoteGovernanceReceipts.filter { $0.state == .pendingAcknowledgement }.count)",
+                            symbolName: "checkmark.message"
+                        )
+                    }
+
+                    HStack(spacing: 12) {
+                        CaptureStatusMetric(
+                            title: "Overrides",
+                            value: "\(experience.remoteAuthorityResolutions.filter { $0.state == .overrideApplied }.count)",
+                            symbolName: "checkmark.shield"
+                        )
+                        CaptureStatusMetric(
+                            title: "Revoked",
+                            value: "\(experience.remoteAuthorityResolutions.filter { $0.state == .revokedLocally }.count)",
+                            symbolName: "lock.shield"
+                        )
+                    }
+
+                    VStack(spacing: 12) {
+                        ForEach(experience.remoteGovernanceDisputes) { dispute in
+                            let isSelected = dispute.id == selectedGovernanceDispute?.id
+
+                            Button {
+                                selectedGovernanceDisputeID = dispute.id
+                            } label: {
+                                CaptureRemoteGovernanceDisputeRow(
+                                    dispute: dispute,
+                                    isSelected: isSelected,
+                                    style: experience.cardStyle,
+                                    chipStyle: experience.chipStyle,
+                                    primaryStyle: experience.primaryStyle
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+            .accessibilityIdentifier("stscapture-remote-governance-disputes")
+
+            if let selectedGovernanceDispute {
+                CaptureCanvasCard(
+                    eyebrow: "Selected Dispute",
+                    title: selectedGovernanceDispute.title,
+                    summary: selectedGovernanceDispute.detail,
+                    style: experience.cardStyle
+                ) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(spacing: 8) {
+                            CaptureShellChip(
+                                text: selectedGovernanceDispute.state.rawValue,
+                                foreground: .white,
+                                background: selectedGovernanceDispute.state.tintColor
+                            )
+                            CaptureShellChip(
+                                text: selectedGovernanceDispute.remotePartyLabel,
+                                foreground: experience.chipStyle.foregroundColor.swiftUIColor,
+                                background: experience.chipStyle.backgroundColor.swiftUIColor
+                            )
+                        }
+
+                        Text(selectedGovernanceDispute.exportProofLabel)
+                            .font(.headline)
+                            .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor)
+
+                        Text(selectedGovernanceDispute.requestedResolutionLabel)
+                            .font(.subheadline)
+                            .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.78))
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        Text(experience.remoteGovernanceBoundaryLabel)
+                            .font(.footnote)
+                            .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.72))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .accessibilityIdentifier("stscapture-remote-governance-detail")
+            }
+
+            if !selectedResolutions.isEmpty {
+                CaptureCanvasCard(
+                    eyebrow: "Authority Resolution",
+                    title: "Override and revoke paths stay local-first",
+                    summary: "The selected dispute shows whether the actor is still reviewing locally, keeping authority revoked, or acknowledging a bounded override.",
+                    style: experience.cardStyle
+                ) {
+                    VStack(spacing: 12) {
+                        ForEach(selectedResolutions) { resolution in
+                            CaptureRemoteAuthorityResolutionRow(
+                                resolution: resolution,
+                                style: experience.cardStyle,
+                                chipStyle: experience.chipStyle
+                            )
+                        }
+                    }
+                }
+                .accessibilityIdentifier("stscapture-remote-governance-resolution-shell")
+            }
+
+            if !selectedReceipts.isEmpty {
+                CaptureCanvasCard(
+                    eyebrow: "Governance Receipts",
+                    title: "Governance receipts and acknowledgements stay tied to the dispute",
+                    summary: "Receipt drafts, issued notices, and accepted acknowledgements remain attached to the same dispute trail instead of becoming hidden delivery state.",
+                    style: experience.cardStyle
+                ) {
+                    VStack(spacing: 12) {
+                        ForEach(selectedReceipts) { receipt in
+                            CaptureRemoteGovernanceReceiptRow(
+                                receipt: receipt,
+                                style: experience.cardStyle,
+                                chipStyle: experience.chipStyle
+                            )
+                        }
+                    }
+                }
+                .accessibilityIdentifier("stscapture-remote-governance-receipt-shell")
+            }
+
+            if !selectedHistory.isEmpty {
+                CaptureCanvasCard(
+                    eyebrow: "Decision History",
+                    title: "Decision history keeps overrides and revocations attached to the same trail",
+                    summary: "Every logged local decision, remote acknowledgement, and revocation record stays visible on the same governance path as the dispute itself.",
+                    style: experience.cardStyle
+                ) {
+                    VStack(spacing: 12) {
+                        ForEach(selectedHistory) { entry in
+                            CaptureRemoteDecisionHistoryRow(
+                                entry: entry,
+                                style: experience.cardStyle,
+                                chipStyle: experience.chipStyle
+                            )
+                        }
+                    }
+                }
+                .accessibilityIdentifier("stscapture-remote-governance-history-shell")
+            }
+
+            CaptureCanvasCard(
                 eyebrow: "Outcomes",
-                title: "Recent remote outcomes and trust posture stay visible",
-                summary: "Even after a request resolves, the shell keeps recent outcomes visible so the actor can see what happened and why.",
+                title: "Recent remote outcomes stay visible beside the governance trail",
+                summary: "Request execution outcomes remain readable after a decision so the actor can compare live command intent with the recorded governance path.",
                 style: experience.cardStyle
             ) {
                 VStack(spacing: 12) {
@@ -1960,25 +2128,38 @@ struct CaptureRemoteControlInspectorPane: View {
     let experience: CaptureShellExperience
     let selectedJoinRequest: CaptureJoinRequest?
     let selectedRemoteRequest: CaptureRemoteCommandRequest?
+    let selectedGovernanceDispute: CaptureRemoteGovernanceDispute?
+
+    private var selectedResolution: CaptureRemoteAuthorityResolution? {
+        experience.remoteAuthorityResolutions(for: selectedGovernanceDispute?.id).first
+    }
+
+    private var selectedReceipt: CaptureRemoteGovernanceReceipt? {
+        experience.remoteGovernanceReceipts(for: selectedGovernanceDispute?.id).first
+    }
+
+    private var selectedHistory: CaptureRemoteDecisionHistoryEntry? {
+        experience.remoteDecisionHistory(for: selectedGovernanceDispute?.id).first
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            CaptureInspectorCard(title: "Selected Request", style: experience.cardStyle) {
+            CaptureInspectorCard(title: "Selected Governance", style: experience.cardStyle) {
                 VStack(alignment: .leading, spacing: 10) {
                     CaptureInspectorTile(
-                        title: "Command",
-                        detail: selectedRemoteRequest?.commandLabel ?? "No request selected",
-                        symbolName: "command"
+                        title: "Dispute",
+                        detail: selectedGovernanceDispute?.title ?? "No dispute selected",
+                        symbolName: selectedGovernanceDispute?.state.symbolName ?? "exclamationmark.bubble"
                     )
                     CaptureInspectorTile(
-                        title: "Requested by",
-                        detail: selectedRemoteRequest?.requestedBy ?? "Remote coach",
-                        symbolName: "person.badge.plus"
+                        title: "Proof",
+                        detail: selectedGovernanceDispute?.exportProofLabel ?? "Select a dispute to inspect its proof path",
+                        symbolName: "shippingbox"
                     )
                     CaptureInspectorTile(
-                        title: "Trust",
-                        detail: selectedRemoteRequest?.trustLevel.rawValue ?? experience.remoteTrustStateLabel,
-                        symbolName: "checkmark.shield"
+                        title: "Remote party",
+                        detail: selectedGovernanceDispute?.remotePartyLabel ?? "Remote coach",
+                        symbolName: "person.badge.shield.checkmark"
                     )
                 }
             }
@@ -1992,33 +2173,33 @@ struct CaptureRemoteControlInspectorPane: View {
                     )
                     CaptureInspectorTile(
                         title: "Policy",
-                        detail: experience.remoteTrustStateLabel,
+                        detail: experience.remoteGovernanceBoundaryLabel,
                         symbolName: "lock.shield"
                     )
                     CaptureInspectorTile(
-                        title: "Connection",
-                        detail: experience.connectionQualityLabel,
-                        symbolName: "dot.radiowaves.left.and.right"
+                        title: "Acknowledgement",
+                        detail: experience.remoteAcknowledgementPolicyLabel,
+                        symbolName: "checkmark.message"
                     )
                 }
             }
 
-            CaptureInspectorCard(title: "Recent Outcomes", style: experience.cardStyle) {
+            CaptureInspectorCard(title: "Trail", style: experience.cardStyle) {
                 VStack(alignment: .leading, spacing: 10) {
                     CaptureInspectorTile(
-                        title: "Visible presence",
-                        detail: "\(experience.remotePresence.count) surfaces",
-                        symbolName: "wave.3.right.circle"
+                        title: "Request focus",
+                        detail: selectedRemoteRequest?.commandLabel ?? "No request selected",
+                        symbolName: "command"
                     )
                     CaptureInspectorTile(
-                        title: "Queued requests",
-                        detail: "\(experience.remoteCommandRequests.count)",
-                        symbolName: "list.bullet.rectangle"
+                        title: "Resolution",
+                        detail: selectedResolution?.state.rawValue ?? "Local review pending",
+                        symbolName: selectedResolution?.state.symbolName ?? "lock.shield"
                     )
                     CaptureInspectorTile(
-                        title: "Latest outcome",
-                        detail: experience.remoteCommandOutcomes.first?.status.rawValue ?? "Queued",
-                        symbolName: "checkmark.message"
+                        title: "Receipt / history",
+                        detail: "\(selectedReceipt?.receiptLabel ?? "No receipt") · \(selectedHistory?.artifactLabel ?? "No history artifact")",
+                        symbolName: selectedReceipt?.state.symbolName ?? "clock.arrow.trianglehead.counterclockwise.rotate.90"
                     )
                 }
             }
@@ -3008,6 +3189,234 @@ private struct CaptureRemoteOutcomeRow: View {
     }
 }
 
+private struct CaptureRemoteGovernanceDisputeRow: View {
+    let dispute: CaptureRemoteGovernanceDispute
+    let isSelected: Bool
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+    let primaryStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: dispute.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(dispute.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(dispute.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(dispute.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(dispute.exportProofLabel)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: dispute.state.rawValue,
+                    foreground: .white,
+                    background: dispute.state.tintColor
+                )
+                CaptureShellChip(
+                    text: dispute.remotePartyLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(isSelected ? primaryStyle.backgroundColor.swiftUIColor.opacity(0.12) : style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(isSelected ? primaryStyle.backgroundColor.swiftUIColor : (style.borderColor?.swiftUIColor ?? .clear), lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(dispute.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureRemoteAuthorityResolutionRow: View {
+    let resolution: CaptureRemoteAuthorityResolution
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: resolution.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(resolution.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(resolution.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(resolution.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(resolution.nextStepLabel)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: resolution.state.rawValue,
+                    foreground: .white,
+                    background: resolution.state.tintColor
+                )
+                CaptureShellChip(
+                    text: resolution.ownerLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(resolution.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureRemoteGovernanceReceiptRow: View {
+    let receipt: CaptureRemoteGovernanceReceipt
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: receipt.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(receipt.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(receipt.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(receipt.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(receipt.acknowledgementLabel)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: receipt.state.rawValue,
+                    foreground: .white,
+                    background: receipt.state.tintColor
+                )
+                Text(receipt.timestampLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+                CaptureShellChip(
+                    text: receipt.receiptLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(receipt.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureRemoteDecisionHistoryRow: View {
+    let entry: CaptureRemoteDecisionHistoryEntry
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: entry.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(entry.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(entry.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(entry.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(entry.actorLabel)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: entry.state.rawValue,
+                    foreground: .white,
+                    background: entry.state.tintColor
+                )
+                Text(entry.timestampLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+                CaptureShellChip(
+                    text: entry.artifactLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(entry.accessibilityIdentifier)
+    }
+}
+
 private struct CaptureApprovalOutcomeRow: View {
     let outcome: CaptureApprovalOutcome
     let style: PlatformPrimitiveStyle
@@ -3653,6 +4062,102 @@ private extension CaptureRemoteOutcomeStatus {
             .red
         case .queued:
             .orange
+        }
+    }
+}
+
+private extension CaptureRemoteGovernanceDisputeState {
+    var symbolName: String {
+        switch self {
+        case .pendingAcknowledgement:
+            "exclamationmark.bubble"
+        case .overrideReview:
+            "arrow.triangle.branch"
+        case .closedLocally:
+            "checkmark.seal"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .pendingAcknowledgement:
+            .orange
+        case .overrideReview:
+            .blue
+        case .closedLocally:
+            ColorToken.brandPrimary.swiftUIColor
+        }
+    }
+}
+
+private extension CaptureRemoteAuthorityResolutionState {
+    var symbolName: String {
+        switch self {
+        case .reviewLocally:
+            "person.badge.clock"
+        case .overrideApplied:
+            "checkmark.shield"
+        case .revokedLocally:
+            "lock.shield"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .reviewLocally:
+            .orange
+        case .overrideApplied:
+            .blue
+        case .revokedLocally:
+            .red
+        }
+    }
+}
+
+private extension CaptureRemoteGovernanceReceiptState {
+    var symbolName: String {
+        switch self {
+        case .pendingAcknowledgement:
+            "clock.badge.questionmark"
+        case .acknowledgedRemotely:
+            "checkmark.message"
+        case .overrideNoticeIssued:
+            "envelope.badge"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .pendingAcknowledgement:
+            .orange
+        case .acknowledgedRemotely:
+            ColorToken.brandPrimary.swiftUIColor
+        case .overrideNoticeIssued:
+            .blue
+        }
+    }
+}
+
+private extension CaptureRemoteDecisionHistoryState {
+    var symbolName: String {
+        switch self {
+        case .loggedLocally:
+            "list.bullet.clipboard"
+        case .acknowledgedRemotely:
+            "checkmark.circle"
+        case .revocationRecorded:
+            "lock.rotation"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .loggedLocally:
+            .blue
+        case .acknowledgedRemotely:
+            ColorToken.brandPrimary.swiftUIColor
+        case .revocationRecorded:
+            .red
         }
     }
 }

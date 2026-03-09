@@ -13,6 +13,7 @@ struct CaptureShellView: View {
     @State private var selectedApprovalAdminRequestID = CaptureShellExperience.preview.defaultApprovalAdminRequestID
     @State private var selectedAuditEventID = CaptureShellExperience.preview.defaultAuditEventID
     @State private var selectedRemoteRequestID = CaptureShellExperience.preview.defaultRemoteRequestID
+    @State private var selectedRemoteGovernanceDisputeID = CaptureShellExperience.preview.defaultRemoteGovernanceDisputeID
     @State private var selectedReviewTakeID = CaptureShellExperience.preview.defaultReviewTakeID
     @State private var selectedReviewCompareTakeID = CaptureShellExperience.preview.defaultReviewCompareTakeID
     @State private var selectedAuditExportBundleID = CaptureShellExperience.preview.defaultAuditExportBundleID
@@ -50,6 +51,10 @@ struct CaptureShellView: View {
 
     private var selectedRemoteRequest: CaptureRemoteCommandRequest? {
         experience.remoteCommandRequest(with: selectedRemoteRequestID) ?? experience.remoteCommandRequests.first
+    }
+
+    private var selectedRemoteGovernanceDispute: CaptureRemoteGovernanceDispute? {
+        experience.remoteGovernanceDispute(with: selectedRemoteGovernanceDisputeID) ?? experience.remoteGovernanceDisputes.first
     }
 
     private var selectedReviewTake: CaptureReviewTake? {
@@ -103,6 +108,7 @@ struct CaptureShellView: View {
             case .remote:
                 selectedJoinRequestID = experience.defaultJoinRequestID
                 selectedRemoteRequestID = experience.defaultRemoteRequestID
+                selectedRemoteGovernanceDisputeID = experience.defaultRemoteGovernanceDisputeID
             case .review:
                 selectedReviewTakeID = experience.defaultReviewTakeID
                 selectedReviewCompareTakeID = experience.defaultReviewCompareTakeID
@@ -296,7 +302,9 @@ struct CaptureShellView: View {
                 selectedJoinRequestID: $selectedJoinRequestID,
                 selectedJoinRequest: selectedJoinRequest,
                 selectedRemoteRequestID: $selectedRemoteRequestID,
-                selectedRemoteRequest: selectedRemoteRequest
+                selectedRemoteRequest: selectedRemoteRequest,
+                selectedGovernanceDisputeID: $selectedRemoteGovernanceDisputeID,
+                selectedGovernanceDispute: selectedRemoteGovernanceDispute
             )
         case .review:
             CaptureReviewShellCanvas(
@@ -454,7 +462,8 @@ struct CaptureShellView: View {
             CaptureRemoteControlInspectorPane(
                 experience: experience,
                 selectedJoinRequest: selectedJoinRequest,
-                selectedRemoteRequest: selectedRemoteRequest
+                selectedRemoteRequest: selectedRemoteRequest,
+                selectedGovernanceDispute: selectedRemoteGovernanceDispute
             )
         case .review:
             CaptureReviewInspectorPane(
@@ -550,7 +559,7 @@ struct CaptureShellView: View {
         case .audit:
             "Review local trust events, evidence groups, and closure state before authority continues"
         case .remote:
-            "Review presence, queued requests, and trust gates before remote intent can touch capture truth"
+            "Review disputes, receipts, and local authority boundaries before remote decisions can affect capture truth"
         case .capture:
             "Maintain the most reliable surface in the ecosystem"
         case .review:
@@ -577,7 +586,7 @@ struct CaptureShellView: View {
         case .audit:
             "Audit turns recovery evidence, breach review, and remediation into one local-first shell instead of scattering that truth across recovery, approval, and export."
         case .remote:
-            "Remote control is request-based: presence can connect, commands can queue, and elevated actions still wait for local approval."
+            "Remote governance keeps request intent, exported-proof disputes, acknowledgements, and revocations on one local-first trail before anything can reopen control."
         case .capture:
             "Capture keeps prompt truth, remote connection clarity, and record confidence visible while preserving actor focus."
         case .review:
