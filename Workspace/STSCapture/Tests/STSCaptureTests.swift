@@ -219,7 +219,7 @@ final class STSCaptureTests: XCTestCase {
         XCTAssertEqual(experience.exportProfile(with: "export-share-preview")?.destinationKind, .shareSheet)
     }
 
-    func testAuditExportShellSeedsPacketsReceiptsRetriesAndSeals() {
+    func testArchiveHandoffShellSeedsAcknowledgementsAndHistory() {
         let experience = CaptureShellExperience.preview
 
         XCTAssertEqual(experience.defaultAuditExportBundleID, "audit-export-approval-reset")
@@ -247,6 +247,30 @@ final class STSCaptureTests: XCTestCase {
         XCTAssertEqual(
             experience.auditProvenanceSeal(for: "audit-export-approval-reset")?.sealLabel,
             "Seal: local reset lineage preserved"
+        )
+        XCTAssertEqual(
+            experience.archiveHandoffAcknowledgements.map(\.id),
+            ["archive-ack-approval-reset", "archive-ack-coach-handoff", "archive-ack-cleanup-closure"]
+        )
+        XCTAssertEqual(
+            experience.archiveHandoffAcknowledgements(for: "audit-export-approval-reset").map(\.state),
+            [.pendingArchiveReceipt]
+        )
+        XCTAssertEqual(
+            experience.archiveHandoffHistory.map(\.id),
+            ["archive-history-approval-reset", "archive-history-coach-handoff", "archive-history-cleanup-closure"]
+        )
+        XCTAssertEqual(
+            experience.archiveHandoffHistory(for: "audit-export-coach-handoff").map(\.state),
+            [.retryRecorded]
+        )
+        XCTAssertEqual(
+            experience.archiveHandoffBoundaryLabel,
+            "Archive handoff keeps downstream custody visible without widening into cloud upload or archive-center behavior."
+        )
+        XCTAssertEqual(
+            experience.archiveReceiptPolicyLabel,
+            "Archive receipts, acknowledgements, and retry history stay attached to the same bundle trail so downstream custody never feels implied."
         )
     }
 
@@ -402,25 +426,31 @@ final class STSCaptureTests: XCTestCase {
         XCTAssertEqual(auditMetrics[2].value, "2 active")
     }
 
-    func testExportModePanelsAndMetricsReflectAuditExportTruth() {
+    func testExportModePanelsAndMetricsReflectArchiveHandoffTruth() {
         let experience = CaptureShellExperience.preview
 
         let exportPanels = experience.panels(for: .export)
         XCTAssertEqual(
             exportPanels.map(\.id),
-            ["panel-export-packets", "panel-export-receipts"]
+            ["panel-export-archive-handoff", "panel-export-archive-history"]
         )
-        XCTAssertTrue(exportPanels[0].bulletPoints.contains("Approval reset evidence packet: Ready to seal · Reset ledger + denied request transcript + status-rail markers"))
-        XCTAssertEqual(exportPanels[1].footer, "Retry and withheld states remain visible, and provenance seals stay local-first.")
+        let panelBulletPoints = exportPanels[0].bulletPoints
+        XCTAssertEqual(panelBulletPoints.count, 3)
+        XCTAssertTrue(panelBulletPoints.contains("Approval reset evidence packet: Ready to seal · Receipt stays local until a fresh grant exists"))
+        XCTAssertTrue(panelBulletPoints.contains("Coach handoff retry packet: Held for retry · Retry receipt required before the packet can leave the app"))
+        XCTAssertTrue(panelBulletPoints.contains("Cleanup closure packet: Withheld locally · Withheld locally unless the actor explicitly shares the summary"))
+        XCTAssertEqual(exportPanels[1].title, "Receipts, acknowledgements, and retries stay on the same archive trail")
+        XCTAssertEqual(exportPanels[0].footer, "Archive handoff keeps downstream custody visible without widening into cloud upload or archive-center behavior.")
+        XCTAssertEqual(exportPanels[1].footer, "Archive receipts, acknowledgements, and retry history stay attached to the same bundle trail so downstream custody never feels implied.")
 
         let exportMetrics = experience.statusMetrics(for: .export)
         XCTAssertEqual(
             exportMetrics.map(\.id),
-            ["metric-export-bundles", "metric-export-receipts", "metric-export-retries"]
+            ["metric-export-handoffs", "metric-export-archive-receipts", "metric-export-archive-history"]
         )
-        XCTAssertEqual(exportMetrics[0].value, "3 ready")
-        XCTAssertEqual(exportMetrics[1].value, "3")
-        XCTAssertEqual(exportMetrics[2].value, "3 tracked")
+        XCTAssertEqual(exportMetrics[0].value, "3 staged")
+        XCTAssertEqual(exportMetrics[1].value, "1 pending")
+        XCTAssertEqual(exportMetrics[2].value, "3 recorded")
     }
 
     func testRecoveryModePanelsAndMetricsReflectExplicitLocalRestoreTruth() {

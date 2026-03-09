@@ -81,13 +81,14 @@ final class STSCaptureUITests: XCTestCase {
         exportButton.tap()
 
         XCTAssertTrue(app.staticTexts["Export"].waitForExistence(timeout: 2))
-        XCTAssertTrue(app.staticTexts["Package audit proof, confirm receipts, and keep provenance seals local-first."].waitForExistence(timeout: 2))
-        XCTAssertTrue(app.staticTexts["Choose an audit packet and bounded route before any proof leaves the app"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Package archive proof bundles, confirm downstream receipts, and keep handoff history local-first."].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Choose an archive handoff bundle and downstream route before transfer begins"].waitForExistence(timeout: 2))
         XCTAssertTrue(app.staticTexts["Approval reset evidence packet"].waitForExistence(timeout: 2))
 
         app.swipeUp()
 
-        XCTAssertTrue(app.staticTexts["Receipts and share outcomes stay visible after packet export"].waitForExistence(timeout: 2))
-        XCTAssertTrue(app.staticTexts["Retry and failure state stays explicit until proof is delivered or withheld"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Archive receipts and acknowledgements stay attached to the handoff bundle"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Archive handoff history keeps custody and provenance on one trail"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Retry and withheld handoff state stays explicit until archive transfer completes"].waitForExistence(timeout: 2))
     }
 }

@@ -565,7 +565,7 @@ struct CaptureShellView: View {
         case .review:
             "Review takes and trigger transformations without widening into desktop editing"
         case .export:
-            "Keep audit packets, receipts, and provenance truth visible before proof leaves the app"
+            "Keep archive handoff bundles, receipts, and custody history visible before proof transfers"
         case .library:
             "Keep broader project context accessible while protecting capture focus"
         case .settings:
@@ -592,7 +592,7 @@ struct CaptureShellView: View {
         case .review:
             "Review is immediate and actor-safe: takes, SmartFill, PiP, and lightweight export seams without becoming the Mac app."
         case .export:
-            "Audit export clarifies packet selection, receipt state, retry boundaries, and local provenance without widening into account-linked delivery or another product surface."
+            "Archive handoff clarifies bundle selection, downstream receipt state, retry boundaries, and custody history without widening into cloud upload or another product surface."
         case .library:
             "Library broadens context across scripts, notes, and takes without erasing the app’s authority posture."
         case .settings:

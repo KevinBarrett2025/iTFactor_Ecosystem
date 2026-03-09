@@ -53,7 +53,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         case .review:
             "Inspect takes and launch lightweight post-capture actions."
         case .export:
-            "Package audit proof, confirm receipts, and keep provenance seals local-first."
+            "Package archive proof bundles, confirm downstream receipts, and keep handoff history local-first."
         case .library:
             "Browse scripts, references, and media context without leaving the authority app."
         case .settings:
@@ -792,6 +792,48 @@ struct CaptureAuditExportRetry: Identifiable, Hashable {
     }
 }
 
+enum CaptureArchiveHandoffAcknowledgementState: String, Hashable {
+    case pendingArchiveReceipt = "Awaiting archive receipt"
+    case acknowledgedByArchive = "Acknowledged by archive"
+    case withheldLocally = "Withheld locally"
+}
+
+struct CaptureArchiveHandoffAcknowledgement: Identifiable, Hashable {
+    let id: String
+    let bundleID: String
+    let title: String
+    let detail: String
+    let state: CaptureArchiveHandoffAcknowledgementState
+    let timestampLabel: String
+    let archiveLabel: String
+    let acknowledgementLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-archive-handoff-acknowledgement-\(id)"
+    }
+}
+
+enum CaptureArchiveHandoffHistoryState: String, Hashable {
+    case stagedLocally = "Staged locally"
+    case transferredToArchive = "Transferred to archive"
+    case retryRecorded = "Retry recorded"
+}
+
+struct CaptureArchiveHandoffHistoryEntry: Identifiable, Hashable {
+    let id: String
+    let bundleID: String
+    let title: String
+    let detail: String
+    let state: CaptureArchiveHandoffHistoryState
+    let timestampLabel: String
+    let actorLabel: String
+    let artifactLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-archive-handoff-history-\(id)"
+    }
+}
+
 struct CaptureAuditProvenanceSeal: Identifiable, Hashable {
     let id: String
     let bundleID: String
@@ -861,6 +903,10 @@ struct CaptureShellExperience {
     let auditExportReceipts: [CaptureAuditExportReceipt]
     let auditExportRetries: [CaptureAuditExportRetry]
     let auditProvenanceSeals: [CaptureAuditProvenanceSeal]
+    let archiveHandoffAcknowledgements: [CaptureArchiveHandoffAcknowledgement]
+    let archiveHandoffHistory: [CaptureArchiveHandoffHistoryEntry]
+    let archiveHandoffBoundaryLabel: String
+    let archiveReceiptPolicyLabel: String
 
     static let preview: CaptureShellExperience = {
         let now = Date(timeIntervalSince1970: 1_700_000_000)
@@ -2061,7 +2107,73 @@ struct CaptureShellExperience {
                     artifactLabel: "cleanup_closure_manifest.json",
                     recallLabel: "Recall remains available from local audit history only"
                 ),
-            ]
+            ],
+            archiveHandoffAcknowledgements: [
+                CaptureArchiveHandoffAcknowledgement(
+                    id: "archive-ack-approval-reset",
+                    bundleID: "audit-export-approval-reset",
+                    title: "Archive vault receipt is waiting on custody confirmation",
+                    detail: "The reset evidence packet is sealed locally, but downstream archive acknowledgement remains pending until the fresh-grant remediation closes.",
+                    state: .pendingArchiveReceipt,
+                    timestampLabel: "Now",
+                    archiveLabel: "Local archive vault",
+                    acknowledgementLabel: "Downstream receipt withheld until approval remediation closes"
+                ),
+                CaptureArchiveHandoffAcknowledgement(
+                    id: "archive-ack-coach-handoff",
+                    bundleID: "audit-export-coach-handoff",
+                    title: "Coach retry packet remains on-device",
+                    detail: "The retry packet was not handed off to archive because the remote link degraded before the archive route could confirm custody.",
+                    state: .withheldLocally,
+                    timestampLabel: "2m ago",
+                    archiveLabel: "Coach review archive route",
+                    acknowledgementLabel: "Retry receipt must land before downstream custody can begin"
+                ),
+                CaptureArchiveHandoffAcknowledgement(
+                    id: "archive-ack-cleanup-closure",
+                    bundleID: "audit-export-cleanup-closure",
+                    title: "Cleanup closure summary acknowledged by archive",
+                    detail: "The bounded closure summary reached the downstream archive path and returned an explicit acknowledgement without exposing the preserved master.",
+                    state: .acknowledgedByArchive,
+                    timestampLabel: "9m ago",
+                    archiveLabel: "Actor summary archive",
+                    acknowledgementLabel: "Archive acknowledged the bounded closure summary"
+                ),
+            ],
+            archiveHandoffHistory: [
+                CaptureArchiveHandoffHistoryEntry(
+                    id: "archive-history-approval-reset",
+                    bundleID: "audit-export-approval-reset",
+                    title: "Reset evidence staged for archive custody",
+                    detail: "The packet was sealed into the local archive staging area while downstream custody stayed blocked behind the open approval remediation.",
+                    state: .stagedLocally,
+                    timestampLabel: "Now",
+                    actorLabel: "Actor preserved local-first archive custody",
+                    artifactLabel: "archive/reset_staging_manifest.json"
+                ),
+                CaptureArchiveHandoffHistoryEntry(
+                    id: "archive-history-coach-handoff",
+                    bundleID: "audit-export-coach-handoff",
+                    title: "Coach retry route recorded as a bounded reissue",
+                    detail: "The handoff trail records that the coach packet must retry through the explicit archive route instead of silently resuming transport.",
+                    state: .retryRecorded,
+                    timestampLabel: "2m ago",
+                    actorLabel: "Actor kept retry on the bounded archive path",
+                    artifactLabel: "archive/coach_retry_route.json"
+                ),
+                CaptureArchiveHandoffHistoryEntry(
+                    id: "archive-history-cleanup-closure",
+                    bundleID: "audit-export-cleanup-closure",
+                    title: "Cleanup closure summary transferred to archive",
+                    detail: "The closure summary moved into the downstream archive path with a visible acknowledgement and without widening into a broader delivery center.",
+                    state: .transferredToArchive,
+                    timestampLabel: "9m ago",
+                    actorLabel: "Archive acknowledged the bounded summary transfer",
+                    artifactLabel: "archive/cleanup_transfer_receipt.json"
+                ),
+            ],
+            archiveHandoffBoundaryLabel: "Archive handoff keeps downstream custody visible without widening into cloud upload or archive-center behavior.",
+            archiveReceiptPolicyLabel: "Archive receipts, acknowledgements, and retry history stay attached to the same bundle trail so downstream custody never feels implied."
         )
     }()
 
@@ -2196,6 +2308,16 @@ struct CaptureShellExperience {
     func auditExportBundleRetries(for bundleID: String?) -> [CaptureAuditExportRetry] {
         guard let bundleID else { return [] }
         return auditExportRetries.filter { $0.bundleID == bundleID }
+    }
+
+    func archiveHandoffAcknowledgements(for bundleID: String?) -> [CaptureArchiveHandoffAcknowledgement] {
+        guard let bundleID else { return [] }
+        return archiveHandoffAcknowledgements.filter { $0.bundleID == bundleID }
+    }
+
+    func archiveHandoffHistory(for bundleID: String?) -> [CaptureArchiveHandoffHistoryEntry] {
+        guard let bundleID else { return [] }
+        return archiveHandoffHistory.filter { $0.bundleID == bundleID }
     }
 
     func auditProvenanceSeal(for bundleID: String?) -> CaptureAuditProvenanceSeal? {
@@ -2396,20 +2518,20 @@ struct CaptureShellExperience {
         case .export:
             [
                 CaptureShellPanel(
-                    id: "panel-export-packets",
-                    eyebrow: "Audit Packets",
-                    title: "Audit export stays explicit about which packet can leave the app",
-                    summary: "Bundle selection keeps breach, exception, and closure proof grouped with a bounded route before any receipt is written.",
-                    bulletPoints: auditExportBundles.map { "\($0.title): \($0.state.rawValue) · \($0.packetSummary)" },
-                    footer: "Bundle selection, route choice, and provenance all stay explicit before any receipt is issued."
+                    id: "panel-export-archive-handoff",
+                    eyebrow: "Archive Handoff",
+                    title: "Archive handoff keeps bundle transfer and route choice explicit",
+                    summary: "Bundle selection keeps breach, exception, and closure proof grouped with a bounded archive route before any downstream receipt is written.",
+                    bulletPoints: auditExportBundles.map { "\($0.title): \($0.state.rawValue) · \($0.receiptLabel)" },
+                    footer: archiveHandoffBoundaryLabel
                 ),
                 CaptureShellPanel(
-                    id: "panel-export-receipts",
-                    eyebrow: "Receipts",
-                    title: "Receipts, retries, and withheld proof stay visible after packet export",
-                    summary: "The shell keeps receipt issuance, share outcomes, retry state, and withheld local proof in one actor-readable export path.",
-                    bulletPoints: auditExportReceipts.map { "\($0.title): \($0.status.rawValue)" },
-                    footer: "Retry and withheld states remain visible, and provenance seals stay local-first."
+                    id: "panel-export-archive-history",
+                    eyebrow: "Archive History",
+                    title: "Receipts, acknowledgements, and retries stay on the same archive trail",
+                    summary: "The shell keeps downstream archive receipt state, retry history, and withheld local proof on one actor-readable handoff path.",
+                    bulletPoints: archiveHandoffHistory.map { "\($0.title): \($0.state.rawValue)" },
+                    footer: archiveReceiptPolicyLabel
                 ),
             ]
         case .library:
@@ -2517,9 +2639,9 @@ struct CaptureShellExperience {
             ]
         case .export:
             [
-                CaptureShellMetric(id: "metric-export-bundles", title: "Packets", value: "\(auditExportBundles.count) ready", symbolName: "shippingbox"),
-                CaptureShellMetric(id: "metric-export-receipts", title: "Receipts", value: "\(auditExportReceipts.count)", symbolName: "checkmark.message"),
-                CaptureShellMetric(id: "metric-export-retries", title: "Retry State", value: "\(auditExportRetries.count) tracked", symbolName: "arrow.clockwise.circle"),
+                CaptureShellMetric(id: "metric-export-handoffs", title: "Handoffs", value: "\(auditExportBundles.count) staged", symbolName: "shippingbox"),
+                CaptureShellMetric(id: "metric-export-archive-receipts", title: "Archive Receipts", value: "\(archiveHandoffAcknowledgements.filter { $0.state == .pendingArchiveReceipt }.count) pending", symbolName: "checkmark.message"),
+                CaptureShellMetric(id: "metric-export-archive-history", title: "History", value: "\(archiveHandoffHistory.count) recorded", symbolName: "clock.arrow.trianglehead.counterclockwise.rotate.90"),
             ]
         case .library:
             [
