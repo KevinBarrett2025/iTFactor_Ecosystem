@@ -53,7 +53,7 @@ enum CaptureShellMode: String, CaseIterable, Identifiable {
         case .review:
             "Inspect takes and launch lightweight post-capture actions."
         case .export:
-            "Choose explicit output targets, confirm result state, and finish share handoff deliberately."
+            "Package audit proof, confirm receipts, and keep provenance seals local-first."
         case .library:
             "Browse scripts, references, and media context without leaving the authority app."
         case .settings:
@@ -645,6 +645,85 @@ struct CaptureExportAction: Identifiable, Hashable {
     }
 }
 
+enum CaptureAuditExportBundleState: String, Hashable {
+    case ready = "Ready to seal"
+    case heldForRetry = "Held for retry"
+    case withheld = "Withheld locally"
+}
+
+struct CaptureAuditExportBundle: Identifiable, Hashable {
+    let id: String
+    let eventID: String
+    let profileID: String
+    let title: String
+    let detail: String
+    let state: CaptureAuditExportBundleState
+    let packetSummary: String
+    let receiptLabel: String
+    let provenanceLabel: String
+    let badge: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-audit-export-bundle-\(id)"
+    }
+}
+
+enum CaptureAuditExportReceiptStatus: String, Hashable {
+    case issued = "Receipt issued"
+    case shared = "Shared with receipt"
+    case retryRequired = "Retry required"
+}
+
+struct CaptureAuditExportReceipt: Identifiable, Hashable {
+    let id: String
+    let bundleID: String
+    let title: String
+    let detail: String
+    let status: CaptureAuditExportReceiptStatus
+    let destinationKind: CaptureExportDestinationKind
+    let timestampLabel: String
+    let receiptLabel: String
+    let artifactLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-audit-export-receipt-\(id)"
+    }
+}
+
+enum CaptureAuditExportRetryState: String, Hashable {
+    case ready = "Ready to retry"
+    case blocked = "Blocked locally"
+    case withheld = "Withheld locally"
+}
+
+struct CaptureAuditExportRetry: Identifiable, Hashable {
+    let id: String
+    let bundleID: String
+    let title: String
+    let detail: String
+    let state: CaptureAuditExportRetryState
+    let failureLabel: String
+    let nextStepLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-audit-export-retry-\(id)"
+    }
+}
+
+struct CaptureAuditProvenanceSeal: Identifiable, Hashable {
+    let id: String
+    let bundleID: String
+    let title: String
+    let detail: String
+    let sealLabel: String
+    let artifactLabel: String
+    let recallLabel: String
+
+    var accessibilityIdentifier: String {
+        "stscapture-audit-provenance-\(id)"
+    }
+}
+
 struct CaptureShellExperience {
     let versionMarker: UIFoundationVersionMarker
     let importRequest: PlatformMediaImportRequest
@@ -690,6 +769,10 @@ struct CaptureShellExperience {
     let exportProfiles: [CaptureExportProfile]
     let exportResults: [CaptureExportResult]
     let exportActions: [CaptureExportAction]
+    let auditExportBundles: [CaptureAuditExportBundle]
+    let auditExportReceipts: [CaptureAuditExportReceipt]
+    let auditExportRetries: [CaptureAuditExportRetry]
+    let auditProvenanceSeals: [CaptureAuditProvenanceSeal]
 
     static let preview: CaptureShellExperience = {
         let now = Date(timeIntervalSince1970: 1_700_000_000)
@@ -1635,6 +1718,137 @@ struct CaptureShellExperience {
                     symbolName: "trash.circle.fill",
                     badge: "Cleanup"
                 ),
+            ],
+            auditExportBundles: [
+                CaptureAuditExportBundle(
+                    id: "audit-export-approval-reset",
+                    eventID: "audit-breach-approval-reset",
+                    profileID: "export-files-master",
+                    title: "Approval reset evidence packet",
+                    detail: "Bundle the reset ledger, denied elevated requests, and local trust markers before any proof is sealed or handed off.",
+                    state: .ready,
+                    packetSummary: "Reset ledger + denied request transcript + status-rail markers",
+                    receiptLabel: "Receipt stays local until a fresh grant exists",
+                    provenanceLabel: "Bound to the approval reset event and local trust snapshot",
+                    badge: "Breach"
+                ),
+                CaptureAuditExportBundle(
+                    id: "audit-export-coach-handoff",
+                    eventID: "audit-exception-handoff-drop",
+                    profileID: "export-coach-handoff",
+                    title: "Coach handoff retry packet",
+                    detail: "Keep the failed coach packet staged locally with its note sidecar, preferred take choice, and retry marker before any reissue.",
+                    state: .heldForRetry,
+                    packetSummary: "Preferred take + note sidecar + retry trace",
+                    receiptLabel: "Retry receipt required before the packet can leave the app",
+                    provenanceLabel: "Linked to the handoff exception review and retry trace",
+                    badge: "Exception"
+                ),
+                CaptureAuditExportBundle(
+                    id: "audit-export-cleanup-closure",
+                    eventID: "audit-recovery-preview-cleanup",
+                    profileID: "export-share-preview",
+                    title: "Cleanup closure packet",
+                    detail: "Seal the cleanup proof, preserved master reference, and closure note as a bounded summary the actor can share deliberately.",
+                    state: .withheld,
+                    packetSummary: "Cleanup proof + preserved master reference + closure note",
+                    receiptLabel: "Withheld locally unless the actor explicitly shares the summary",
+                    provenanceLabel: "Bound to recovery cleanup closure and local recall history",
+                    badge: "Closure"
+                ),
+            ],
+            auditExportReceipts: [
+                CaptureAuditExportReceipt(
+                    id: "audit-receipt-approval-reset",
+                    bundleID: "audit-export-approval-reset",
+                    title: "Approval reset packet sealed",
+                    detail: "The breach packet was sealed into the local audit folder before any external retry or governance handoff could begin.",
+                    status: .issued,
+                    destinationKind: .files,
+                    timestampLabel: "Now",
+                    receiptLabel: "AUD-241-reset.receipt",
+                    artifactLabel: "approval_reset_packet.zip"
+                ),
+                CaptureAuditExportReceipt(
+                    id: "audit-receipt-coach-handoff",
+                    bundleID: "audit-export-coach-handoff",
+                    title: "Coach packet still needs a retry receipt",
+                    detail: "The packet remains staged locally because the remote link degraded before final handoff confirmation could be written.",
+                    status: .retryRequired,
+                    destinationKind: .coachHandoff,
+                    timestampLabel: "2m ago",
+                    receiptLabel: "Retry token pending",
+                    artifactLabel: "coach_packet_retry.bundle"
+                ),
+                CaptureAuditExportReceipt(
+                    id: "audit-receipt-cleanup-closure",
+                    bundleID: "audit-export-cleanup-closure",
+                    title: "Cleanup closure summary shared with receipt",
+                    detail: "A bounded closure summary was shared deliberately without exposing the preserved master or widening into cloud delivery.",
+                    status: .shared,
+                    destinationKind: .shareSheet,
+                    timestampLabel: "9m ago",
+                    receiptLabel: "AUD-241-cleanup-share.receipt",
+                    artifactLabel: "cleanup_summary.pdf"
+                ),
+            ],
+            auditExportRetries: [
+                CaptureAuditExportRetry(
+                    id: "audit-retry-approval-reset",
+                    bundleID: "audit-export-approval-reset",
+                    title: "Hold reset packet until a fresh grant exists",
+                    detail: "The breach packet can be reviewed locally, but no outbound proof handoff should occur before a fresh approval window is recorded.",
+                    state: .blocked,
+                    failureLabel: "Approval reset is still under active remediation",
+                    nextStepLabel: "Return to Approval after the fresh local grant is recorded"
+                ),
+                CaptureAuditExportRetry(
+                    id: "audit-retry-coach-handoff",
+                    bundleID: "audit-export-coach-handoff",
+                    title: "Retry coach handoff when the link stabilizes",
+                    detail: "The packet is ready to retry once the remote session path is stable and the actor explicitly reissues the export.",
+                    state: .ready,
+                    failureLabel: "Remote link degraded before the receipt could be issued",
+                    nextStepLabel: "Retry from the bounded coach handoff route only"
+                ),
+                CaptureAuditExportRetry(
+                    id: "audit-retry-cleanup-closure",
+                    bundleID: "audit-export-cleanup-closure",
+                    title: "Keep cleanup closure packet on-device",
+                    detail: "No retry is needed unless the actor decides to re-share the closure summary from the local audit packet list.",
+                    state: .withheld,
+                    failureLabel: "Closure history is intentionally local-only by default",
+                    nextStepLabel: "Reissue only through an explicit local share action"
+                ),
+            ],
+            auditProvenanceSeals: [
+                CaptureAuditProvenanceSeal(
+                    id: "audit-seal-approval-reset",
+                    bundleID: "audit-export-approval-reset",
+                    title: "Approval reset provenance seal",
+                    detail: "The seal ties the breach packet to the reset ledger, denied requests, and the actor-visible trust snapshot.",
+                    sealLabel: "Seal: local reset lineage preserved",
+                    artifactLabel: "trust_snapshot_approval_reset.json",
+                    recallLabel: "Recall remains local until a fresh grant exists"
+                ),
+                CaptureAuditProvenanceSeal(
+                    id: "audit-seal-coach-handoff",
+                    bundleID: "audit-export-coach-handoff",
+                    title: "Coach retry provenance seal",
+                    detail: "The seal preserves the failed handoff trail, packet contents, and the exact retry boundary without reopening remote authority.",
+                    sealLabel: "Seal: retry lineage preserved",
+                    artifactLabel: "coach_retry_trace.json",
+                    recallLabel: "Recall returns to Export before any retry leaves the device"
+                ),
+                CaptureAuditProvenanceSeal(
+                    id: "audit-seal-cleanup-closure",
+                    bundleID: "audit-export-cleanup-closure",
+                    title: "Cleanup closure provenance seal",
+                    detail: "The seal anchors the closure summary to the preserved master reference and the cleanup decision that stayed on-device.",
+                    sealLabel: "Seal: closure lineage preserved",
+                    artifactLabel: "cleanup_closure_manifest.json",
+                    recallLabel: "Recall remains available from local audit history only"
+                ),
             ]
         )
     }()
@@ -1673,6 +1887,10 @@ struct CaptureShellExperience {
 
     var defaultExportProfileID: String? {
         exportProfiles.first?.id
+    }
+
+    var defaultAuditExportBundleID: String? {
+        auditExportBundles.first?.id
     }
 
     var defaultReviewCompareTakeID: String? {
@@ -1727,6 +1945,26 @@ struct CaptureShellExperience {
     func exportProfile(with id: String?) -> CaptureExportProfile? {
         guard let id else { return nil }
         return exportProfiles.first(where: { $0.id == id })
+    }
+
+    func auditExportBundle(with id: String?) -> CaptureAuditExportBundle? {
+        guard let id else { return nil }
+        return auditExportBundles.first(where: { $0.id == id })
+    }
+
+    func auditExportBundleReceipts(for bundleID: String?) -> [CaptureAuditExportReceipt] {
+        guard let bundleID else { return [] }
+        return auditExportReceipts.filter { $0.bundleID == bundleID }
+    }
+
+    func auditExportBundleRetries(for bundleID: String?) -> [CaptureAuditExportRetry] {
+        guard let bundleID else { return [] }
+        return auditExportRetries.filter { $0.bundleID == bundleID }
+    }
+
+    func auditProvenanceSeal(for bundleID: String?) -> CaptureAuditProvenanceSeal? {
+        guard let bundleID else { return nil }
+        return auditProvenanceSeals.first(where: { $0.bundleID == bundleID })
     }
 
     func defaultReviewCompareTakeID(for takeID: String?) -> String? {
@@ -1922,20 +2160,20 @@ struct CaptureShellExperience {
         case .export:
             [
                 CaptureShellPanel(
-                    id: "panel-export-destinations",
-                    eyebrow: "Destinations",
-                    title: "Export stays explicit about where output goes",
-                    summary: "Profiles make the output path, guardrail, and artifact size visible before the actor commits to a handoff.",
-                    bulletPoints: exportProfiles.map { "\($0.title): \($0.destinationKind.rawValue) · \($0.estimatedSizeLabel)" },
-                    footer: "Export and share paths stay explicit and local-first."
+                    id: "panel-export-packets",
+                    eyebrow: "Audit Packets",
+                    title: "Audit export stays explicit about which packet can leave the app",
+                    summary: "Bundle selection keeps breach, exception, and closure proof grouped with a bounded route before any receipt is written.",
+                    bulletPoints: auditExportBundles.map { "\($0.title): \($0.state.rawValue) · \($0.packetSummary)" },
+                    footer: "Bundle selection, route choice, and provenance all stay explicit before any receipt is issued."
                 ),
                 CaptureShellPanel(
-                    id: "panel-export-results",
-                    eyebrow: "Results",
-                    title: "Recent output state stays visible after the export action completes",
-                    summary: "The shell preserves saved, shared, retry-needed, and cleanup states so output truth never feels implied.",
-                    bulletPoints: exportResults.map { "\($0.title): \($0.status.rawValue)" },
-                    footer: "Post-export cleanup and reveal actions stay in Capture instead of spilling into a separate export center."
+                    id: "panel-export-receipts",
+                    eyebrow: "Receipts",
+                    title: "Receipts, retries, and withheld proof stay visible after packet export",
+                    summary: "The shell keeps receipt issuance, share outcomes, retry state, and withheld local proof in one actor-readable export path.",
+                    bulletPoints: auditExportReceipts.map { "\($0.title): \($0.status.rawValue)" },
+                    footer: "Retry and withheld states remain visible, and provenance seals stay local-first."
                 ),
             ]
         case .library:
@@ -2043,9 +2281,9 @@ struct CaptureShellExperience {
             ]
         case .export:
             [
-                CaptureShellMetric(id: "metric-export-profiles", title: "Profiles", value: "\(exportProfiles.count) ready", symbolName: "square.and.arrow.up"),
-                CaptureShellMetric(id: "metric-export-results", title: "Recent Results", value: "\(exportResults.count)", symbolName: "checkmark.message"),
-                CaptureShellMetric(id: "metric-export-space", title: "Storage", value: freeStorageLabel, symbolName: "internaldrive"),
+                CaptureShellMetric(id: "metric-export-bundles", title: "Packets", value: "\(auditExportBundles.count) ready", symbolName: "shippingbox"),
+                CaptureShellMetric(id: "metric-export-receipts", title: "Receipts", value: "\(auditExportReceipts.count)", symbolName: "checkmark.message"),
+                CaptureShellMetric(id: "metric-export-retries", title: "Retry State", value: "\(auditExportRetries.count) tracked", symbolName: "arrow.clockwise.circle"),
             ]
         case .library:
             [

@@ -219,6 +219,37 @@ final class STSCaptureTests: XCTestCase {
         XCTAssertEqual(experience.exportProfile(with: "export-share-preview")?.destinationKind, .shareSheet)
     }
 
+    func testAuditExportShellSeedsPacketsReceiptsRetriesAndSeals() {
+        let experience = CaptureShellExperience.preview
+
+        XCTAssertEqual(experience.defaultAuditExportBundleID, "audit-export-approval-reset")
+        XCTAssertEqual(
+            experience.auditExportBundles.map(\.id),
+            ["audit-export-approval-reset", "audit-export-coach-handoff", "audit-export-cleanup-closure"]
+        )
+        XCTAssertEqual(
+            experience.auditExportBundles.map(\.state),
+            [.ready, .heldForRetry, .withheld]
+        )
+        XCTAssertEqual(experience.auditExportBundle(with: "audit-export-coach-handoff")?.profileID, "export-coach-handoff")
+        XCTAssertEqual(
+            experience.auditExportBundleReceipts(for: "audit-export-approval-reset").map(\.status),
+            [.issued]
+        )
+        XCTAssertEqual(
+            experience.auditExportBundleReceipts(for: "audit-export-cleanup-closure").map(\.status),
+            [.shared]
+        )
+        XCTAssertEqual(
+            experience.auditExportBundleRetries(for: "audit-export-coach-handoff").map(\.state),
+            [.ready]
+        )
+        XCTAssertEqual(
+            experience.auditProvenanceSeal(for: "audit-export-approval-reset")?.sealLabel,
+            "Seal: local reset lineage preserved"
+        )
+    }
+
     func testReviewShellSeedsTakeListAndDetailOrdering() {
         let experience = CaptureShellExperience.preview
 
@@ -332,25 +363,25 @@ final class STSCaptureTests: XCTestCase {
         XCTAssertEqual(auditMetrics[2].value, "2 active")
     }
 
-    func testExportModePanelsAndMetricsReflectExplicitOutputTruth() {
+    func testExportModePanelsAndMetricsReflectAuditExportTruth() {
         let experience = CaptureShellExperience.preview
 
         let exportPanels = experience.panels(for: .export)
         XCTAssertEqual(
             exportPanels.map(\.id),
-            ["panel-export-destinations", "panel-export-results"]
+            ["panel-export-packets", "panel-export-receipts"]
         )
-        XCTAssertTrue(exportPanels[0].bulletPoints.contains("Save local master: Files · 412 MB"))
-        XCTAssertEqual(exportPanels[1].footer, "Post-export cleanup and reveal actions stay in Capture instead of spilling into a separate export center.")
+        XCTAssertTrue(exportPanels[0].bulletPoints.contains("Approval reset evidence packet: Ready to seal · Reset ledger + denied request transcript + status-rail markers"))
+        XCTAssertEqual(exportPanels[1].footer, "Retry and withheld states remain visible, and provenance seals stay local-first.")
 
         let exportMetrics = experience.statusMetrics(for: .export)
         XCTAssertEqual(
             exportMetrics.map(\.id),
-            ["metric-export-profiles", "metric-export-results", "metric-export-space"]
+            ["metric-export-bundles", "metric-export-receipts", "metric-export-retries"]
         )
         XCTAssertEqual(exportMetrics[0].value, "3 ready")
         XCTAssertEqual(exportMetrics[1].value, "3")
-        XCTAssertEqual(exportMetrics[2].value, "46 GB local free")
+        XCTAssertEqual(exportMetrics[2].value, "3 tracked")
     }
 
     func testRecoveryModePanelsAndMetricsReflectExplicitLocalRestoreTruth() {

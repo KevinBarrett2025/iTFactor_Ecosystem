@@ -76,12 +76,14 @@ final class STSCaptureUITests: XCTestCase {
         XCTAssertTrue(exportButton.waitForExistence(timeout: 2))
         exportButton.tap()
 
-        XCTAssertTrue(app.staticTexts["Choose a bounded save or share target"].waitForExistence(timeout: 2))
-        XCTAssertTrue(app.staticTexts["Save local master"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Export"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Package audit proof, confirm receipts, and keep provenance seals local-first."].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Choose an audit packet and bounded route before any proof leaves the app"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Approval reset evidence packet"].waitForExistence(timeout: 2))
 
         app.swipeUp()
 
-        XCTAssertTrue(app.staticTexts["Recent output state stays visible after the handoff"].waitForExistence(timeout: 2))
-        XCTAssertTrue(app.staticTexts["Reveal latest export"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Receipts and share outcomes stay visible after packet export"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Retry and failure state stays explicit until proof is delivered or withheld"].waitForExistence(timeout: 2))
     }
 }

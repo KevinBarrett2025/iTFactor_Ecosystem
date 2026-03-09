@@ -15,6 +15,7 @@ struct CaptureShellView: View {
     @State private var selectedRemoteRequestID = CaptureShellExperience.preview.defaultRemoteRequestID
     @State private var selectedReviewTakeID = CaptureShellExperience.preview.defaultReviewTakeID
     @State private var selectedReviewCompareTakeID = CaptureShellExperience.preview.defaultReviewCompareTakeID
+    @State private var selectedAuditExportBundleID = CaptureShellExperience.preview.defaultAuditExportBundleID
     @State private var selectedExportProfileID = CaptureShellExperience.preview.defaultExportProfileID
 
     private let experience = CaptureShellExperience.preview
@@ -57,6 +58,10 @@ struct CaptureShellView: View {
 
     private var selectedExportProfile: CaptureExportProfile? {
         experience.exportProfile(with: selectedExportProfileID) ?? experience.exportProfiles.first
+    }
+
+    private var selectedAuditExportBundle: CaptureAuditExportBundle? {
+        experience.auditExportBundle(with: selectedAuditExportBundleID) ?? experience.auditExportBundles.first
     }
 
     private var selectedReviewCompareTake: CaptureReviewTake? {
@@ -102,9 +107,15 @@ struct CaptureShellView: View {
                 selectedReviewTakeID = experience.defaultReviewTakeID
                 selectedReviewCompareTakeID = experience.defaultReviewCompareTakeID
             case .export:
+                selectedAuditExportBundleID = experience.defaultAuditExportBundleID
                 selectedExportProfileID = experience.defaultExportProfileID
             default:
                 break
+            }
+        }
+        .onChange(of: selectedAuditExportBundleID) { _, newBundleID in
+            if let bundle = experience.auditExportBundle(with: newBundleID) {
+                selectedExportProfileID = bundle.profileID
             }
         }
         .onChange(of: selectedReviewTakeID) { _, newTakeID in
@@ -300,6 +311,8 @@ struct CaptureShellView: View {
         case .export:
             CaptureExportShellCanvas(
                 experience: experience,
+                selectedBundleID: $selectedAuditExportBundleID,
+                selectedBundle: selectedAuditExportBundle,
                 selectedProfileID: $selectedExportProfileID,
                 selectedProfile: selectedExportProfile,
                 selectedTake: selectedReviewTake ?? experience.reviewTakes.first
@@ -452,6 +465,7 @@ struct CaptureShellView: View {
         case .export:
             CaptureExportInspectorPane(
                 experience: experience,
+                selectedBundle: selectedAuditExportBundle,
                 selectedProfile: selectedExportProfile,
                 selectedTake: selectedReviewTake ?? experience.reviewTakes.first
             )
@@ -542,7 +556,7 @@ struct CaptureShellView: View {
         case .review:
             "Review takes and trigger transformations without widening into desktop editing"
         case .export:
-            "Keep output targets, results, and cleanup truth visible before anything leaves the app"
+            "Keep audit packets, receipts, and provenance truth visible before proof leaves the app"
         case .library:
             "Keep broader project context accessible while protecting capture focus"
         case .settings:
@@ -569,7 +583,7 @@ struct CaptureShellView: View {
         case .review:
             "Review is immediate and actor-safe: takes, SmartFill, PiP, and lightweight export seams without becoming the Mac app."
         case .export:
-            "Export clarifies destination, artifact state, and post-export cleanup without widening into account-linked delivery or another product surface."
+            "Audit export clarifies packet selection, receipt state, retry boundaries, and local provenance without widening into account-linked delivery or another product surface."
         case .library:
             "Library broadens context across scripts, notes, and takes without erasing the app’s authority posture."
         case .settings:
