@@ -1294,6 +1294,14 @@ struct CaptureExportShellCanvas: View {
         experience.auditExportBundleRetries(for: selectedBundle?.id)
     }
 
+    private var acknowledgements: [CaptureArchiveHandoffAcknowledgement] {
+        experience.archiveHandoffAcknowledgements(for: selectedBundle?.id)
+    }
+
+    private var history: [CaptureArchiveHandoffHistoryEntry] {
+        experience.archiveHandoffHistory(for: selectedBundle?.id)
+    }
+
     private var provenanceSeal: CaptureAuditProvenanceSeal? {
         experience.auditProvenanceSeal(for: selectedBundle?.id)
     }
@@ -1301,20 +1309,20 @@ struct CaptureExportShellCanvas: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             CaptureCanvasCard(
-                eyebrow: "Output Summary",
-                title: "Audit packets, receipts, and provenance stay explicit before proof leaves Capture",
-                summary: "The audit-export shell keeps the selected packet, bounded route, receipt state, and local seal visible before any evidence bundle is issued, shared, retried, or withheld.",
+                eyebrow: "Archive Handoff",
+                title: "Archive destinations, receipts, and proof bundles stay explicit before transfer",
+                summary: "The archive-handoff shell keeps the selected bundle, downstream route, archive receipt state, and transfer history visible before any proof bundle is acknowledged, retried, or withheld.",
                 style: experience.cardStyle
             ) {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 12) {
                         CaptureStatusMetric(
-                            title: "Packet",
+                            title: "Handoff",
                             value: selectedBundle?.badge ?? "Breach",
                             symbolName: "shippingbox"
                         )
                         CaptureStatusMetric(
-                            title: "Route",
+                            title: "Destination",
                             value: selectedRoute?.destinationKind.rawValue ?? "Files",
                             symbolName: selectedRoute?.destinationKind.symbolName ?? "square.and.arrow.up"
                         )
@@ -1322,14 +1330,14 @@ struct CaptureExportShellCanvas: View {
 
                     HStack(spacing: 12) {
                         CaptureStatusMetric(
-                            title: "Receipt",
-                            value: receipts.first?.status.rawValue ?? "Receipt issued",
+                            title: "Archive receipt",
+                            value: acknowledgements.first?.state.rawValue ?? "Awaiting archive receipt",
                             symbolName: "checkmark.message.fill"
                         )
                         CaptureStatusMetric(
-                            title: "Proof",
-                            value: provenanceSeal == nil ? "Pending" : "Local seal",
-                            symbolName: "checkmark.seal.fill"
+                            title: "Transfer",
+                            value: history.first?.state.rawValue ?? "Staged locally",
+                            symbolName: "clock.arrow.trianglehead.counterclockwise.rotate.90"
                         )
                     }
                 }
@@ -1337,9 +1345,9 @@ struct CaptureExportShellCanvas: View {
             .accessibilityIdentifier("stscapture-export-summary-shell")
 
             CaptureCanvasCard(
-                eyebrow: "Audit Packets",
-                title: "Choose an audit packet and bounded route before any proof leaves the app",
-                summary: "Packet selection keeps breach, exception, and closure proof grouped with a deliberate route instead of collapsing export into one generic handoff.",
+                eyebrow: "Proof Bundles",
+                title: "Choose an archive handoff bundle and downstream route before transfer begins",
+                summary: "Bundle selection keeps breach, exception, and closure proof grouped with a deliberate archive route instead of collapsing handoff into one generic export action.",
                 style: experience.cardStyle
             ) {
                 VStack(spacing: 12) {
@@ -1367,7 +1375,7 @@ struct CaptureExportShellCanvas: View {
 
             if let selectedBundle {
                 CaptureCanvasCard(
-                    eyebrow: "Selected Packet",
+                    eyebrow: "Selected Handoff Bundle",
                     title: selectedBundle.title,
                     summary: selectedBundle.detail,
                     style: experience.cardStyle
@@ -1402,6 +1410,11 @@ struct CaptureExportShellCanvas: View {
                                 .font(.subheadline)
                                 .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.78))
                                 .fixedSize(horizontal: false, vertical: true)
+
+                            Text(selectedBundle.receiptLabel)
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(experience.primaryStyle.backgroundColor.swiftUIColor)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
@@ -1410,7 +1423,7 @@ struct CaptureExportShellCanvas: View {
 
             if let selectedRoute, let selectedBundle {
                 CaptureCanvasCard(
-                    eyebrow: "Bounded Route",
+                    eyebrow: "Archive Destination",
                     title: selectedRoute.title,
                     summary: selectedRoute.detail,
                     style: experience.cardStyle
@@ -1439,7 +1452,7 @@ struct CaptureExportShellCanvas: View {
                                 .foregroundStyle(experience.cardStyle.foregroundColor.swiftUIColor.opacity(0.78))
                                 .fixedSize(horizontal: false, vertical: true)
 
-                            Text(selectedBundle.receiptLabel)
+                            Text(experience.archiveHandoffBoundaryLabel)
                                 .font(.footnote.weight(.semibold))
                                 .foregroundStyle(experience.primaryStyle.backgroundColor.swiftUIColor)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -1450,15 +1463,23 @@ struct CaptureExportShellCanvas: View {
             }
 
             CaptureCanvasCard(
-                eyebrow: "Receipts",
-                title: "Receipts and share outcomes stay visible after packet export",
-                summary: "Receipt issuance, bounded share outcomes, and retry-needed states remain attached to the selected packet so export proof never feels implied.",
+                eyebrow: "Archive Receipts",
+                title: "Archive receipts and acknowledgements stay attached to the handoff bundle",
+                summary: "Receipt issuance, downstream archive acknowledgements, and withheld custody all remain attached to the selected bundle so transfer truth never feels implied.",
                 style: experience.cardStyle
             ) {
-                VStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 12) {
                     ForEach(receipts) { receipt in
                         CaptureAuditExportReceiptRow(
                             receipt: receipt,
+                            style: experience.cardStyle,
+                            chipStyle: experience.chipStyle
+                        )
+                    }
+
+                    ForEach(acknowledgements) { acknowledgement in
+                        CaptureArchiveHandoffAcknowledgementRow(
+                            acknowledgement: acknowledgement,
                             style: experience.cardStyle,
                             chipStyle: experience.chipStyle
                         )
@@ -1468,9 +1489,9 @@ struct CaptureExportShellCanvas: View {
             .accessibilityIdentifier("stscapture-export-receipt-shell")
 
             CaptureCanvasCard(
-                eyebrow: "Retry + Failure",
-                title: "Retry and failure state stays explicit until proof is delivered or withheld",
-                summary: "The lane keeps blocked, ready, and withheld retry paths visible so transport trouble never becomes silent cleanup or silent reissue.",
+                eyebrow: "Retry + Withhold",
+                title: "Retry and withheld handoff state stays explicit until archive transfer completes",
+                summary: "The lane keeps blocked, ready, and withheld retry paths visible so archive trouble never becomes silent cleanup or silent reissue.",
                 style: experience.cardStyle
             ) {
                 VStack(spacing: 12) {
@@ -1485,18 +1506,30 @@ struct CaptureExportShellCanvas: View {
             }
             .accessibilityIdentifier("stscapture-export-retry-shell")
 
-            if let provenanceSeal {
+            if !history.isEmpty || provenanceSeal != nil {
                 CaptureCanvasCard(
-                    eyebrow: "Provenance Seal",
-                    title: "Local provenance seal stays visible for every packet",
-                    summary: "Every audit-export path carries a local seal so the actor can see what proof was packaged, what artifact stayed local, and how recall remains bounded.",
+                    eyebrow: "Archive History",
+                    title: "Archive handoff history keeps custody and provenance on one trail",
+                    summary: "Every archive-handoff path keeps local staging, downstream acknowledgement, retry history, and provenance on one actor-readable trail.",
                     style: experience.cardStyle
                 ) {
-                    CaptureAuditProvenanceSealRow(
-                        seal: provenanceSeal,
-                        style: experience.cardStyle,
-                        chipStyle: experience.chipStyle
-                    )
+                    VStack(spacing: 12) {
+                        ForEach(history) { entry in
+                            CaptureArchiveHandoffHistoryRow(
+                                entry: entry,
+                                style: experience.cardStyle,
+                                chipStyle: experience.chipStyle
+                            )
+                        }
+
+                        if let provenanceSeal {
+                            CaptureAuditProvenanceSealRow(
+                                seal: provenanceSeal,
+                                style: experience.cardStyle,
+                                chipStyle: experience.chipStyle
+                            )
+                        }
+                    }
                 }
                 .accessibilityIdentifier("stscapture-export-provenance-shell")
             }
@@ -2306,22 +2339,30 @@ struct CaptureExportInspectorPane: View {
         experience.auditExportBundleRetries(for: selectedBundle?.id)
     }
 
+    private var acknowledgements: [CaptureArchiveHandoffAcknowledgement] {
+        experience.archiveHandoffAcknowledgements(for: selectedBundle?.id)
+    }
+
+    private var history: [CaptureArchiveHandoffHistoryEntry] {
+        experience.archiveHandoffHistory(for: selectedBundle?.id)
+    }
+
     private var provenanceSeal: CaptureAuditProvenanceSeal? {
         experience.auditProvenanceSeal(for: selectedBundle?.id)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            CaptureInspectorCard(title: "Selected Packet", style: experience.cardStyle) {
+            CaptureInspectorCard(title: "Selected Handoff", style: experience.cardStyle) {
                 VStack(alignment: .leading, spacing: 10) {
                     CaptureInspectorTile(
-                        title: "Packet",
-                        detail: selectedBundle?.title ?? "No packet selected",
+                        title: "Bundle",
+                        detail: selectedBundle?.title ?? "No handoff bundle selected",
                         symbolName: "shippingbox"
                     )
                     CaptureInspectorTile(
-                        title: "Route",
-                        detail: selectedRoute?.title ?? "No route selected",
+                        title: "Destination",
+                        detail: selectedRoute?.title ?? "No destination selected",
                         symbolName: selectedRoute?.destinationKind.symbolName ?? "square.and.arrow.up"
                     )
                     CaptureInspectorTile(
@@ -2332,7 +2373,7 @@ struct CaptureExportInspectorPane: View {
                 }
             }
 
-            CaptureInspectorCard(title: "Receipt + Retry", style: experience.cardStyle) {
+            CaptureInspectorCard(title: "Receipt + Acknowledgement", style: experience.cardStyle) {
                 VStack(alignment: .leading, spacing: 10) {
                     CaptureInspectorTile(
                         title: "Receipt",
@@ -2340,34 +2381,34 @@ struct CaptureExportInspectorPane: View {
                         symbolName: "checkmark.message"
                     )
                     CaptureInspectorTile(
-                        title: "Receipt ID",
-                        detail: receipts.first?.receiptLabel ?? "No receipt yet",
-                        symbolName: "doc.text"
+                        title: "Archive",
+                        detail: acknowledgements.first?.archiveLabel ?? "No archive destination acknowledged yet",
+                        symbolName: "archivebox"
                     )
+                    CaptureInspectorTile(
+                        title: "Acknowledgement",
+                        detail: acknowledgements.first?.acknowledgementLabel ?? "No downstream acknowledgement yet",
+                        symbolName: acknowledgements.first?.state.symbolName ?? "clock.badge.questionmark"
+                    )
+                }
+            }
+
+            CaptureInspectorCard(title: "History + Seal", style: experience.cardStyle) {
+                VStack(alignment: .leading, spacing: 10) {
                     CaptureInspectorTile(
                         title: "Retry",
                         detail: retries.first?.state.rawValue ?? "No retry needed",
                         symbolName: "arrow.clockwise.circle"
                     )
-                }
-            }
-
-            CaptureInspectorCard(title: "Provenance Seal", style: experience.cardStyle) {
-                VStack(alignment: .leading, spacing: 10) {
+                    CaptureInspectorTile(
+                        title: "History",
+                        detail: history.first?.state.rawValue ?? "No handoff history yet",
+                        symbolName: history.first?.state.symbolName ?? "clock.arrow.trianglehead.counterclockwise.rotate.90"
+                    )
                     CaptureInspectorTile(
                         title: "Seal",
                         detail: provenanceSeal?.sealLabel ?? "Seal pending",
                         symbolName: "checkmark.seal.fill"
-                    )
-                    CaptureInspectorTile(
-                        title: "Artifact",
-                        detail: provenanceSeal?.artifactLabel ?? "No artifact selected",
-                        symbolName: "tray.full"
-                    )
-                    CaptureInspectorTile(
-                        title: "Recall",
-                        detail: provenanceSeal?.recallLabel ?? "Recall stays local-first",
-                        symbolName: "arrow.uturn.backward.circle"
                     )
                 }
             }
@@ -3132,6 +3173,122 @@ private struct CaptureAuditExportReceiptRow: View {
                 )
         )
         .accessibilityIdentifier(receipt.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureArchiveHandoffAcknowledgementRow: View {
+    let acknowledgement: CaptureArchiveHandoffAcknowledgement
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: acknowledgement.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(acknowledgement.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(acknowledgement.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(acknowledgement.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(acknowledgement.acknowledgementLabel)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: acknowledgement.state.rawValue,
+                    foreground: .white,
+                    background: acknowledgement.state.tintColor
+                )
+                Text(acknowledgement.timestampLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+                CaptureShellChip(
+                    text: acknowledgement.archiveLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(acknowledgement.accessibilityIdentifier)
+    }
+}
+
+private struct CaptureArchiveHandoffHistoryRow: View {
+    let entry: CaptureArchiveHandoffHistoryEntry
+    let style: PlatformPrimitiveStyle
+    let chipStyle: PlatformPrimitiveStyle
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: entry.state.symbolName)
+                .font(.subheadline.weight(.semibold))
+                .frame(width: 18, height: 18)
+                .foregroundStyle(entry.state.tintColor)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(entry.title)
+                    .font(.headline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor)
+                Text(entry.detail)
+                    .font(.subheadline)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(entry.actorLabel)
+                    .font(.footnote)
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                CaptureShellChip(
+                    text: entry.state.rawValue,
+                    foreground: .white,
+                    background: entry.state.tintColor
+                )
+                Text(entry.timestampLabel)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(style.foregroundColor.swiftUIColor.opacity(0.72))
+                CaptureShellChip(
+                    text: entry.artifactLabel,
+                    foreground: chipStyle.foregroundColor.swiftUIColor,
+                    background: chipStyle.backgroundColor.swiftUIColor
+                )
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(style.backgroundColor.swiftUIColor.opacity(0.54))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(style.borderColor?.swiftUIColor ?? .clear, lineWidth: 1)
+                )
+        )
+        .accessibilityIdentifier(entry.accessibilityIdentifier)
     }
 }
 
@@ -4303,6 +4460,54 @@ private extension CaptureAuditExportReceiptStatus {
         case .shared:
             .blue
         case .retryRequired:
+            .orange
+        }
+    }
+}
+
+private extension CaptureArchiveHandoffAcknowledgementState {
+    var symbolName: String {
+        switch self {
+        case .pendingArchiveReceipt:
+            "clock.badge.questionmark"
+        case .acknowledgedByArchive:
+            "archivebox.fill"
+        case .withheldLocally:
+            "lock.doc.fill"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .pendingArchiveReceipt:
+            .orange
+        case .acknowledgedByArchive:
+            ColorToken.brandPrimary.swiftUIColor
+        case .withheldLocally:
+            .gray
+        }
+    }
+}
+
+private extension CaptureArchiveHandoffHistoryState {
+    var symbolName: String {
+        switch self {
+        case .stagedLocally:
+            "tray.and.arrow.down.fill"
+        case .transferredToArchive:
+            "archivebox.fill"
+        case .retryRecorded:
+            "arrow.clockwise.circle.fill"
+        }
+    }
+
+    var tintColor: Color {
+        switch self {
+        case .stagedLocally:
+            .blue
+        case .transferredToArchive:
+            ColorToken.brandPrimary.swiftUIColor
+        case .retryRecorded:
             .orange
         }
     }
